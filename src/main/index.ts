@@ -1,7 +1,9 @@
 import { app, BrowserWindow, ipcMain, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron'
-import { existsSync, readFileSync, writeFileSync } from 'fs'
+import { spawn } from 'child_process'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { pathToFileURL } from 'url'
+import { download, look, type Update } from './atualizar'
 import { Biblioteca } from './biblioteca'
 import { imageExt, vEntity, vId, vImage, vKind, vUrl, vWorld, vWorldNew } from '@shared/validar'
 
@@ -26,7 +28,33 @@ function handle(channel: string, run: (...args: unknown[]) => unknown): void {
   })
 }
 
+/** Atualização: só quando a pessoa pede. A tela manda procurar e instalar, mas não escolhe o quê nem de onde. */
+const get = ((u: string, o?: RequestInit) => net.fetch(u, o)) as typeof fetch
+const updateDir = () => join(app.getPath('userData'), 'atualizacao')
+let update: Update | null = null
+let updating = false
+async function install(): Promise<void> {
+  if (!update || updating) throw new Error('Procure a atualização de novo')
+  const image = process.env.APPIMAGE
+  if (!app.isPackaged || (process.platform !== 'win32' && !image)) throw new Error('Este aplicativo não foi instalado pelo arquivo do GitHub, então não dá para atualizar por aqui')
+  updating = true
+  try {
+    const to = image ?? join(updateDir(), 'Instalar-Codex-Arcano.exe')
+    await download(update, to, (p) => win?.webContents.send('atualizacao:andamento', p), get)
+    // Fecha como sempre, gravando tudo; só depois de fechado é que troca
+    if (image) app.relaunch({ execPath: image, args: [] })
+    else app.once('will-quit', () => spawn(to, ['--updated', '--force-run'], { detached: true, stdio: 'ignore' }).unref())
+    setTimeout(() => win?.close(), 800)
+  } catch (e) { updating = false; throw e }
+}
+
 function routes(): void {
+  handle('app:versao', () => app.getVersion())
+  handle('atualizacao:procurar', async () => {
+    update = await look(app.getVersion(), process.platform === 'win32' ? 'Instalar-Codex-Arcano.exe' : 'Codex-Arcano.AppImage', get)
+    return update && { version: update.version, size: update.size }
+  })
+  handle('atualizacao:instalar', () => install())
   handle('mundos:listar', () => lib.worlds())
   handle('mundos:criar', (w) => lib.createWorld(vWorldNew(w)))
   handle('mundos:salvar', (v) => {
@@ -97,6 +125,7 @@ else {
         return new Response(null, { status: 404 })
       }
     })
+    try { rmSync(updateDir(), { recursive: true, force: true }) } catch { /* o instalador ainda está fechando; sai na próxima */ }
     routes()
     createWindow()
   })

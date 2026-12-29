@@ -13,6 +13,10 @@ const api = {
   trash: (world: string, kind: Kind, id: string) => call<void>('item:lixeira', world, kind, id),
   addImage: (world: string, name: string, data: Uint8Array) => call<string>('imagem:guardar', world, name, data),
   openUrl: (url: string) => call<void>('link:abrir', url),
+  version: () => call<string>('app:versao'),
+  findUpdate: () => call<{ version: string; size: number } | null>('atualizacao:procurar'),
+  installUpdate: () => call<void>('atualizacao:instalar'),
+  onUpdate: (cb: (percent: number) => void) => { const f = (_: unknown, p: number) => cb(p); ipcRenderer.on('atualizacao:andamento', f); return () => { ipcRenderer.off('atualizacao:andamento', f) } },
   onClosing: (cb: () => Promise<void>) => { ipcRenderer.on('app:fechando', () => void cb().finally(() => ipcRenderer.send('tela:gravou'))) }
 }
 export type Api = typeof api

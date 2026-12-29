@@ -21,7 +21,7 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Lembra quem sabe o quê.** Marque se um fato é da mesa toda, de um jogador ou só seu.
 - **Ajuda na hora do jogo.** O modo mesa mostra a cena, quem aparece nela, o relógio e os objetivos, com os segredos cobertos.
 - **Salva sozinho.** Não tem botão de salvar.
-- **Funciona sem internet e sem conta.** Tudo fica no seu computador. Só as músicas abrem no navegador.
+- **Funciona sem internet e sem conta.** Tudo fica no seu computador. A internet só é usada quando você abre uma música ou procura uma atualização.
 
 ## Instalar
 
@@ -38,6 +38,10 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 1. Baixe o **`Codex-Arcano.AppImage`** na [página de versões](../../releases/latest).
 2. Nas propriedades do arquivo, permita que ele seja executado. No terminal: `chmod +x Codex-Arcano.AppImage`.
 3. Abra com dois cliques. Não precisa instalar.
+
+### Atualizar
+
+A partir da versão 0.2.0, na tela **Seus mundos**, clique em **Procurar atualização** e depois em **Baixar e instalar**. O aplicativo baixa a versão nova, instala por cima da antiga e abre de novo. Seus mundos não mudam, e nada é baixado sem você pedir.
 
 ## Conheça as telas
 

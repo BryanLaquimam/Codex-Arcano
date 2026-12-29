@@ -89,6 +89,7 @@ O aplicativo não usa JWT nem login porque não há servidor para acessar: nenhu
 - **Validação:** `validar.ts` confere cada pedido antes de qualquer gravação e recusa caminhos fora do mundo.
 - **Tela isolada:** `contextIsolation` e `sandbox` ligados, `nodeIntegration` desligado.
 - **Sem internet na tela:** a CSP bloqueia pedidos externos e scripts embutidos. Só o `npm run dev` afrouxa isso, para a recarga automática.
+- **Atualização:** só quando a pessoa clica. `atualizar.ts` tem o endereço fixo, exige que o arquivo seja do repositório e confere tamanho e SHA-256 com o que o GitHub informa. Como o instalador não tem assinatura digital, a confiança está na conta do GitHub que publica.
 - **Navegação:** nenhuma janela nova, nenhuma permissão, e só links `https` abrem no navegador.
 - **Imagens:** são reconhecidas pelo conteúdo, não pelo nome. SVG é recusado, porque pode conter código.
 - **Exclusão:** passa pela Lixeira do sistema.
@@ -125,7 +126,7 @@ O começo de `base.css` lista as cores e fontes que todo tema precisa definir. S
 
 1. Aumente `version` no `package.json`.
 2. Envie a mudança para o GitHub.
-3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.1.1` e `git push origin v0.1.1`.
+3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.2.0` e `git push origin v0.2.0`.
 
 O GitHub testa, gera o instalador do Windows e o AppImage do Linux e publica os dois em **Releases**. No Windows ele também instala, abre e desinstala o programa, para conferir se os mundos continuam lá.
 

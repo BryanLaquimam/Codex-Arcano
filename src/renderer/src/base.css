@@ -135,3 +135,7 @@ select.input{width:auto}select option{background:#fff;color:#222}
 .parado::before,.parado .vivo::before,.parado .vivo::after{animation:none!important}
 @media(max-width:820px){.nav{grid-row:1}.main,.vivo{grid-column:1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Versão e atualização, no pé da tela inicial */
+.mundos{display:flex;flex-direction:column}.mundos>*{flex:none}
+.atualizar{margin-top:auto;padding-top:36px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:14px;color:var(--dim,var(--tx))}
+.atualizar [role=status]:empty{display:none}.atualizar progress{width:min(260px,100%);accent-color:var(--c)}

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import type { World } from '@shared/modelo'
 import { img, plain } from '../estado'
+import { Atualizar } from '../pecas/Atualizar'
 import { Confirm, Modal } from '../pecas/pecas'
 import { THEMES } from '../temas'
 import logo from '../logo.svg?no-inline'
@@ -53,6 +54,7 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
           ))}
         </div>
       )}
+      <Atualizar />
       {making && (
         <Modal title="Criar mundo" onClose={() => setMaking(false)} wide>
           <form onSubmit={(e) => { e.preventDefault(); if (w.name.trim() && !busy) void make() }}>

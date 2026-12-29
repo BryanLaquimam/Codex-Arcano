@@ -121,6 +121,10 @@ Seus mundos ficam em `Documentos`, na pasta `Codex Arcano`, uma pasta para cada 
 
 Não abra o mesmo mundo em dois computadores ao mesmo tempo.
 
+## Atualizar
+
+No pé da tela **Seus mundos** aparece a versão instalada. Clique em **Procurar atualização**. Se houver uma nova, **Baixar e instalar** faz o resto: baixa, fecha, instala e abre de novo. Se o download falhar, a versão atual continua funcionando.
+
 ## Se algo der errado
 
 **No Linux, dei dois cliques e nada abriu.**
