@@ -3,6 +3,8 @@ productName: Codex Arcano
 electronVersion: 45.4.1
 directories: { output: dist, buildResources: build }
 files: [out/**, build/icon.png, package.json, "!node_modules/**"]
+# Quem publica é o .github/workflows/versoes.yml, só com etiqueta de versão
+publish: null
 # Fecha portas do Electron que só servem para depurar
 electronFuses: { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, onlyLoadAppFromAsar: true, enableCookieEncryption: true }
 win: { target: nsis, icon: build/icon.ico }
