@@ -3,9 +3,13 @@
 [data-theme='arte'] :is(h1,h2,.marca,.titulo){font-stretch:82%}
 .app[data-theme='arte']{--pan:#1a1f22d9;--pan2:#2a3135cc}
 .app[data-theme='arte']::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0f1214f2,#0f1214b8),var(--capa) center/cover;filter:blur(34px) saturate(1.5);opacity:.75}
-.app[data-theme='arte'],[data-theme='arte'] .nav{overflow:hidden auto}
+.app[data-theme='arte']{overflow:hidden}[data-theme='arte'] .nav{overflow:hidden auto}
 [data-theme='arte'] .nav{background:#0f121499}[data-theme='arte'] .nav nav button{color:var(--mu)}[data-theme='arte'] .nav nav button:hover{color:#fff}[data-theme='arte'] .nav [aria-current]{background:var(--btn);color:var(--btn-tx)!important;font-weight:600}[data-theme='arte'] .nav [aria-current] small{color:inherit}
 [data-theme='arte'] .capa{background:linear-gradient(0deg,#0f1214e6,transparent 65%),var(--capa) center/cover;margin-bottom:26px}
 [data-theme='arte'] .palco:not(.k-mapa) .grade{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}[data-theme='arte'] .palco:not(.k-mapa) .carta:not(.sem):nth-child(7n+1){grid-area:span 2/span 2;aspect-ratio:auto}[data-theme='arte'] .palco .carta:nth-child(7n+1) b{font-size:24px}
 [data-theme='arte'] .carta:hover{transform:translateY(-5px);box-shadow:0 0 0 2px var(--hi),0 16px 34px #0009}
 [data-theme='arte'] :is(.modal,.pop,.relance){background:#1a1f22}
+/* Fundo vivo: a capa respira devagar e brasas na cor do mundo sobem */
+[data-theme='arte']::before{animation:a-respira 40s ease-in-out infinite alternate}@keyframes a-respira{from{transform:scale(1.05)}to{transform:scale(1.35) translate(3%,-3%)}}
+[data-theme='arte'] .vivo i{left:var(--x);bottom:-12px;width:calc(var(--s)*6px);aspect-ratio:1;background:radial-gradient(closest-side,var(--hi),var(--c) 40%,transparent);animation:a-brasa calc(var(--t)*.85) linear var(--a) infinite}
+@keyframes a-brasa{0%{opacity:0}10%{opacity:.9}35%{transform:translate(var(--v),-34vh);opacity:.5}55%{opacity:.85}100%{transform:translate(calc(var(--v)*-.7),-92vh);opacity:0}}

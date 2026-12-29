@@ -117,6 +117,8 @@ O `.gitignore` já deixa de fora `.env`, chaves, o cofre e as pastas de mundos.
 2. Troque o `[data-theme='arte']` pelo id novo.
 3. Em `temas/index.ts`, importe o arquivo e acrescente uma linha em `THEMES`.
 
+O fundo animado é opcional: `pecas/Vivo.tsx` desenha 30 pontos (`.vivo i`) e um extra (`.vivo b`), e o CSS do tema decide o que eles viram. Anime só `transform` e `opacity`, que não pesam.
+
 O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento.
 
 ## Publicar uma versão

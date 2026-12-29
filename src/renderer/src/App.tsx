@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { sectionOf, SECTIONS, type Entity, type World } from '@shared/modelo'
 import { flushNow, img, plain, useStore, WorldStore } from './estado'
 import { Area, Face, ImageDrop, Modal, search } from './pecas/pecas'
+import { useVivo, Vivo } from './pecas/Vivo'
 import { colorVars, Mundos, ThemePick } from './telas/Mundos'
 import { Card, Lista } from './telas/Lista'
 import { Item } from './telas/Item'
@@ -31,6 +32,7 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
   const { route: r, world } = s
   const [find, setFind] = useState(false)
   const [look, setLook] = useState(false)
+  const [alive, setAlive] = useVivo()
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setFind(true) } if (e.altKey && e.key === 'ArrowLeft') s.back?.() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [s])
   const e = s.get(r.id)
   const kind = r.view === 'lista' ? r.kind : r.view === 'item' ? e?.kind : r.view === 'mesa' ? 'sessao' : undefined
@@ -38,7 +40,7 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
   const cover = world.cover ? `url("${img(world.id, world.cover)}")` : 'none'
   const nav = (label: string, icon: string, on: boolean, act: () => void, n?: number) => <button key={label} aria-current={on ? 'page' : undefined} onClick={act}><span className="ico" aria-hidden>{icon}</span><span className="txt">{label}</span><i aria-hidden /><small>{n ?? ''}</small></button>
   return (
-    <div className={`app v-${r.view}${world.cover ? '' : ' semfoto'}`} data-theme={themeOf(world.theme)} style={{ ...colorVars(world.color), '--capa': cover } as React.CSSProperties}>
+    <div className={`app v-${r.view}${world.cover ? '' : ' semfoto'}${alive ? '' : ' parado'}`} data-theme={themeOf(world.theme)} style={{ ...colorVars(world.color), '--capa': cover } as React.CSSProperties}>
       <aside className="nav">
         <button className="marca" onClick={() => s.go({ view: 'inicio' })}>{world.name}</button>
         <nav aria-label="Seções">
@@ -48,6 +50,7 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
         </nav>
         <div className="pe"><button onClick={() => setFind(true)}>Procurar <kbd>Ctrl K</kbd></button><button onClick={() => setLook(true)}>Aparência</button><button onClick={() => void onLeave()}>Trocar de mundo</button></div>
       </aside>
+      <Vivo on={alive} />
       <main className="main">
         <div className="barra">{s.back ? <button className="btn small" onClick={s.back}>← Voltar</button> : <span />}<span className={'salvo ' + s.status}>{s.status === 'erro' ? <button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button> : s.status === 'salvando' ? 'Salvando…' : 'Tudo salvo'}</span></div>
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
@@ -56,7 +59,7 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
         </div>
       </main>
       {find && <Busca onClose={() => setFind(false)} />}
-      {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div></Modal>}
+      {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label></Modal>}
     </div>
   )
 }
