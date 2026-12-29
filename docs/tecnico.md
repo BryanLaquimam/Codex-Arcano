@@ -123,7 +123,7 @@ O começo de `base.css` lista as cores e fontes que todo tema precisa definir. S
 
 1. Aumente `version` no `package.json`.
 2. Envie a mudança para o GitHub.
-3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.1.0` e `git push origin v0.1.0`.
+3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.1.1` e `git push origin v0.1.1`.
 
 O GitHub testa, gera o instalador do Windows e o AppImage do Linux e publica os dois em **Releases**. No Windows ele também instala, abre e desinstala o programa, para conferir se os mundos continuam lá.
 
