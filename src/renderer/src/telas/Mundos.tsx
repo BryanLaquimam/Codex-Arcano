@@ -3,6 +3,7 @@ import type { World } from '@shared/modelo'
 import { img, plain } from '../estado'
 import { Atualizar } from '../pecas/Atualizar'
 import { Confirm, Modal } from '../pecas/pecas'
+import { Janela } from '../pecas/Janela'
 import { useVivo, Vivo } from '../pecas/Vivo'
 import { themeOf, THEMES } from '../temas'
 import logo from '../logo.svg?no-inline'
@@ -50,6 +51,7 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
     } catch (e) { say(plain(e), true) } finally { setBusy(false) }
   }
   return (
+    <Janela theme={theme} style={colorVars(last?.color ?? '#d9a441')}>
     <div className={`app lobby${alive ? '' : ' parado'}`} data-theme={theme} style={{ ...colorVars(last?.color ?? '#d9a441'), '--capa': last?.cover ? `url("${img(last.id, last.cover)}")` : 'none' } as CSSProperties}>
     <Vivo on={alive} />
     <main className="main mundos">
@@ -89,5 +91,6 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
       {gone && <Confirm title={`Excluir ${gone.name}?`} text="O mundo inteiro vai para a Lixeira do computador. Dá para restaurar de lá." ok="Mandar para a Lixeira" onClose={() => setGone(null)} onYes={() => void window.api.trashWorld(gone.id).then(reload).catch((e) => say(plain(e), true))} />}
     </main>
     </div>
+    </Janela>
   )
 }

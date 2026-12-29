@@ -1,10 +1,11 @@
 /*
   O que todo tema define: --bg fundo, --pan painel, --pan2 painel de dentro, --line linhas, --tx texto, --mu texto fraco,
   --hi destaque legível sobre o fundo, --btn e --btn-tx botão principal, --hf fonte de título, --bf fonte de texto, --rad cantos.
+  --faixa-bg e --faixa-tx são a barra de cima da janela (cores sólidas, porque os botões do sistema usam as mesmas).
   --c é a cor do mundo e --on-c o texto que se lê em cima dela. --capa é a imagem de capa.
 */
 *{box-sizing:border-box;margin:0}
-html,body,#root{height:100%}
+html,body,#root{height:100%}:root{--faixa:36px}
 body{background:#111416;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;text-align:left;padding:0}
@@ -110,7 +111,7 @@ select.input{width:auto}select option{background:#fff;color:#222}
 .toasts{position:fixed;right:18px;bottom:18px;z-index:50;display:grid;gap:8px;font:15px/1.4 "Segoe UI",sans-serif}.toasts div{padding:11px 17px;border-radius:8px;background:#e9ece8;color:#14181a;box-shadow:0 8px 26px #0008;max-width:400px}.toasts .bad{background:#8f2b23;color:#fff}
 
 .secret{display:block;width:100%;padding:9px 12px;margin:8px 0;border:1px dashed var(--line);border-radius:var(--rad);color:var(--mu)}.secret.on{color:var(--tx);white-space:pre-line}.secret .link{display:block;margin-top:6px;font-size:13px}
-.relance{position:fixed;z-index:12;right:0;top:0;bottom:0;width:min(390px,94vw);overflow:auto;padding:20px;background:var(--pan);border-left:1px solid var(--line);box-shadow:-14px 0 44px #0007;animation:lado .22s ease-out}.relance>.face{height:270px;border-radius:var(--rad);font-size:70px}.relance h2{margin:14px 0 2px;font-size:30px}.par{margin:12px 0}.par b{color:var(--hi);font-size:14px}.par p{white-space:pre-line}.fecha{position:absolute;right:28px;top:28px;font-size:20px}
+.relance{position:fixed;z-index:12;right:0;top:var(--faixa);bottom:0;width:min(390px,94vw);overflow:auto;padding:20px;background:var(--pan);border-left:1px solid var(--line);box-shadow:-14px 0 44px #0007;animation:lado .22s ease-out}.relance>.face{height:270px;border-radius:var(--rad);font-size:70px}.relance h2{margin:14px 0 2px;font-size:30px}.par{margin:12px 0}.par b{color:var(--hi);font-size:14px}.par p{white-space:pre-line}.fecha{position:absolute;right:28px;top:28px;font-size:20px}
 @keyframes lado{from{translate:60px 0;opacity:0}}
 .com{padding-right:min(380px,0px)}
 @media(min-width:1150px){.mesa.com,.lore.com{padding-right:370px}}
@@ -119,7 +120,7 @@ select.input{width:auto}select option{background:#fff;color:#222}
 .titcena{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0}.titcena h2{font-size:38px;margin:0}.titcena .btn{margin-left:auto}
 .elenco{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:12px;margin:16px 0 24px}.elenco .carta{aspect-ratio:1}.elenco [aria-pressed=true]{outline:3px solid var(--hi)}
 .colunas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px 40px;margin-bottom:20px}.colunas ol{padding-left:1.3em}.colunas .check{display:flex;align-items:flex-start;margin-bottom:6px}.colunas .check input{margin-top:3px}.agora>.rich{margin-top:16px}
-.ceu{position:relative}.ceu svg{display:block;width:100%;height:calc(100vh - 150px);min-height:400px}.ceu line{stroke:var(--mu);stroke-width:1.5;opacity:.42}.ceu line.on{stroke:var(--hi);stroke-width:3.5;opacity:1}.ceu line.off{opacity:.08}
+.ceu{position:relative}.ceu svg{display:block;width:100%;height:calc(100vh - 150px - var(--faixa));min-height:400px}.ceu line{stroke:var(--mu);stroke-width:1.5;opacity:.42}.ceu line.on{stroke:var(--hi);stroke-width:3.5;opacity:1}.ceu line.off{opacity:.08}
 .no{cursor:pointer;transition:opacity .15s}.no.off{opacity:.16}.no>circle{fill:var(--pan);stroke:var(--hi);stroke-width:3}.no.historia>circle{fill:var(--btn);stroke:var(--line)}.no.lugar>circle{fill:var(--pan2)}.no text{fill:var(--tx);text-anchor:middle;font:600 14.5px var(--bf);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.no:focus{outline:0}.no:focus-visible>circle,.no.on>circle{stroke-width:7}
 .legenda{position:absolute;left:0;bottom:0;width:min(370px,100%);padding:14px 18px;background:var(--pan);border:1px solid var(--hi);border-radius:var(--rad);pointer-events:none;font-size:14.5px}.legenda>b{font:600 20px var(--hf)}.legenda ul{margin-top:8px;padding-left:1.1em}.legenda p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 
@@ -142,3 +143,6 @@ select.input{width:auto}select option{background:#fff;color:#222}
 .modal .check{display:flex}
 /* Tela inicial: usa o tema como qualquer outra, só que sem o menu do lado */
 .app.lobby[data-theme]{grid-template:minmax(0,1fr)/minmax(0,1fr)}.lobby>:is(.main,.vivo){grid-area:1/1}
+/* Barra de cima da janela: dá para arrastar por ela, e os botões do sistema ficam por cima, à direita */
+.janela{height:100%;display:grid;grid-template-rows:var(--faixa) minmax(0,1fr)}
+.faixa{display:flex;align-items:center;gap:9px;padding-left:12px;background-color:var(--faixa-bg,var(--bg));color:var(--faixa-tx,var(--tx));font:13.5px/1 var(--bf);user-select:none;-webkit-app-region:drag}.faixa img{width:20px}

@@ -108,7 +108,7 @@ Cole o link da música, do YouTube, do Spotify ou de outro site que comece com `
 
 ## Mudar a aparência
 
-Clique em **Aparência**, no menu, para trocar tema, cor, capa, nome e sistema do mundo. Nada do conteúdo muda.
+Clique em **Aparência**, no menu, para trocar tema, cor, capa, nome e sistema do mundo. Nada do conteúdo muda. A barra de cima da janela acompanha o tema.
 
 A tela **Seus mundos** segue o tema do último mundo aberto. Para deixar um fixo, clique em **Aparência** nela e escolha. Essa escolha vale só neste computador e não muda nenhum mundo.
 

@@ -124,13 +124,15 @@ O fundo animado é opcional: `pecas/Vivo.tsx` desenha 30 pontos (`.vivo i`) e um
 
 A tela dos mundos (`telas/Mundos.tsx`) usa as mesmas classes, com `.lobby` no lugar do menu. Para um acabamento próprio nela, estilize `.porta` (a capa) e `.nome`.
 
+A barra de cima (`pecas/Janela.tsx`) é desenhada pelo aplicativo, com as cores `--faixa-bg` e `--faixa-tx` do tema. Os botões de minimizar, maximizar e fechar são do sistema e recebem as mesmas cores, por isso elas precisam ser sólidas.
+
 O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento.
 
 ## Publicar uma versão
 
 1. Aumente `version` no `package.json`.
 2. Envie a mudança para o GitHub.
-3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.2.1` e `git push origin v0.2.1`.
+3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.2.2` e `git push origin v0.2.2`.
 
 O GitHub testa, gera o instalador do Windows e o AppImage do Linux e publica os dois em **Releases**. No Windows ele também instala, abre e desinstala o programa, para conferir se os mundos continuam lá.
 

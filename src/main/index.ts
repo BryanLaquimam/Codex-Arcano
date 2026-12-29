@@ -15,6 +15,8 @@ const PAGE = pathToFileURL(join(__dirname, '../renderer/index.html')).toString()
 /** Quem mexe no código usa outra pasta e outro perfil, para nunca estragar os mundos de verdade */
 const TEST = app.isPackaged ? '' : ' (dev)'
 if (TEST && !app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', app.getPath('userData') + TEST)
+/** Altura da barra de cima, igual a --faixa em base.css */
+const BAR = 36
 const MAX_IMAGE = 60 * 1024 * 1024
 let win: BrowserWindow | null = null
 let lib: Biblioteca
@@ -49,6 +51,10 @@ async function install(): Promise<void> {
 }
 
 function routes(): void {
+  handle('janela:cor', (color, symbolColor) => {
+    if (![color, symbolColor].every((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c))) throw new Error('Cor inválida')
+    win?.setTitleBarOverlay({ color: color as string, symbolColor: symbolColor as string, height: BAR })
+  })
   handle('app:versao', () => app.getVersion())
   handle('atualizacao:procurar', async () => {
     update = await look(app.getVersion(), process.platform === 'win32' ? 'Instalar-Codex-Arcano.exe' : 'Codex-Arcano.AppImage', get)
@@ -81,7 +87,7 @@ function createWindow(): void {
   let b: { width: number; height: number; x?: number; y?: number; max?: boolean } = { width: 1360, height: 860 }
   try { b = { ...b, ...JSON.parse(readFileSync(boundsFile(), 'utf8')) } } catch { /* primeira vez */ }
   win = new BrowserWindow({
-    width: b.width, height: b.height, minWidth: 420, minHeight: 520, show: false, autoHideMenuBar: true, backgroundColor: '#111416', icon: join(__dirname, '../../build/icon.png'), title: 'Codex Arcano',
+    width: b.width, height: b.height, minWidth: 420, minHeight: 520, show: false, autoHideMenuBar: true, backgroundColor: '#111416', titleBarStyle: 'hidden', titleBarOverlay: { color: '#0f1214', symbolColor: '#eef0ec', height: BAR }, icon: join(__dirname, '../../build/icon.png'), title: 'Codex Arcano',
     webPreferences: { preload: join(__dirname, '../preload/index.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: false, spellcheck: true, devTools: !app.isPackaged }
   })
   if (b.max) win.maximize()

@@ -1,5 +1,5 @@
 /* Livro de fantasia: papel, moldura dourada, índice com pontinhos e retratos ovais */
-[data-theme='livro']{--bg:#ead9b5;--pan:#f3e8cd;--pan2:#e0cda3;--line:#b4935c;--tx:#33241a;--mu:#6b5138;--hi:#7c231d;--btn:#7c231d;--btn-tx:#f8edd2;--hf:"Sitka Banner","Sitka Heading",Constantia,Georgia,serif;--bf:"Sitka Text",Constantia,Georgia,serif;--rad:3px}
+[data-theme='livro']{--faixa-bg:#3a2417;--faixa-tx:#f0e1c0;--bg:#ead9b5;--pan:#f3e8cd;--pan2:#e0cda3;--line:#b4935c;--tx:#33241a;--mu:#6b5138;--hi:#7c231d;--btn:#7c231d;--btn-tx:#f8edd2;--hf:"Sitka Banner","Sitka Heading",Constantia,Georgia,serif;--bf:"Sitka Text",Constantia,Georgia,serif;--rad:3px}
 .app[data-theme='livro']{background:#3a2417;padding:14px;grid-template-columns:278px minmax(0,1fr)}
 [data-theme='livro'] :is(.nav,.vivo){background:radial-gradient(circle at 50% 35%,#f1e5c9,#e4d2ac)}[data-theme='livro'] :is(.nav,.main){border:2px solid #a9803f;outline:3px solid #54331f}
 [data-theme='livro'] .nav{border-right:0;box-shadow:inset -30px 0 34px -26px #5a3b2499;padding:26px 24px 16px}[data-theme='livro'] .main{border-left:0;box-shadow:inset 30px 0 34px -26px #5a3b2499}

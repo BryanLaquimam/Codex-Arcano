@@ -13,6 +13,7 @@ const api = {
   trash: (world: string, kind: Kind, id: string) => call<void>('item:lixeira', world, kind, id),
   addImage: (world: string, name: string, data: Uint8Array) => call<string>('imagem:guardar', world, name, data),
   openUrl: (url: string) => call<void>('link:abrir', url),
+  windowColors: (color: string, symbols: string) => call<void>('janela:cor', color, symbols),
   version: () => call<string>('app:versao'),
   findUpdate: () => call<{ version: string; size: number } | null>('atualizacao:procurar'),
   installUpdate: () => call<void>('atualizacao:instalar'),
