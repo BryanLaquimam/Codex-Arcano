@@ -13,6 +13,7 @@
 - [Trilha sonora](#trilha-sonora)
 - [Mudar a aparência](#mudar-a-aparência)
 - [Backup e outro computador](#backup-e-outro-computador)
+- [Atualizar](#atualizar)
 - [Se algo der errado](#se-algo-der-errado)
 
 ## Os primeiros cinco minutos
@@ -125,6 +126,10 @@ Não abra o mesmo mundo em dois computadores ao mesmo tempo.
 
 No pé da tela **Seus mundos** aparece a versão instalada. Clique em **Procurar atualização**. Se houver uma nova, **Baixar e instalar** faz o resto: baixa, fecha, instala e abre de novo. Se o download falhar, a versão atual continua funcionando.
 
+<img src="fotos/mundos.webp" width="840" alt="Tela Seus mundos, com a versão instalada e o botão Procurar atualização no pé">
+
+Esse botão existe a partir da versão 0.2.0. Se o seu aplicativo é mais antigo, baixe o instalador uma vez na [página de versões](../../../releases/latest) e abra: ele instala por cima.
+
 ## Se algo der errado
 
 **No Linux, dei dois cliques e nada abriu.**
@@ -132,6 +137,12 @@ Confira se o arquivo tem permissão para executar. Se tiver, abra pelo terminal 
 
 **No Linux, as letras parecem diferentes das fotos.**
 Os temas usam fontes que vêm com o Windows. Sem elas, o sistema escolhe outras parecidas.
+
+**A atualização não funcionou.**
+Confira a internet e clique em **Tentar de novo**. Se continuar, baixe a versão nova na [página de versões](../../../releases/latest) e instale por cima. Seus mundos ficam.
+
+**O fundo animado deixou o computador lento.**
+Em **Aparência**, desmarque **Fundo animado neste computador**.
 
 **Apareceu "Não salvou".**
 Clique em **Tentar de novo**. Se continuar, veja se há espaço no disco e se outro programa está usando a pasta.

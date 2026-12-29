@@ -65,7 +65,7 @@ As histórias e os personagens dos jogadores, ligados pelo motivo. Marque **Só 
 
 ## Quatro temas
 
-Cada mundo usa o seu, e dá para trocar quando quiser em **Aparência**.
+Cada mundo usa o seu, e dá para trocar quando quiser em **Aparência**. O fundo de todos se mexe: luzes que sobem no céu, riscos de luz, poeira dourada ou brasas. Se preferir parado, é só desligar na mesma janela.
 
 | Livro de fantasia | Menu de videogame |
 | --- | --- |
@@ -82,7 +82,10 @@ Em `Documentos`, na pasta `Codex Arcano`. Para fazer backup, copie essa pasta.
 Não. O aplicativo sai e os seus mundos ficam.
 
 **Alguém consegue ver minha campanha?**
-O aplicativo não envia nada para lugar nenhum. Quem usa o seu computador consegue abrir a pasta, como qualquer outro arquivo seu.
+O aplicativo não envia seus mundos para lugar nenhum. Quem usa o seu computador consegue abrir a pasta, como qualquer outro arquivo seu.
+
+**Ele se atualiza sozinho?**
+Não. Ele só procura e instala uma versão nova quando você clica em **Procurar atualização**.
 
 **Funciona com qual sistema de RPG?**
 Com qualquer um. Você também pode criar os seus próprios campos.

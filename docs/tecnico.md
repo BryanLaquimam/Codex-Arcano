@@ -27,6 +27,7 @@ src/
   shared/validar.ts     confere todo pedido que vem da tela
   main/index.ts         janela, canais internos e travas de segurança
   main/biblioteca.ts    grava e lê os mundos no disco
+  main/atualizar.ts     procura, baixa e confere a versão nova
   main/cofre.ts         chaves de API (ainda sem uso)
   preload/index.ts      a única ponte entre a tela e o sistema
   renderer/src/
@@ -34,6 +35,7 @@ src/
     telas/              uma tela por arquivo
     pecas/              partes usadas em várias telas
     temas/              um CSS por tema
+build/                  logo e ícones (logo-pequeno.svg é o desenho até 48 px)
 tests/
   fumaca.mjs            abre o programa pronto e confere se ele grava
 .github/workflows/      testa e gera as versões no GitHub
@@ -129,5 +131,7 @@ O começo de `base.css` lista as cores e fontes que todo tema precisa definir. S
 3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.2.0` e `git push origin v0.2.0`.
 
 O GitHub testa, gera o instalador do Windows e o AppImage do Linux e publica os dois em **Releases**. No Windows ele também instala, abre e desinstala o programa, para conferir se os mundos continuam lá.
+
+Quem já tem o aplicativo recebe a versão pelo botão **Procurar atualização**. Ele procura estes nomes exatos na última versão: `Instalar-Codex-Arcano.exe` e `Codex-Arcano.AppImage`. Se mudar um deles, os aplicativos antigos param de achar a atualização.
 
 O instalador não é assinado, por isso o Windows mostra um aviso na primeira vez.
