@@ -1,0 +1,45 @@
+import { useEffect, useMemo, useState } from 'react'
+import { sectionOf, type Entity, type Kind } from '@shared/modelo'
+import { useStore } from '../estado'
+import { Face, search } from '../pecas/pecas'
+
+export const brief = (e: Entity) => e.subtitle || e.fields.find((f) => /^(resumo|quem s[ãa]o|como [ée]|apar[êe]ncia|sobre)/i.test(f.label))?.value || ''
+export function Card({ e, onHover }: { e: Entity; onHover?: () => void }) {
+  const s = useStore()
+  return <button className={'carta' + (e.image ? '' : ' sem')} onClick={() => s.open(e.id)} onPointerEnter={onHover} onFocus={onHover}><Face e={e} /><span className="info"><b>{e.name}</b><span>{brief(e)}</span></span></button>
+}
+export function Lista({ kind }: { kind: Kind }) {
+  const s = useStore()
+  const sec = sectionOf(kind)
+  const [q, setQ] = useState('')
+  const [tag, setTag] = useState('')
+  const [hover, setHover] = useState<string>()
+  useEffect(() => { setQ(''); setTag(''); setHover(undefined) }, [kind])
+  const all = useMemo(() => s.ents.filter((e) => e.kind === kind), [s.ents, kind])
+  const tags = useMemo(() => { const m = new Map<string, number>(); all.forEach((e) => e.tags.forEach((t) => m.set(t, (m.get(t) ?? 0) + 1))); return [...m].sort((a, b) => b[1] - a[1]) }, [all])
+  const shown = useMemo(() => {
+    const base = all.filter((e) => !tag || (tag === '\0pj' ? e.pj : e.tags.includes(tag)))
+    return q.trim() ? search(base, q) : base.sort((a, b) => (kind === 'sessao' ? (b.number ?? 0) - (a.number ?? 0) : 0) || Number(!!b.pj) - Number(!!a.pj) || Number(!!b.image) - Number(!!a.image) || a.name.localeCompare(b.name, 'pt-BR'))
+  }, [all, tag, q, kind])
+  const star = shown.find((e) => e.id === hover) ?? shown[0]
+  const add = () => { const n = Math.max(0, ...all.map((e) => e.number ?? 0)) + 1; s.open(s.create(kind, kind === 'sessao' ? `Sessão ${n}` : sec.add, kind === 'sessao' ? { number: n } : {}).id) }
+  const rows = kind === 'nota' || kind === 'musica' || kind === 'sessao'
+  return (
+    <section className="lista">
+      <header className="topo"><h1>{sec.label}</h1>{all.length > 0 && <input className="input" type="search" placeholder={`Procurar em ${sec.label.toLowerCase()}`} aria-label="Procurar" value={q} onChange={(e) => setQ(e.target.value)} />}<button className="btn primary" onClick={add}>{sec.add}</button></header>
+      {(tags.length > 0 || all.some((e) => e.pj)) && (
+        <div className="filtros"><button aria-pressed={!tag} onClick={() => setTag('')}>Tudo</button>{all.some((e) => e.pj) && <button aria-pressed={tag === '\0pj'} onClick={() => setTag('\0pj')}>Dos jogadores</button>}{tags.slice(0, 14).map(([t]) => <button key={t} aria-pressed={tag === t} onClick={() => setTag(t)}>{t}</button>)}</div>
+      )}
+      {!all.length ? <div className="zero"><p>Nada em {sec.label} ainda.</p></div> : !shown.length ? <p className="mute">Nada encontrado. Tente outra palavra.</p> : rows ? (
+        <div className="linhas">{shown.map((e) => (
+          <div key={e.id} className="linha">
+            {kind === 'musica' && <button className="btn round" aria-label={`Tocar ${e.name}`} disabled={!e.url} onClick={() => void window.api.openUrl(e.url!).catch(() => s.say('Não consegui abrir esse link.', true))}>▶</button>}
+            <button className="corpo" onClick={() => s.open(e.id)}>{kind === 'sessao' && <span className="num">{e.number}</span>}<b>{e.name}</b><span className="mute">{kind === 'sessao' ? `${e.scenes?.length ?? 0} cenas${e.done ? ' · jogada' : ''}` : brief(e) || e.tags.join(', ')}</span></button>
+            {kind === 'sessao' && <button className="btn" onClick={() => s.go({ view: 'mesa', id: e.id })}>Abrir na mesa</button>}
+          </div>))}</div>
+      ) : (
+        <div className={'palco k-' + kind}><div className="grade">{shown.map((e) => <Card key={e.id} e={e} onHover={() => setHover(e.id)} />)}</div>{star && <aside className="vitrine" aria-hidden key={star.id}><Face e={star} /><div><b>{star.name}</b><span>{brief(star)}</span></div></aside>}</div>
+      )}
+    </section>
+  )
+}

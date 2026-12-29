@@ -1,0 +1,10 @@
+appId: local.centralizador.mundos
+productName: Centralizador de Mundos
+electronVersion: 45.4.1
+directories: { output: dist, buildResources: build }
+files: [out/**, build/icon.png, package.json, "!node_modules/**"]
+# Fecha portas do Electron que só servem para depurar
+electronFuses: { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, onlyLoadAppFromAsar: true, enableCookieEncryption: true }
+win: { target: nsis, icon: build/icon.ico }
+# Um clique: instala na conta da pessoa (sem pedir administrador), cria atalhos e abre. Os mundos ficam em Documentos e sobrevivem à desinstalação.
+nsis: { oneClick: true, perMachine: false, runAfterFinish: true, createDesktopShortcut: true, createStartMenuShortcut: true, deleteAppDataOnUninstall: false, language: "1046", artifactName: Instalar-Centralizador-de-Mundos.exe }

@@ -1,0 +1,125 @@
+# Página técnica
+
+[← Voltar](../README.md)
+
+TypeScript, Electron, React e CSS puro. Não há servidor nem banco de dados: cada mundo é uma pasta de arquivos.
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `npm install` | Instala as dependências |
+| `npm run dev` | Abre o aplicativo com recarga automática |
+| `npm test` | Roda os testes |
+| `npm run typecheck` | Confere os tipos |
+| `npm run dist` | Gera o instalador em `dist/` |
+
+Precisa do Node.js 22.12 ou mais novo. Na primeira vez, `npm run dev` baixa o Electron.
+
+O modo de desenvolvimento usa a pasta `Documentos\Centralizador de Mundos (dev)`, para não mexer nos mundos de verdade. A variável `CM_MUNDOS` troca a pasta.
+
+## Estrutura
+
+```
+src/
+  shared/modelo.ts      o que é um mundo e um item; leitura e escrita do formato
+  shared/validar.ts     confere todo pedido que vem da tela
+  main/index.ts         janela, canais internos e travas de segurança
+  main/biblioteca.ts    grava e lê os mundos no disco
+  main/cofre.ts         chaves de API (ainda sem uso)
+  preload/index.ts      a única ponte entre a tela e o sistema
+  renderer/src/
+    estado.tsx          mundo aberto, gravação automática, navegação
+    telas/              uma tela por arquivo
+    pecas/              partes usadas em várias telas
+    temas/              um CSS por tema
+tests/
+```
+
+## Como os mundos são guardados
+
+```
+Centralizador de Mundos/
+  vale-das-lanternas/
+    mundo.json
+    personagem/dona-candida.md
+    sessao/a-primeira-noite.md
+    imagens/candida.webp
+    .historico/
+```
+
+Cada item é um `.md` com cabeçalho YAML e texto livre embaixo:
+
+```yaml
+---
+id: dona-candida
+kind: personagem
+name: Dona Cândida
+subtitle: Dona da Taverna do Pavio
+tags: [Vila]
+fields:
+  - label: Quer
+    value: Manter a vila junta até o fim do inverno.
+facts:
+  - text: Guarda a chave do Farol de Dentro.
+    who: [iris]
+links:
+  - to: capitao-roque
+    why: Devem um favor um ao outro
+    who: mesa
+updated: 1798577111402
+---
+
+Anotações livres.
+```
+
+- `who` é `mesa` (todos sabem) ou uma lista de personagens dos jogadores. Lista vazia quer dizer que só o mestre sabe.
+- As ligações usam o `id`, então mudar o nome não quebra nada.
+- As gravações entram numa fila. Cada arquivo é escrito ao lado e trocado no fim, para nunca ficar pela metade.
+- Um arquivo que o aplicativo não entende gera um aviso e nunca é apagado.
+
+## Proteções
+
+O aplicativo não usa JWT nem login porque não há servidor para acessar: nenhuma porta fica aberta. O risco real é um conteúdo estranho, como uma imagem ou um texto colado, tentar sair da tela. As travas são estas:
+
+- **Canais internos:** só a janela do próprio aplicativo pode fazer pedidos.
+- **Validação:** `validar.ts` confere cada pedido antes de qualquer gravação e recusa caminhos fora do mundo.
+- **Tela isolada:** `contextIsolation` e `sandbox` ligados, `nodeIntegration` desligado.
+- **Sem internet na tela:** a CSP bloqueia pedidos externos e scripts embutidos. Só o `npm run dev` afrouxa isso, para a recarga automática.
+- **Navegação:** nenhuma janela nova, nenhuma permissão, e só links `https` abrem no navegador.
+- **Imagens:** são reconhecidas pelo conteúdo, não pelo nome. SVG é recusado, porque pode conter código.
+- **Exclusão:** passa pela Lixeira do sistema.
+
+Os mundos não são criptografados. Quem tem acesso à conta do computador consegue ler os arquivos.
+
+## Ligar uma API
+
+Nenhuma API está ligada hoje. `cofre.ts` traz as duas peças para isso, com testes:
+
+- **`Cofre`** guarda a chave cifrada. Ele recebe quem faz a cifra, que deve ser o `safeStorage` do Electron. A tela pode gravar ou apagar uma chave, mas não deve existir um canal que a devolva.
+- **`ask`** faz o pedido. O endereço do serviço é fixo, só `https`, sem seguir redirecionamento, com limite de tempo e de tamanho.
+
+Regras para quem for integrar:
+
+1. Cada pessoa usa a própria chave. Nunca coloque uma no código.
+2. O pedido sai de `main/`, nunca da tela.
+3. Trate a resposta como não confiável e confira antes de gravar.
+4. Veja se os termos do serviço permitem o uso.
+
+O `.gitignore` já deixa de fora `.env`, chaves, o cofre e as pastas de mundos.
+
+## Criar um tema
+
+1. Copie um arquivo de `src/renderer/src/temas/`, por exemplo `arte.css`, com outro nome.
+2. Troque o `[data-theme='arte']` pelo id novo.
+3. Em `temas/index.ts`, importe o arquivo e acrescente uma linha em `THEMES`.
+
+O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento.
+
+## Publicar uma versão
+
+1. Aumente `version` no `package.json`.
+2. Rode `npm run typecheck`, `npm test` e `npm run dist`.
+3. Crie uma versão em **Releases** no GitHub e anexe o `dist/Instalar-Centralizador-de-Mundos.exe`.
+
+O instalador não é assinado, por isso o Windows mostra um aviso na primeira vez.

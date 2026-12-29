@@ -1,0 +1,100 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { fold, sectionOf, toggleWho, type Entity, type Kind, type Who } from '@shared/modelo'
+import { img, useStore } from '../estado'
+
+export function Face({ e, className = '' }: { e: Entity; className?: string }) {
+  const { world } = useStore()
+  return e.image ? <img className={'face ' + className} src={img(world.id, e.image)} alt="" loading="lazy" draggable={false} /> : <span className={'face vazio ' + className} aria-hidden>{sectionOf(e.kind).icon}</span>
+}
+export function Chip({ e, why, onDrop, onOpen }: { e: Entity; why?: string; onDrop?: () => void; onOpen?: () => void }) {
+  const s = useStore()
+  return (
+    <span className="chip">
+      <button onClick={onOpen ?? (() => s.open(e.id))} title={why}><Face e={e} />{e.name}</button>
+      {onDrop && <button className="x" aria-label={`Tirar ${e.name}`} onClick={onDrop}>×</button>}
+    </span>
+  )
+}
+/** Texto que parece texto e se edita clicando */
+export function Area({ value, onChange, hint, label, className = '' }: { value: string; onChange: (v: string) => void; hint?: string; label: string; className?: string }) {
+  return <textarea className={'area ' + className} rows={1} aria-label={label} placeholder={hint} value={value} onChange={(e) => onChange(e.target.value)} />
+}
+export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { ref.current?.showModal(); ref.current?.querySelector<HTMLElement>('input, .btn:not(.quiet)')?.focus() }, [])
+  return (
+    <dialog ref={ref} className={'modal' + (wide ? ' wide' : '')} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose() }}>
+      <header><h2>{title}</h2><button className="btn quiet" aria-label="Fechar" onClick={onClose}>×</button></header>
+      {children}
+    </dialog>
+  )
+}
+export function Confirm({ title, text, ok, onYes, onClose }: { title: string; text: string; ok: string; onYes: () => void; onClose: () => void }) {
+  return <Modal title={title} onClose={onClose}><p>{text}</p><footer><button className="btn" autoFocus onClick={onClose}>Cancelar</button><button className="btn danger" onClick={() => { onClose(); onYes() }}>{ok}</button></footer></Modal>
+}
+export const search = (all: Entity[], q: string) => {
+  const f = fold(q.trim())
+  if (!f) return all
+  const rank = (e: Entity) => { const n = fold(e.name); return n.startsWith(f) ? 0 : n.includes(f) ? 1 : fold(e.subtitle + ' ' + e.tags.join(' ')).includes(f) ? 2 : fold(e.fields.map((x) => x.value).join(' ') + e.facts.map((x) => x.text).join(' ') + e.body + (e.scenes ?? []).map((x) => x.title + x.notes).join(' ')).includes(f) ? 3 : 9 }
+  return all.map((e) => [rank(e), e] as const).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, 'pt-BR')).map(([, e]) => e)
+}
+/** Escolher alguma coisa do mundo pelo nome, ou criar na hora */
+export function Pick({ label, kinds, skip = [], create, onPick }: { label: string; kinds?: Kind[]; skip?: string[]; create?: Kind; onPick: (e: Entity) => void }) {
+  const s = useStore()
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const out = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
+    window.addEventListener('pointerdown', out)
+    return () => window.removeEventListener('pointerdown', out)
+  }, [open])
+  const found = useMemo(() => (open ? search(s.ents.filter((e) => (!kinds || kinds.includes(e.kind)) && !skip.includes(e.id)), q).slice(0, 30) : []), [open, q, s.ents, kinds, skip])
+  const done = (e: Entity) => { onPick(e); setOpen(false); setQ('') }
+  const fresh = create && q.trim() && !found.some((e) => fold(e.name) === fold(q.trim()))
+  return (
+    <div className="pick" ref={box}>
+      <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}>+ {label}</button>
+      {open && (
+        <div className="pop" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false) } if (e.key === 'Enter' && found[0]) { e.preventDefault(); done(found[0]) } }}>
+          <input className="input" autoFocus placeholder="Procurar…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="opts">
+            {found.map((e) => <button key={e.id} onClick={() => done(e)}><Face e={e} /><span>{e.name}<small>{sectionOf(e.kind).one}</small></span></button>)}
+            {fresh && <button onClick={() => done(s.create(create, q.trim()))}><span>Criar "{q.trim()}"<small>{sectionOf(create).one}</small></span></button>}
+            {!found.length && !fresh && <p className="mute">Nada com esse nome.</p>}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+export function WhoKnows({ who, onChange }: { who: Who; onChange: (w: Who) => void }) {
+  const { pjs } = useStore()
+  const ids = pjs.map((p) => p.id)
+  return (
+    <div className="who" role="group" aria-label="Quem sabe">
+      <button aria-pressed={who === 'mesa'} onClick={() => onChange(who === 'mesa' ? [] : 'mesa')}>Mesa toda</button>
+      {pjs.map((p) => <button key={p.id} aria-pressed={who === 'mesa' || who.includes(p.id)} onClick={() => onChange(toggleWho(who, p.id, ids))}>{p.name}</button>)}
+      {who !== 'mesa' && !who.length && <span>Só você</span>}
+    </div>
+  )
+}
+/** Coberto até clicar, para ninguém ler por cima do ombro */
+export function Secret({ children, what = 'Segredo' }: { children: ReactNode; what?: string }) {
+  const [on, setOn] = useState(false)
+  return on ? <div className="secret on">{children}<button className="link" onClick={() => setOn(false)}>Cobrir</button></div> : <button className="secret" onClick={() => setOn(true)}>{what}: clique para ver</button>
+}
+export function ImageDrop({ name, onImage, children, className }: { name: string; onImage: (file: string) => void; children: ReactNode; className?: string }) {
+  const s = useStore()
+  const [over, setOver] = useState(false)
+  const take = async (f?: File | null) => { if (f) { const n = await s.addImage(name, f); if (n) onImage(n) } }
+  return (
+    <label className={`drop ${over ? 'over ' : ''}${className ?? ''}`} tabIndex={0} title="Clique, arraste ou cole uma imagem"
+      onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files[0]) }}
+      onPaste={(e) => void take([...e.clipboardData.files][0])}>
+      {children}
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = '' }} />
+    </label>
+  )
+}

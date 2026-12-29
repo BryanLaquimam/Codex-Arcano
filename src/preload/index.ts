@@ -1,0 +1,19 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import type { Entity, Kind, World } from '../shared/modelo'
+
+const call = <T>(c: string, ...a: unknown[]): Promise<T> => ipcRenderer.invoke(c, ...a)
+const api = {
+  worlds: () => call<{ worlds: World[]; problems: string[] }>('mundos:listar'),
+  createWorld: (w: Omit<World, 'id' | 'created'>) => call<World>('mundos:criar', w),
+  saveWorld: (w: World) => call<void>('mundos:salvar', w),
+  openWorld: (id: string) => call<{ entities: Entity[]; problems: string[] }>('mundos:abrir', id),
+  trashWorld: (id: string) => call<void>('mundos:lixeira', id),
+  showFolder: (id: string) => call<void>('mundos:pasta', id),
+  save: (world: string, e: Entity, from?: Kind) => call<void>('item:salvar', world, e, from),
+  trash: (world: string, kind: Kind, id: string) => call<void>('item:lixeira', world, kind, id),
+  addImage: (world: string, name: string, data: Uint8Array) => call<string>('imagem:guardar', world, name, data),
+  openUrl: (url: string) => call<void>('link:abrir', url),
+  onClosing: (cb: () => Promise<void>) => { ipcRenderer.on('app:fechando', () => void cb().finally(() => ipcRenderer.send('tela:gravou'))) }
+}
+export type Api = typeof api
+contextBridge.exposeInMainWorld('api', api)

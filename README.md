@@ -1,0 +1,94 @@
+<div align="center">
+
+<img src="build/logo.svg" width="130" alt="Logo: um dado de vinte lados com mundos em órbita">
+
+# Centralizador de Mundos
+
+**O caderno do mestre de RPG, em forma de aplicativo.**
+
+Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas campanhas, num lugar só.
+
+[**Baixar para Windows**](../../releases/latest) · [Guia de uso](docs/guia.md) · [Para quem programa](docs/tecnico.md)
+
+<img src="docs/fotos/inicio.webp" width="840" alt="Tela inicial de um mundo no tema de livro de fantasia">
+
+</div>
+
+## O que ele faz
+
+- **Guarda vários mundos.** Cada campanha fica separada, com capa, cor e tema próprios.
+- **Liga tudo.** Conecte a taverneira ao capitão, o capitão ao crime, o crime ao vilão, e pule de um para o outro com um clique.
+- **Lembra quem sabe o quê.** Marque se um fato é da mesa toda, de um jogador ou só seu.
+- **Ajuda na hora do jogo.** O modo mesa mostra a cena, quem aparece nela, o relógio e os objetivos, com os segredos cobertos.
+- **Salva sozinho.** Não tem botão de salvar.
+- **Funciona sem internet e sem conta.** Tudo fica no seu computador. Só as músicas abrem no navegador.
+
+## Instalar
+
+1. Baixe o **`Instalar-Centralizador-de-Mundos.exe`** na [página de versões](../../releases/latest).
+2. Abra o arquivo. Ele instala, cria o atalho e já abre o aplicativo.
+3. Clique em **Criar meu primeiro mundo**.
+
+> **O Windows mostrou um aviso azul?** Aparece porque o aplicativo não tem assinatura digital, que é paga. Se você baixou daqui, clique em **Mais informações** e depois em **Executar assim mesmo**.
+
+## Conheça as telas
+
+### Na mesa
+
+O que você precisa durante a sessão, sem procurar em anotação. Clique em alguém e veja como a pessoa fala e o que ela quer. Os segredos só aparecem se você clicar.
+
+<img src="docs/fotos/mesa.webp" width="840" alt="Modo mesa com a cena atual, o elenco e a ficha de uma personagem">
+
+### Mapa da lore
+
+As histórias e os personagens dos jogadores, ligados pelo motivo. Marque **Só o que a mesa sabe** para esconder o resto.
+
+<img src="docs/fotos/lore.webp" width="840" alt="Mapa da lore com histórias e personagens ligados por linhas">
+
+### Personagens e mapas
+
+| Página de personagem | Mapa com marcadores |
+| --- | --- |
+| <img src="docs/fotos/pagina.webp" alt="Página de uma personagem com aparência, fala e segredo"> | <img src="docs/fotos/mapa.webp" alt="Mapa com marcadores ligados aos lugares"> |
+
+## Quatro temas
+
+Cada mundo usa o seu, e dá para trocar quando quiser em **Aparência**.
+
+| Livro de fantasia | Menu de videogame |
+| --- | --- |
+| <img src="docs/fotos/inicio.webp" alt="Tema livro de fantasia"> | <img src="docs/fotos/jogo.webp" alt="Tema menu de videogame"> |
+| **Céu do viajante** | **Arte em destaque** |
+| <img src="docs/fotos/viajante.webp" alt="Tema céu do viajante"> | <img src="docs/fotos/arte.webp" alt="Tema arte em destaque"> |
+
+## Perguntas rápidas
+
+**Onde ficam meus mundos?**
+Em `Documentos\Centralizador de Mundos`. Para fazer backup, copie essa pasta.
+
+**Se eu desinstalar, perco tudo?**
+Não. O aplicativo sai e os seus mundos ficam.
+
+**Alguém consegue ver minha campanha?**
+O aplicativo não envia nada para lugar nenhum. Quem usa o seu computador consegue abrir a pasta, como qualquer outro arquivo seu.
+
+**Funciona com qual sistema de RPG?**
+Com qualquer um. Você também pode criar os seus próprios campos.
+
+**Tem para Mac, Linux ou celular?**
+Por enquanto, só Windows.
+
+O resto está no [guia de uso](docs/guia.md).
+
+## Para quem programa
+
+Feito com TypeScript, Electron e React. Precisa do [Node.js](https://nodejs.org) 22.12 ou mais novo.
+
+```
+npm install
+npm run dev
+```
+
+A [página técnica](docs/tecnico.md) explica a estrutura, o formato dos arquivos, as proteções e como criar um tema.
+
+<sub>As fotos usam um mundo de exemplo, inventado para esta página.</sub>

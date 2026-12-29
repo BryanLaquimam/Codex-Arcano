@@ -1,0 +1,146 @@
+import YAML from 'yaml'
+
+/** O que existe num mundo. Cada coisa é um arquivo próprio, escrito só pelo aplicativo. */
+export type Kind = 'personagem' | 'lugar' | 'faccao' | 'historia' | 'sessao' | 'mapa' | 'musica' | 'nota'
+
+/** Quem sabe: a mesa toda, alguns PJs (ids) ou ninguém (lista vazia = segredo do mestre) */
+export type Who = 'mesa' | string[]
+
+export interface Field { label: string; value: string }
+export interface Fact { text: string; who: Who }
+export interface Link { to: string; why: string; who: Who }
+export interface Scene { id: string; title: string; minutes?: number; notes: string; cast: string[]; music: string[]; done?: boolean }
+export interface Goal { text: string; detail?: string; pj?: string; done?: boolean }
+export interface Pin { x: number; y: number; to?: string; label: string }
+export interface Play { scene?: string; elapsedMs: number; since?: number; target: number }
+
+export interface Entity {
+  id: string
+  kind: Kind
+  name: string
+  subtitle: string
+  image?: string
+  tags: string[]
+  pj?: boolean
+  fields: Field[]
+  facts: Fact[]
+  links: Link[]
+  body: string
+  updated: number
+  /** Sessão */
+  number?: number
+  done?: boolean
+  scenes?: Scene[]
+  goals?: Goal[]
+  play?: Play
+  /** Mapa */
+  pins?: Pin[]
+  /** Música */
+  url?: string
+}
+
+export interface World {
+  id: string
+  name: string
+  tagline: string
+  system: string
+  theme: string
+  color: string
+  cover?: string
+  created: number
+}
+
+export interface Section { kind: Kind; label: string; one: string; add: string; icon: string; fields: { label: string; hint: string }[] }
+
+export const SECTIONS: Section[] = [
+  { kind: 'personagem', label: 'Personagens', one: 'Personagem', add: 'Novo personagem', icon: '☻', fields: [
+    { label: 'Aparência', hint: 'O que os jogadores veem' }, { label: 'Personalidade', hint: 'Como age e trata os outros' }, { label: 'Fala', hint: 'Uma frase com a voz dessa pessoa' },
+    { label: 'Quer', hint: 'O que está tentando conseguir' }, { label: 'Onde', hint: 'Onde o grupo encontra essa pessoa' }, { label: 'Segredo', hint: 'O que só você sabe' } ] },
+  { kind: 'lugar', label: 'Lugares', one: 'Lugar', add: 'Novo lugar', icon: '⌂', fields: [
+    { label: 'Como é', hint: 'O que se vê, ouve e cheira ao chegar' }, { label: 'Quem manda', hint: 'Quem decide as coisas aqui' }, { label: 'O que acontece aqui', hint: 'O problema ou a rotina do lugar' }, { label: 'Segredo', hint: 'O que só você sabe' } ] },
+  { kind: 'faccao', label: 'Facções e povos', one: 'Facção ou povo', add: 'Nova facção ou povo', icon: '⚑', fields: [
+    { label: 'Quem são', hint: 'Como se apresentam ao mundo' }, { label: 'Querem', hint: 'O objetivo do grupo' }, { label: 'Como agem', hint: 'Do que são capazes para conseguir' }, { label: 'Segredo', hint: 'O que só você sabe' } ] },
+  { kind: 'historia', label: 'Histórias', one: 'História', add: 'Nova história', icon: '✦', fields: [
+    { label: 'Resumo', hint: 'O que aconteceu, em poucas frases' }, { label: 'Quando', hint: 'A época ou a data' }, { label: 'Falta decidir', hint: 'O que ainda está em aberto' } ] },
+  { kind: 'sessao', label: 'Sessões', one: 'Sessão', add: 'Nova sessão', icon: '▶', fields: [
+    { label: 'Sobre o que é', hint: 'A sessão em uma frase' }, { label: 'Acontece de qualquer jeito', hint: 'Um por linha' } ] },
+  { kind: 'mapa', label: 'Mapas', one: 'Mapa', add: 'Novo mapa', icon: '◈', fields: [] },
+  { kind: 'musica', label: 'Trilha sonora', one: 'Música', add: 'Nova música', icon: '♪', fields: [{ label: 'Quando tocar', hint: 'O momento ou o clima' }] },
+  { kind: 'nota', label: 'Notas', one: 'Nota', add: 'Nova nota', icon: '✎', fields: [] }
+]
+export const sectionOf = (k: Kind): Section => SECTIONS.find((s) => s.kind === k)!
+export const isKind = (k: unknown): k is Kind => SECTIONS.some((s) => s.kind === k)
+
+export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+/** Nome → identificador que também serve de nome de arquivo no Windows */
+export function slug(name: string): string {
+  const s = fold(name).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '')
+  return !s || /^(con|prn|aux|nul|com\d|lpt\d)$/.test(s) ? `item-${s || 'novo'}` : s
+}
+export function freeId(name: string, taken: (id: string) => boolean): string {
+  const base = slug(name)
+  let id = base
+  for (let i = 2; taken(id); i++) id = `${base}-${i}`
+  return id
+}
+
+export const blank = (kind: Kind, id: string, name: string): Entity => ({
+  id, kind, name, subtitle: '', tags: [], fields: [], facts: [], links: [], body: '', updated: Date.now(),
+  ...(kind === 'sessao' ? { scenes: [], goals: [] } : {}), ...(kind === 'mapa' ? { pins: [] } : {})
+})
+
+export function toFile(e: Entity): string {
+  const { body, ...rest } = e
+  return `---\n${YAML.stringify(rest, { lineWidth: 0 })}---\n\n${body}`
+}
+
+const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? v : [])
+const str = (v: unknown) => (typeof v === 'string' ? v : v === undefined || v === null ? '' : String(v))
+const who = (v: unknown): Who => (v === 'mesa' ? 'mesa' : arr<string>(v))
+
+/** Lê o arquivo; joga erro se não for um arquivo do aplicativo (quem chama avisa, nunca apaga) */
+export function fromFile(text: string): Entity {
+  const m = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?\n)---\n(?:\n)?([\s\S]*)$/)
+  if (!m) throw new Error('sem cabeçalho')
+  const d = YAML.parse(m[1]) as Partial<Entity>
+  if (!d || typeof d !== 'object' || !d.id || !isKind(d.kind)) throw new Error('cabeçalho incompleto')
+  return {
+    ...d,
+    id: str(d.id),
+    kind: d.kind,
+    name: str(d.name) || 'Sem nome',
+    subtitle: str(d.subtitle),
+    tags: arr<string>(d.tags).map(str),
+    fields: arr<Field>(d.fields).map((f) => ({ label: str(f.label), value: str(f.value) })),
+    facts: arr<Fact>(d.facts).map((f) => ({ text: str(f.text), who: who(f.who) })),
+    links: arr<Link>(d.links).map((l) => ({ to: str(l.to), why: str(l.why), who: who(l.who) })),
+    body: m[2],
+    updated: Number(d.updated) || 0,
+    ...(d.kind === 'sessao' ? { goals: arr<Goal>(d.goals), scenes: arr<Scene>(d.scenes).map((s) => ({ ...s, notes: str(s.notes), cast: arr<string>(s.cast), music: arr<string>(s.music) })) } : {}),
+    ...(d.kind === 'mapa' ? { pins: arr<Pin>(d.pins) } : {})
+  }
+}
+
+/** Troca de quem sabe: liga ou desliga um PJ; com todos ligados vira "mesa toda" */
+export function toggleWho(w: Who, pj: string, all: string[]): Who {
+  const now = w === 'mesa' ? all : w
+  const next = now.includes(pj) ? now.filter((x) => x !== pj) : [...now, pj]
+  return all.length > 1 && all.every((x) => next.includes(x)) ? 'mesa' : next
+}
+
+export interface Rel { id: string; why: string; who: Who; mine: boolean; index: number }
+/** Ligações dos dois lados: as que ele aponta e as que apontam para ele */
+export function relsOf(e: Entity, all: Entity[]): Rel[] {
+  const out = e.links.map((l, index): Rel => ({ id: l.to, why: l.why, who: l.who, mine: true, index }))
+  for (const o of all) if (o.id !== e.id) o.links.forEach((l, index) => l.to === e.id && out.push({ id: o.id, why: l.why, who: l.who, mine: false, index }))
+  return out
+}
+
+/** Minutos de jogo já corridos (relógio esquecido ligado por mais de 12 h não conta) */
+export function playedMs(p: Play | undefined, now: number): number {
+  if (!p) return 0
+  const run = p.since ? now - p.since : 0
+  return p.elapsedMs + (run > 0 && run < 12 * 3600_000 ? run : 0)
+}
+export const fmtMin = (m: number) => { const n = Math.max(0, Math.round(m)); return n >= 60 ? `${Math.floor(n / 60)}h${String(n % 60).padStart(2, '0')}` : `${n} min` }

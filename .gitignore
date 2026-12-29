@@ -1,0 +1,33 @@
+# Dependências e o que é gerado
+node_modules/
+out/
+dist/
+release/
+coverage/
+*.tsbuildinfo
+
+# Chaves e segredos: nunca sobem
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+cofre.json
+
+# Mundos e campanhas de quem usa (ficam em Documentos, mas por garantia)
+mundos/
+Centralizador de Mundos/
+*.bak
+.historico/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.claude/
+*.log

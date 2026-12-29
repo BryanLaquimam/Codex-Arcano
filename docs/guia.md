@@ -1,0 +1,134 @@
+# Guia de uso
+
+[← Voltar](../README.md)
+
+- [Os primeiros cinco minutos](#os-primeiros-cinco-minutos)
+- [As seções](#as-seções)
+- [A página de cada coisa](#a-página-de-cada-coisa)
+- [Quem sabe o quê](#quem-sabe-o-quê)
+- [Preparar uma sessão](#preparar-uma-sessão)
+- [Jogar com o modo mesa](#jogar-com-o-modo-mesa)
+- [Mapa da lore](#mapa-da-lore)
+- [Mapas](#mapas)
+- [Trilha sonora](#trilha-sonora)
+- [Mudar a aparência](#mudar-a-aparência)
+- [Backup e outro computador](#backup-e-outro-computador)
+- [Se algo der errado](#se-algo-der-errado)
+
+## Os primeiros cinco minutos
+
+1. Clique em **Criar meu primeiro mundo**. Só o nome é obrigatório, e o resto você muda depois.
+2. Em **Personagens**, crie os personagens dos jogadores e marque **De um jogador** em cada um. É isso que liga o "quem sabe" e o mapa da lore.
+3. Crie um NPC. Escreva como ele fala e o que ele quer, que é o que mais ajuda na hora de interpretar.
+4. No fim da página dele, use **Ligar a alguma coisa** para conectá-lo a um dos jogadores.
+5. Volte ao **Início** e clique em **Preparar a próxima sessão**.
+
+Não existe botão de salvar. No canto de cima aparece **Tudo salvo** quando está tudo gravado.
+
+## As seções
+
+| Seção | Para guardar |
+| --- | --- |
+| Personagens | Jogadores, NPCs, vilões, divindades |
+| Lugares | Cidades, tavernas, masmorras |
+| Facções e povos | Guildas, reinos, cultos |
+| Histórias | Mistérios, crimes, promessas: o que move a campanha |
+| Sessões | O roteiro de cada encontro e como foi |
+| Mapas | Imagens com marcadores |
+| Trilha sonora | Links das músicas |
+| Notas | O que não cabe em outro lugar |
+
+Colocou na seção errada? No fim da página, troque em **Seção**. As ligações continuam.
+
+## A página de cada coisa
+
+<img src="fotos/pagina.webp" width="760" alt="Página de uma personagem">
+
+- **Editar:** clique em cima do texto e escreva.
+- **Imagem:** clique no quadro, arraste um arquivo ou cole. Aceita PNG, JPG, WEBP, GIF e AVIF, até 60 MB.
+- **Etiquetas:** escreva e aperte Enter. Elas viram filtros na lista.
+- **Outro campo:** precisa de "Classe" ou "Dívidas"? Escreva o nome e clique em **Adicionar campo**.
+- **Ligações:** aparecem nas duas páginas. Escreva o motivo, porque ele aparece no mapa da lore.
+- **Anotações:** texto livre, com negrito, títulos e listas. Nomes que já existem no mundo viram links sozinhos.
+
+**Procurar:** `Ctrl + K` procura no mundo inteiro, também dentro dos textos. **Voltar:** `Alt + ←`.
+
+## Quem sabe o quê
+
+Em **O que há para descobrir**, cada fato tem botões com os nomes dos jogadores:
+
+- **Mesa toda:** todo mundo já sabe.
+- **Um ou mais nomes:** só esses personagens sabem.
+- **Nenhum marcado:** só você sabe.
+
+No modo mesa e no painel do mapa da lore, o que a mesa não sabe fica coberto até você clicar. Isso protege de quem olha por cima do ombro. Na página do personagem os textos ficam abertos, então não a mostre para os jogadores.
+
+## Preparar uma sessão
+
+1. Abra **Sessões** e clique em **Nova sessão**.
+2. Em **Acontece de qualquer jeito**, escreva uma coisa por linha. São os acontecimentos que não dependem dos jogadores.
+3. Adicione as **cenas**, com os minutos que você imagina para cada uma.
+4. Em cada cena, escolha **Quem aparece** e a **Música**. Se a pessoa ainda não existe, digite o nome e crie na hora.
+5. Abra a cena para escrever o roteiro.
+6. Adicione **objetivos** do grupo ou de um jogador.
+
+## Jogar com o modo mesa
+
+<img src="fotos/mesa.webp" width="760" alt="Modo mesa">
+
+Clique em **Abrir na mesa**.
+
+- **Começar** liga o relógio. Ao lado, ajuste a duração da sessão, que começa em 210 minutos.
+- Se as cenas que faltam passarem do tempo que resta em mais de 10 minutos, aparece um aviso.
+- Clique em alguém do elenco para ver a pessoa ao lado, sem sair da cena.
+- **Cena feita** marca e passa para a próxima.
+- Fechar o aplicativo pausa o relógio. Depois é só clicar em **Continuar**.
+
+Quando a sessão acabar, marque **Já jogada** e conte o que aconteceu em **Como foi**.
+
+## Mapa da lore
+
+<img src="fotos/lore.webp" width="760" alt="Mapa da lore">
+
+Ele se desenha sozinho com as **histórias**, os **personagens dos jogadores** e as ligações entre eles. Passe o mouse para ver os motivos e clique para abrir o painel.
+
+- **Só o que a mesa sabe** esconde o que ainda é segredo.
+- **Mostrar lugares** acrescenta os lugares ligados a alguma coisa.
+
+Está vazio? Crie histórias e marque **De um jogador** nos personagens.
+
+## Mapas
+
+Coloque a imagem, clique em **Marcar um lugar** e depois no ponto do mapa. O marcador pode levar direto à página de um lugar.
+
+## Trilha sonora
+
+Cole o link da música, do YouTube, do Spotify ou de outro site que comece com `https://`. O botão de tocar abre no seu navegador.
+
+## Mudar a aparência
+
+Clique em **Aparência**, no menu, para trocar tema, cor, capa, nome e sistema do mundo. Nada do conteúdo muda.
+
+## Backup e outro computador
+
+Seus mundos ficam em `Documentos\Centralizador de Mundos`, uma pasta para cada mundo.
+
+- **Backup:** feche o aplicativo e copie a pasta para um pendrive ou para a nuvem.
+- **Outro computador:** instale o aplicativo lá e coloque a pasta do mundo no mesmo lugar.
+- **Mandar um mundo para um amigo:** envie a pasta daquele mundo. Ela leva todos os segredos junto.
+
+Não abra o mesmo mundo em dois computadores ao mesmo tempo.
+
+## Se algo der errado
+
+**Apareceu "Não salvou".**
+Clique em **Tentar de novo**. Se continuar, veja se há espaço no disco e se outro programa está usando a pasta.
+
+**Excluí sem querer.**
+Está na Lixeira do Windows. Restaure o arquivo e abra o mundo de novo. As ligações que apontavam para ele foram desfeitas e precisam ser refeitas.
+
+**Quero uma versão antiga de um texto.**
+Na tela de mundos, clique em **Abrir pasta** e entre em `.historico`. O aplicativo guarda a versão anterior de cada item, no máximo uma a cada cinco minutos.
+
+**Apareceu "Não consegui ler".**
+Um arquivo foi mudado por fora ou estragou. O aplicativo não apaga nada: o arquivo continua lá, e a versão anterior pode estar em `.historico`.
