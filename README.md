@@ -99,4 +99,12 @@ npm run dev
 
 A [página técnica](docs/tecnico.md) explica a estrutura, o formato dos arquivos, as proteções e como criar um tema.
 
+## Licença
+
+Copyright © 2026 Bryan Laquimam. Distribuído sob a [GPL versão 3](LICENSE).
+
+Você pode usar, estudar, modificar e até vender. Se distribuir uma versão modificada, precisa liberar o código dela com a mesma licença. O aplicativo vem sem garantia. Este é só um resumo: vale o texto da licença.
+
+Os mundos que você cria são seus e não entram nessa licença.
+
 <sub>As fotos usam um mundo de exemplo, inventado para esta página.</sub>
