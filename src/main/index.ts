@@ -53,7 +53,7 @@ function createWindow(): void {
   let b: { width: number; height: number; x?: number; y?: number; max?: boolean } = { width: 1360, height: 860 }
   try { b = { ...b, ...JSON.parse(readFileSync(boundsFile(), 'utf8')) } } catch { /* primeira vez */ }
   win = new BrowserWindow({
-    width: b.width, height: b.height, minWidth: 420, minHeight: 520, show: false, autoHideMenuBar: true, backgroundColor: '#111416', icon: join(__dirname, '../../build/icon.png'), title: 'Centralizador de Mundos',
+    width: b.width, height: b.height, minWidth: 420, minHeight: 520, show: false, autoHideMenuBar: true, backgroundColor: '#111416', icon: join(__dirname, '../../build/icon.png'), title: 'Codex Arcano',
     webPreferences: { preload: join(__dirname, '../preload/index.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: false, spellcheck: true, devTools: !app.isPackaged }
   })
   if (b.max) win.maximize()
@@ -85,7 +85,7 @@ else {
   app.on('second-instance', () => { if (win?.isMinimized()) win.restore(); win?.focus() })
   void app.whenReady().then(() => {
     // A base nasce sozinha no PC de quem usa, na primeira vez que o aplicativo abre
-    lib = new Biblioteca(process.env.CM_MUNDOS || join(app.getPath('documents'), 'Centralizador de Mundos' + TEST))
+    lib = new Biblioteca(process.env.CODEX_MUNDOS || join(app.getPath('documents'), 'Codex Arcano' + TEST))
     session.defaultSession.setPermissionRequestHandler((_w, _p, done) => done(false))
     session.defaultSession.setPermissionCheckHandler(() => false)
     // mundo://<mundo>/<imagem>: só imagens, só de dentro da pasta imagens daquele mundo

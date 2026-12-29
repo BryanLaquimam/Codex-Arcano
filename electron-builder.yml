@@ -1,5 +1,5 @@
-appId: local.centralizador.mundos
-productName: Centralizador de Mundos
+appId: local.codex.arcano
+productName: Codex Arcano
 electronVersion: 45.4.1
 directories: { output: dist, buildResources: build }
 files: [out/**, build/icon.png, package.json, "!node_modules/**"]
@@ -7,4 +7,5 @@ files: [out/**, build/icon.png, package.json, "!node_modules/**"]
 electronFuses: { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, onlyLoadAppFromAsar: true, enableCookieEncryption: true }
 win: { target: nsis, icon: build/icon.ico }
 # Um clique: instala na conta da pessoa (sem pedir administrador), cria atalhos e abre. Os mundos ficam em Documentos e sobrevivem à desinstalação.
-nsis: { oneClick: true, perMachine: false, runAfterFinish: true, createDesktopShortcut: true, createStartMenuShortcut: true, deleteAppDataOnUninstall: false, language: "1046", artifactName: Instalar-Centralizador-de-Mundos.exe }
+nsis: { oneClick: true, perMachine: false, runAfterFinish: true, createDesktopShortcut: true, createStartMenuShortcut: true, deleteAppDataOnUninstall: false, language: "1046", artifactName: Instalar-Codex-Arcano.exe }
+linux: { syncDesktopName: true, target: AppImage, icon: build/icon.png, category: Utility, executableName: codex-arcano, artifactName: Codex-Arcano.AppImage, synopsis: Crie e organize os mundos das suas campanhas de RPG }

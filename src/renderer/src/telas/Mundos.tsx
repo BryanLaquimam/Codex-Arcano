@@ -40,7 +40,7 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
   }
   return (
     <div className="mundos" data-theme="arte">
-      <header><div className="logo"><img src={logo} alt="" /><h1>{worlds.length ? 'Seus mundos' : 'Centralizador de Mundos'}</h1></div>{worlds.length > 0 && <button className="btn primary" onClick={() => setMaking(true)}>Criar mundo</button>}</header>
+      <header><div className="logo"><img src={logo} alt="" /><h1>{worlds.length ? 'Seus mundos' : 'Codex Arcano'}</h1></div>{worlds.length > 0 && <button className="btn primary" onClick={() => setMaking(true)}>Criar mundo</button>}</header>
       {worlds.length === 0 ? (
         <div className="zero"><h2>Todo mundo começa com um nome.</h2><p>Crie o primeiro e vá colocando gente, lugares e histórias dentro dele. Fica tudo guardado só neste computador.</p><button className="btn primary big" onClick={() => setMaking(true)}>Criar meu primeiro mundo</button></div>
       ) : (

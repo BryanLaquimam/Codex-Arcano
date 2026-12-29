@@ -12,11 +12,12 @@ TypeScript, Electron, React e CSS puro. Não há servidor nem banco de dados: ca
 | `npm run dev` | Abre o aplicativo com recarga automática |
 | `npm test` | Roda os testes |
 | `npm run typecheck` | Confere os tipos |
-| `npm run dist` | Gera o instalador em `dist/` |
+| `npm run dist` | Gera o instalador do Windows em `dist/` |
+| `npm run dist:linux` | Gera o AppImage em `dist/` (precisa rodar num Linux) |
 
 Precisa do Node.js 22.12 ou mais novo. Na primeira vez, `npm run dev` baixa o Electron.
 
-O modo de desenvolvimento usa a pasta `Documentos\Centralizador de Mundos (dev)`, para não mexer nos mundos de verdade. A variável `CM_MUNDOS` troca a pasta.
+O modo de desenvolvimento usa a pasta `Codex Arcano (dev)`, também em `Documentos`, para não mexer nos mundos de verdade. A variável `CODEX_MUNDOS` troca a pasta.
 
 ## Estrutura
 
@@ -34,12 +35,14 @@ src/
     pecas/              partes usadas em várias telas
     temas/              um CSS por tema
 tests/
+  fumaca.mjs            abre o programa pronto e confere se ele grava
+.github/workflows/      testa e gera as versões no GitHub
 ```
 
 ## Como os mundos são guardados
 
 ```
-Centralizador de Mundos/
+Codex Arcano/
   vale-das-lanternas/
     mundo.json
     personagem/dona-candida.md
@@ -119,7 +122,9 @@ O começo de `base.css` lista as cores e fontes que todo tema precisa definir. S
 ## Publicar uma versão
 
 1. Aumente `version` no `package.json`.
-2. Rode `npm run typecheck`, `npm test` e `npm run dist`.
-3. Crie uma versão em **Releases** no GitHub e anexe o `dist/Instalar-Centralizador-de-Mundos.exe`.
+2. Envie a mudança para o GitHub.
+3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.1.0` e `git push origin v0.1.0`.
+
+O GitHub testa, gera o instalador do Windows e o AppImage do Linux e publica os dois em **Releases**. No Windows ele também instala, abre e desinstala o programa, para conferir se os mundos continuam lá.
 
 O instalador não é assinado, por isso o Windows mostra um aviso na primeira vez.

@@ -1,17 +1,19 @@
 {
-  "name": "centralizador-de-mundos",
-  "productName": "Centralizador de Mundos",
+  "name": "codex-arcano",
+  "productName": "Codex Arcano",
   "version": "0.1.0",
   "description": "Crie e organize os mundos das suas campanhas de RPG",
   "main": "./out/main/index.js",
   "private": true,
+  "desktopName": "codex-arcano.desktop",
   "scripts": {
     "predev": "install-electron",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "dist": "electron-vite build && electron-builder --win --config electron-builder.yml"
+    "dist": "electron-vite build && electron-builder --win --config electron-builder.yml",
+    "dist:linux": "electron-vite build && electron-builder --linux --config electron-builder.yml"
   },
   "devDependencies": {
     "@types/d3-force": "^3.0.10", "@types/node": "^26.6.6", "@types/react": "^19.3.0", "@types/react-dom": "^19.3.0",

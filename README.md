@@ -2,13 +2,13 @@
 
 <img src="build/logo.svg" width="130" alt="Logo: um dado de vinte lados com mundos em órbita">
 
-# Centralizador de Mundos
+# Codex Arcano
 
 **O caderno do mestre de RPG, em forma de aplicativo.**
 
 Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas campanhas, num lugar só.
 
-[**Baixar para Windows**](../../releases/latest) · [Guia de uso](docs/guia.md) · [Para quem programa](docs/tecnico.md)
+[**Baixar para Windows ou Linux**](../../releases/latest) · [Guia de uso](docs/guia.md) · [Para quem programa](docs/tecnico.md)
 
 <img src="docs/fotos/inicio.webp" width="840" alt="Tela inicial de um mundo no tema de livro de fantasia">
 
@@ -25,11 +25,19 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 
 ## Instalar
 
-1. Baixe o **`Instalar-Centralizador-de-Mundos.exe`** na [página de versões](../../releases/latest).
+### Windows
+
+1. Baixe o **`Instalar-Codex-Arcano.exe`** na [página de versões](../../releases/latest).
 2. Abra o arquivo. Ele instala, cria o atalho e já abre o aplicativo.
 3. Clique em **Criar meu primeiro mundo**.
 
 > **O Windows mostrou um aviso azul?** Aparece porque o aplicativo não tem assinatura digital, que é paga. Se você baixou daqui, clique em **Mais informações** e depois em **Executar assim mesmo**.
+
+### Linux
+
+1. Baixe o **`Codex-Arcano.AppImage`** na [página de versões](../../releases/latest).
+2. Nas propriedades do arquivo, permita que ele seja executado. No terminal: `chmod +x Codex-Arcano.AppImage`.
+3. Abra com dois cliques. Não precisa instalar.
 
 ## Conheça as telas
 
@@ -64,7 +72,7 @@ Cada mundo usa o seu, e dá para trocar quando quiser em **Aparência**.
 ## Perguntas rápidas
 
 **Onde ficam meus mundos?**
-Em `Documentos\Centralizador de Mundos`. Para fazer backup, copie essa pasta.
+Em `Documentos`, na pasta `Codex Arcano`. Para fazer backup, copie essa pasta.
 
 **Se eu desinstalar, perco tudo?**
 Não. O aplicativo sai e os seus mundos ficam.
@@ -75,8 +83,8 @@ O aplicativo não envia nada para lugar nenhum. Quem usa o seu computador conseg
 **Funciona com qual sistema de RPG?**
 Com qualquer um. Você também pode criar os seus próprios campos.
 
-**Tem para Mac, Linux ou celular?**
-Por enquanto, só Windows.
+**Tem para Mac ou celular?**
+Ainda não. Por enquanto, Windows e Linux.
 
 O resto está no [guia de uso](docs/guia.md).
 

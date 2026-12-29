@@ -111,7 +111,7 @@ Clique em **Aparência**, no menu, para trocar tema, cor, capa, nome e sistema d
 
 ## Backup e outro computador
 
-Seus mundos ficam em `Documentos\Centralizador de Mundos`, uma pasta para cada mundo.
+Seus mundos ficam em `Documentos`, na pasta `Codex Arcano`, uma pasta para cada mundo.
 
 - **Backup:** feche o aplicativo e copie a pasta para um pendrive ou para a nuvem.
 - **Outro computador:** instale o aplicativo lá e coloque a pasta do mundo no mesmo lugar.
@@ -121,11 +121,17 @@ Não abra o mesmo mundo em dois computadores ao mesmo tempo.
 
 ## Se algo der errado
 
+**No Linux, dei dois cliques e nada abriu.**
+Confira se o arquivo tem permissão para executar. Se tiver, abra pelo terminal com `./Codex-Arcano.AppImage --appimage-extract-and-run`, que funciona em sistemas sem o FUSE.
+
+**No Linux, as letras parecem diferentes das fotos.**
+Os temas usam fontes que vêm com o Windows. Sem elas, o sistema escolhe outras parecidas.
+
 **Apareceu "Não salvou".**
 Clique em **Tentar de novo**. Se continuar, veja se há espaço no disco e se outro programa está usando a pasta.
 
 **Excluí sem querer.**
-Está na Lixeira do Windows. Restaure o arquivo e abra o mundo de novo. As ligações que apontavam para ele foram desfeitas e precisam ser refeitas.
+Está na Lixeira do computador. Restaure o arquivo e abra o mundo de novo. As ligações que apontavam para ele foram desfeitas e precisam ser refeitas.
 
 **Quero uma versão antiga de um texto.**
 Na tela de mundos, clique em **Abrir pasta** e entre em `.historico`. O aplicativo guarda a versão anterior de cada item, no máximo uma a cada cinco minutos.
