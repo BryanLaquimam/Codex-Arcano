@@ -65,7 +65,7 @@ As histórias e os personagens dos jogadores, ligados pelo motivo. Marque **Só 
 
 ## Quatro temas
 
-Cada mundo usa o seu, e dá para trocar quando quiser em **Aparência**. O fundo de todos se mexe: luzes que sobem no céu, riscos de luz, poeira dourada ou brasas. Se preferir parado, é só desligar na mesma janela.
+Cada mundo usa o seu, e dá para trocar quando quiser em **Aparência**. A tela **Seus mundos** acompanha o tema do último mundo aberto, ou fica com o que você escolher. O fundo de todos se mexe: luzes que sobem no céu, riscos de luz, poeira dourada ou brasas. Se preferir parado, é só desligar na mesma janela.
 
 | Livro de fantasia | Menu de videogame |
 | --- | --- |

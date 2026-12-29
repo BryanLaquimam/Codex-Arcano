@@ -2,9 +2,11 @@ import { createHash } from 'crypto'
 import { promises as fs } from 'fs'
 import { dirname } from 'path'
 
-/** De onde vêm as versões. Fixo aqui: nem a tela nem a resposta do GitHub conseguem trocar o endereço. */
-const API = 'https://api.github.com/repos/BryanLaquimam/Codex-Arcano/releases/latest'
-const FILES = 'https://github.com/BryanLaquimam/Codex-Arcano/releases/download/'
+/**
+ * De onde vêm as versões. Fixo aqui: nem a tela nem a resposta do GitHub conseguem trocar o endereço.
+ * O versao.json vai junto em cada versão. Ler ele, e não a API do GitHub, evita o limite de 60 consultas por hora.
+ */
+const FILES = 'https://github.com/BryanLaquimam/Codex-Arcano/releases'
 const MAX = 600 * 1024 * 1024
 const STALL = 30_000
 
@@ -20,17 +22,18 @@ export function newer(a: string, b: string): boolean {
 
 /** Pergunta ao GitHub qual é a última versão. Só acontece quando a pessoa clica. */
 export async function look(current: string, file: string, get: typeof fetch): Promise<Update | null> {
-  const r = await get(API, { headers: { accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(15_000) }).catch(() => { throw new Error('Não consegui falar com o GitHub. Confira a internet e tente de novo') })
+  const r = await get(`${FILES}/latest/download/versao.json`, { cache: 'no-store', signal: AbortSignal.timeout(15_000) }).catch(() => { throw new Error('Não consegui falar com o GitHub. Confira a internet e tente de novo') })
   if (r.status === 403 || r.status === 429) throw new Error('O GitHub pediu para esperar um pouco. Tente de novo mais tarde')
+  const bad = new Error('A versão nova está incompleta no GitHub. Tente de novo mais tarde')
+  if (r.status === 404) throw bad
   if (!r.ok) throw new Error(`O GitHub respondeu com erro ${r.status}`)
-  const d = (await r.json()) as { tag_name?: unknown; assets?: { name?: unknown; size?: unknown; digest?: unknown; browser_download_url?: unknown }[] }
-  const tag = String(d.tag_name)
-  if (!parts(tag)) throw new Error('Não entendi a versão que está no GitHub')
-  if (!newer(tag, current)) return null
-  const a = d.assets?.find((x) => x.name === file)
-  const sha256 = /^sha256:([0-9a-f]{64})$/.exec(String(a?.digest))?.[1]
-  if (!a || !sha256 || a.browser_download_url !== `${FILES}${tag}/${file}` || typeof a.size !== 'number' || a.size <= 0 || a.size > MAX) throw new Error('A versão nova está incompleta no GitHub. Tente de novo mais tarde')
-  return { version: tag.replace('v', ''), url: a.browser_download_url, size: a.size, sha256 }
+  const d = (await r.json().catch(() => null)) as { version?: unknown; files?: Record<string, { size?: unknown; sha256?: unknown }> } | null
+  const version = String(d?.version)
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw bad
+  if (!newer(version, current)) return null
+  const a = d?.files?.[file]
+  if (!a || typeof a.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(a.sha256) || typeof a.size !== 'number' || a.size <= 0 || a.size > MAX) throw bad
+  return { version, url: `${FILES}/download/v${version}/${file}`, size: a.size, sha256: a.sha256 }
 }
 
 /** Baixa para um arquivo à parte e só entrega se tamanho e conteúdo baterem com o que o GitHub publicou. */

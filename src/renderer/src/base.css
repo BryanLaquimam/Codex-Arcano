@@ -123,7 +123,7 @@ select.input{width:auto}select option{background:#fff;color:#222}
 .no{cursor:pointer;transition:opacity .15s}.no.off{opacity:.16}.no>circle{fill:var(--pan);stroke:var(--hi);stroke-width:3}.no.historia>circle{fill:var(--btn);stroke:var(--line)}.no.lugar>circle{fill:var(--pan2)}.no text{fill:var(--tx);text-anchor:middle;font:600 14.5px var(--bf);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.no:focus{outline:0}.no:focus-visible>circle,.no.on>circle{stroke-width:7}
 .legenda{position:absolute;left:0;bottom:0;width:min(370px,100%);padding:14px 18px;background:var(--pan);border:1px solid var(--hi);border-radius:var(--rad);pointer-events:none;font-size:14.5px}.legenda>b{font:600 20px var(--hf)}.legenda ul{margin-top:8px;padding-left:1.1em}.legenda p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 
-.mundos{height:100%;overflow:auto;padding:46px clamp(20px,5vw,80px);background:var(--bg);color:var(--tx);font:16px/1.5 var(--bf);--c:#d9a441;--on-c:#14110c}.mundos>header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.mundos h1{font-size:46px}.mundos .zero{margin:12vh auto 0;text-align:center}.mundos .zero h2{font-size:clamp(34px,5vw,56px)}
+.mundos{height:100%;overflow:auto;padding:46px clamp(20px,5vw,80px);font-size:16px}.mundos>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.mundos h1{font-size:46px}.mundos .zero{margin:12vh auto 0;text-align:center}.mundos .zero h2{font-size:clamp(34px,5vw,56px)}
 .planetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));gap:26px}.porta{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;transition:box-shadow .2s}.porta:hover{box-shadow:0 0 0 4px var(--c)}.porta img{width:100%;height:100%;object-fit:cover;transition:scale .5s}.porta:hover img{scale:1.05}
 .semcapa{display:grid;place-items:center;height:100%;background:var(--c);color:var(--on-c);font:700 130px var(--hf)}.porta .nome{position:absolute;inset:auto 0 0;padding:70px 22px 18px;background:linear-gradient(0deg,#080a0cf2 20%,#080a0c00);color:#fff}.nome strong{display:block;font:600 34px/1.1 var(--hf)}.opcoes{display:flex;gap:18px;padding:9px 4px;font-size:14px}
 
@@ -137,5 +137,8 @@ select.input{width:auto}select option{background:#fff;color:#222}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Versão e atualização, no pé da tela inicial */
 .mundos{display:flex;flex-direction:column}.mundos>*{flex:none}
-.atualizar{margin-top:auto;padding-top:36px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:14px;color:var(--dim,var(--tx))}
+.atualizar{margin-top:auto;padding-top:36px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:14px;color:var(--mu)}
 .atualizar [role=status]:empty{display:none}.atualizar progress{width:min(260px,100%);accent-color:var(--c)}
+.modal .check{display:flex}
+/* Tela inicial: usa o tema como qualquer outra, só que sem o menu do lado */
+.app.lobby[data-theme]{grid-template:minmax(0,1fr)/minmax(0,1fr)}.lobby>:is(.main,.vivo){grid-area:1/1}

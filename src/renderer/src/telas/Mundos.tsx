@@ -3,7 +3,8 @@ import type { World } from '@shared/modelo'
 import { img, plain } from '../estado'
 import { Atualizar } from '../pecas/Atualizar'
 import { Confirm, Modal } from '../pecas/pecas'
-import { THEMES } from '../temas'
+import { useVivo, Vivo } from '../pecas/Vivo'
+import { themeOf, THEMES } from '../temas'
 import logo from '../logo.svg?no-inline'
 
 export function ThemePick({ value, onChange }: { value: string; onChange: (t: string) => void }) {
@@ -22,12 +23,21 @@ export const colorVars = (c: string): CSSProperties => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
   return { '--c': c, '--on-c': 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? '#14110c' : '#ffffff' } as CSSProperties
 }
+const LAST = 'ultimo-mundo', LOBBY = 'tema-inicial'
+/** A tela inicial não é de nenhum mundo: ela segue o último aberto, ou o tema escolhido para este computador */
+export const remember = (w: World) => localStorage.setItem(LAST, w.id)
 export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reload: () => Promise<void>; onOpen: (w: World) => void; say: (m: string, bad?: boolean) => void }) {
   const [making, setMaking] = useState(false)
   const [gone, setGone] = useState<World | null>(null)
   const [w, setW] = useState({ name: '', tagline: '', system: '', theme: THEMES[0].id, color: '#d9a441' })
   const [cover, setCover] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
+  const [look, setLook] = useState(false)
+  const [alive, setAlive] = useVivo()
+  const [fixed, setFixed] = useState(() => localStorage.getItem(LOBBY) ?? '')
+  const fix = (t: string) => { localStorage.setItem(LOBBY, t); setFixed(t) }
+  const last = worlds.find((x) => x.id === localStorage.getItem(LAST)) ?? worlds[0]
+  const theme = fixed ? themeOf(fixed) : last ? themeOf(last.theme) : 'arte'
   const make = async () => {
     setBusy(true)
     try {
@@ -40,8 +50,10 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
     } catch (e) { say(plain(e), true) } finally { setBusy(false) }
   }
   return (
-    <div className="mundos" data-theme="arte">
-      <header><div className="logo"><img src={logo} alt="" /><h1>{worlds.length ? 'Seus mundos' : 'Codex Arcano'}</h1></div>{worlds.length > 0 && <button className="btn primary" onClick={() => setMaking(true)}>Criar mundo</button>}</header>
+    <div className={`app lobby${alive ? '' : ' parado'}`} data-theme={theme} style={{ ...colorVars(last?.color ?? '#d9a441'), '--capa': last?.cover ? `url("${img(last.id, last.cover)}")` : 'none' } as CSSProperties}>
+    <Vivo on={alive} />
+    <main className="main mundos">
+      <header><div className="logo"><img src={logo} alt="" /><h1>{worlds.length ? 'Seus mundos' : 'Codex Arcano'}</h1></div><div className="chips"><button className="btn" onClick={() => setLook(true)}>Aparência</button>{worlds.length > 0 && <button className="btn primary" onClick={() => setMaking(true)}>Criar mundo</button>}</div></header>
       {worlds.length === 0 ? (
         <div className="zero"><h2>Todo mundo começa com um nome.</h2><p>Crie o primeiro e vá colocando gente, lugares e histórias dentro dele. Fica tudo guardado só neste computador.</p><button className="btn primary big" onClick={() => setMaking(true)}>Criar meu primeiro mundo</button></div>
       ) : (
@@ -66,7 +78,16 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
           </form>
         </Modal>
       )}
+      {look && (
+        <Modal title="Aparência desta tela" onClose={() => setLook(false)} wide>
+          <ThemePick value={theme} onChange={fix} />
+          <label className="check"><input type="checkbox" checked={!fixed} onChange={(e) => fix(e.target.checked ? '' : theme)} /> Seguir o tema do último mundo aberto</label>
+          <label className="check"><input type="checkbox" checked={alive} onChange={(e) => setAlive(e.target.checked)} /> Fundo animado neste computador</label>
+          <p className="mute">Isto muda só esta tela. O tema de cada mundo fica na Aparência dele.</p>
+        </Modal>
+      )}
       {gone && <Confirm title={`Excluir ${gone.name}?`} text="O mundo inteiro vai para a Lixeira do computador. Dá para restaurar de lá." ok="Mandar para a Lixeira" onClose={() => setGone(null)} onYes={() => void window.api.trashWorld(gone.id).then(reload).catch((e) => say(plain(e), true))} />}
+    </main>
     </div>
   )
 }

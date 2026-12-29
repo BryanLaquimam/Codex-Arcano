@@ -3,7 +3,7 @@ import { sectionOf, SECTIONS, type Entity, type World } from '@shared/modelo'
 import { flushNow, img, plain, useStore, WorldStore } from './estado'
 import { Area, Face, ImageDrop, Modal, search } from './pecas/pecas'
 import { useVivo, Vivo } from './pecas/Vivo'
-import { colorVars, Mundos, ThemePick } from './telas/Mundos'
+import { colorVars, Mundos, remember, ThemePick } from './telas/Mundos'
 import { Card, Lista } from './telas/Lista'
 import { Item } from './telas/Item'
 import { Mesa } from './telas/Mesa'
@@ -17,7 +17,7 @@ export function App() {
   const say = useCallback((msg: string, bad?: boolean) => { const id = Math.random(); setToasts((t) => [...t.slice(-3), { id, msg, bad }]); window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), bad ? 7000 : 2500) }, [])
   const reload = useCallback(async () => { try { const r = await window.api.worlds(); setWorlds(r.worlds); r.problems.forEach((p) => say(p, true)) } catch (e) { setWorlds([]); say(plain(e), true) } }, [say])
   useEffect(() => { void reload(); window.api.onClosing(() => flushNow.current()) }, [reload])
-  const open = async (w: World) => { try { const r = await window.api.openWorld(w.id); r.problems.forEach((p) => say(p, true)); setCur({ world: w, ents: r.entities }) } catch (e) { say(plain(e), true) } }
+  const open = async (w: World) => { try { const r = await window.api.openWorld(w.id); r.problems.forEach((p) => say(p, true)); remember(w); setCur({ world: w, ents: r.entities }) } catch (e) { say(plain(e), true) } }
   const setWorld = useCallback((w: World) => { setCur((c) => (c ? { ...c, world: w } : c)); void window.api.saveWorld(w).catch((e) => say(plain(e), true)) }, [say])
   return (
     <>

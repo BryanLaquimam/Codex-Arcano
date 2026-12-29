@@ -66,5 +66,18 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with: { path: arquivos, merge-multiple: true }
+      # A ficha que o botão "Procurar atualização" lê: versão, tamanho e conferência de cada arquivo
+      - name: Criar o versao.json
+        working-directory: arquivos
+        run: |
+          node -e '
+            const fs = require("fs"), files = {}
+            for (const f of ["Instalar-Codex-Arcano.exe", "Codex-Arcano.AppImage"]) {
+              const b = fs.readFileSync(f)
+              files[f] = { size: b.length, sha256: require("crypto").createHash("sha256").update(b).digest("hex") }
+            }
+            fs.writeFileSync("versao.json", JSON.stringify({ version: process.env.GITHUB_REF_NAME.slice(1), files }, null, 2))
+          '
+          cat versao.json
       - run: gh release create "$GITHUB_REF_NAME" arquivos/* --repo "$GITHUB_REPOSITORY" --title "Codex Arcano $GITHUB_REF_NAME" --generate-notes
         env: { GH_TOKEN: '${{ github.token }}' }

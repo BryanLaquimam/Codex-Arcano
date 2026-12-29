@@ -91,7 +91,7 @@ O aplicativo não usa JWT nem login porque não há servidor para acessar: nenhu
 - **Validação:** `validar.ts` confere cada pedido antes de qualquer gravação e recusa caminhos fora do mundo.
 - **Tela isolada:** `contextIsolation` e `sandbox` ligados, `nodeIntegration` desligado.
 - **Sem internet na tela:** a CSP bloqueia pedidos externos e scripts embutidos. Só o `npm run dev` afrouxa isso, para a recarga automática.
-- **Atualização:** só quando a pessoa clica. `atualizar.ts` tem o endereço fixo, exige que o arquivo seja do repositório e confere tamanho e SHA-256 com o que o GitHub informa. Como o instalador não tem assinatura digital, a confiança está na conta do GitHub que publica.
+- **Atualização:** só quando a pessoa clica. `atualizar.ts` tem o endereço fixo, lê o `versao.json` da última versão e confere tamanho e SHA-256 do que baixou. Como o instalador não tem assinatura digital, a confiança está na conta do GitHub que publica.
 - **Navegação:** nenhuma janela nova, nenhuma permissão, e só links `https` abrem no navegador.
 - **Imagens:** são reconhecidas pelo conteúdo, não pelo nome. SVG é recusado, porque pode conter código.
 - **Exclusão:** passa pela Lixeira do sistema.
@@ -122,16 +122,18 @@ O `.gitignore` já deixa de fora `.env`, chaves, o cofre e as pastas de mundos.
 
 O fundo animado é opcional: `pecas/Vivo.tsx` desenha 30 pontos (`.vivo i`) e um extra (`.vivo b`), e o CSS do tema decide o que eles viram. Anime só `transform` e `opacity`, que não pesam.
 
+A tela dos mundos (`telas/Mundos.tsx`) usa as mesmas classes, com `.lobby` no lugar do menu. Para um acabamento próprio nela, estilize `.porta` (a capa) e `.nome`.
+
 O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento.
 
 ## Publicar uma versão
 
 1. Aumente `version` no `package.json`.
 2. Envie a mudança para o GitHub.
-3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.2.0` e `git push origin v0.2.0`.
+3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.2.1` e `git push origin v0.2.1`.
 
 O GitHub testa, gera o instalador do Windows e o AppImage do Linux e publica os dois em **Releases**. No Windows ele também instala, abre e desinstala o programa, para conferir se os mundos continuam lá.
 
-Quem já tem o aplicativo recebe a versão pelo botão **Procurar atualização**. Ele procura estes nomes exatos na última versão: `Instalar-Codex-Arcano.exe` e `Codex-Arcano.AppImage`. Se mudar um deles, os aplicativos antigos param de achar a atualização.
+Quem já tem o aplicativo recebe a versão pelo botão **Procurar atualização**. Ele lê o `versao.json`, que o GitHub cria junto, e procura estes nomes exatos: `Instalar-Codex-Arcano.exe` e `Codex-Arcano.AppImage`. A versão 0.2.0 ainda usa a API do GitHub, com os mesmos nomes. Se mudar um deles ou publicar sem o `versao.json`, os aplicativos antigos param de achar a atualização.
 
 O instalador não é assinado, por isso o Windows mostra um aviso na primeira vez.

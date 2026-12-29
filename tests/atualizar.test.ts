@@ -8,9 +8,10 @@ import { download, look, newer } from '../src/main/atualizar'
 const NAME = 'Instalar-Codex-Arcano.exe'
 const data = Buffer.from('programa novo')
 const sha = createHash('sha256').update(data).digest('hex')
-const asset = { name: NAME, size: data.length, digest: `sha256:${sha}`, browser_download_url: `https://github.com/BryanLaquimam/Codex-Arcano/releases/download/v0.2.0/${NAME}` }
+const info = { size: data.length, sha256: sha }
+const sheet = (version: unknown, i: unknown = info, name = NAME) => ({ version, files: { [name]: i } })
 const reply = (body: unknown, status = 200) => (async () => Response.json(body, { status })) as typeof fetch
-const up = { version: '0.2.0', url: asset.browser_download_url, size: data.length, sha256: sha }
+const up = { version: '0.2.0', url: `https://github.com/BryanLaquimam/Codex-Arcano/releases/download/v0.2.0/${NAME}`, size: data.length, sha256: sha }
 
 test('compara versões por número, não por letra', () => {
   expect(newer('v0.10.0', '0.9.9')).toBe(true)
@@ -19,13 +20,14 @@ test('compara versões por número, não por letra', () => {
   expect(newer('qualquer', '0.1.1')).toBe(false)
 })
 test('acha a versão nova e ignora a que já tem', async () => {
-  expect(await look('0.1.1', NAME, reply({ tag_name: 'v0.2.0', assets: [asset] }))).toEqual(up)
-  expect(await look('0.2.0', NAME, reply({ tag_name: 'v0.2.0', assets: [asset] }))).toBeNull()
+  expect(await look('0.1.1', NAME, reply(sheet('0.2.0')))).toEqual(up)
+  expect(await look('0.2.0', NAME, reply(sheet('0.2.0')))).toBeNull()
 })
-test('recusa arquivo de outro endereço, sem conferência ou faltando', async () => {
-  for (const bad of [{ ...asset, browser_download_url: `https://github.com/outro/x/releases/download/v0.2.0/${NAME}` }, { ...asset, digest: null }, { ...asset, name: 'outro.exe' }])
-    await expect(look('0.1.1', NAME, reply({ tag_name: 'v0.2.0', assets: [bad] }))).rejects.toThrow('incompleta')
-  await expect(look('0.1.1', NAME, reply({}, 403))).rejects.toThrow('esperar')
+test('recusa ficha estranha, sem conferência ou faltando', async () => {
+  for (const bad of [sheet('0.3.0/../../x'), sheet(null), sheet('0.2.0', { ...info, sha256: null }), sheet('0.2.0', { ...info, size: 9e12 }), sheet('0.2.0', info, 'outro.exe'), null])
+    await expect(look('0.1.1', NAME, reply(bad))).rejects.toThrow('incompleta')
+  await expect(look('0.1.1', NAME, reply({}, 404))).rejects.toThrow('incompleta')
+  await expect(look('0.1.1', NAME, reply({}, 429))).rejects.toThrow('esperar')
   await expect(look('0.1.1', NAME, (async () => { throw new Error() }) as typeof fetch)).rejects.toThrow('internet')
 })
 test('só entrega o download inteiro e igual ao publicado', async () => {
