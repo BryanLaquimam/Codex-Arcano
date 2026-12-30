@@ -1,4 +1,5 @@
 import YAML from 'yaml'
+import type { Cena } from './cena'
 import type { Ameaca, Anotada, Calendario, Entrega, Evento, Misterio } from './tempo'
 
 /** O que existe num mundo. Cada coisa é um arquivo próprio, escrito só pelo aplicativo. */
@@ -45,6 +46,8 @@ export interface Entity {
   recap?: string
   /** Mapa */
   pins?: Pin[]
+  /** Mapa preparado para o Foundry: grade, paredes e luzes */
+  cena?: Cena
   /** Música */
   url?: string
 }

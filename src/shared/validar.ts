@@ -2,6 +2,7 @@ import type { Categoria, Ficha, Livro } from './compendio'
 import type { Linha, Paginas } from './livro'
 import type { Mostra } from './mostrar'
 import { PAPEIS, type Ameaca, type Calendario, type Data, type Entrega, type Evento, type Misterio, type Papel } from './tempo'
+import { GRADES, LUZES, PAREDES, TERRENOS, type Cena } from './cena'
 import type { Decisao } from './pasta'
 import { isKind, LACOS, SECTIONS, type Laco, type Entity, type World } from './modelo'
 
@@ -66,6 +67,21 @@ export function vWorld(v: unknown): World {
   })
 }
 
+const medida = (v: unknown) => { const n = num(v, 'medida do mapa'); return Math.abs(n) <= 100_000 ? n : bad('medida do mapa') }
+const chave = <T extends string>(o: Record<T, unknown>, v: unknown, w: string): T => (Object.hasOwn(o, String(v)) ? (v as T) : bad(w))
+function vCena(v: unknown): Cena {
+  const o = obj(v, 'cena'), g = obj(o.grade, 'grade')
+  const lado = (x: unknown) => { const n = medida(x); return n >= 1 ? Math.round(n) : bad('tamanho do mapa') }
+  return drop<Cena>({
+    w: lado(o.w), h: lado(o.h), escuro: Math.min(1, Math.max(0, medida(o.escuro))),
+    grade: drop({ tipo: chave(GRADES, g.tipo, 'grade'), px: Math.max(5, medida(g.px)), x: medida(g.x), y: medida(g.y), medida: opt(g.medida, (n) => { const k = medida(n); return k > 0 ? k : bad('grade') }), unidade: opt(g.unidade, (t) => text(t, 'grade', 20)) }),
+    paredes: list(o.paredes, 'paredes', (p) => { const x = obj(p, 'parede'); const a = list(x.a, 'parede', medida); return drop({ a: a.length === 4 ? (a as [number, number, number, number]) : bad('parede'), t: chave(PAREDES, x.t, 'parede'), palpite: x.palpite === true || undefined }) }),
+    luzes: list(o.luzes, 'luzes', (l) => { const x = obj(l, 'luz'); return drop({ x: medida(x.x), y: medida(x.y), t: chave(LUZES, x.t, 'luz'), r: Math.min(200, Math.max(0.5, medida(x.r))), cor: opt(x.cor, cor), palpite: x.palpite === true || undefined }) }),
+    zonas: list(o.zonas, 'zonas', (z) => { const x = obj(z, 'zona'); return drop({ x: medida(x.x), y: medida(x.y), w: Math.max(1, medida(x.w)), h: Math.max(1, medida(x.h)), to: opt(x.to, vId), texto: opt(x.texto, (t) => text(t, 'zona', 500)), todos: x.todos === true || undefined, pausa: x.pausa === true || undefined, abre: x.abre === true || undefined }) }),
+    regiao: opt(o.regiao, name), local: opt(o.local, name), terreno: opt(o.terreno, (t) => chave(TERRENOS, t, 'terreno')), hora: opt(o.hora, (t) => (t === 'dia' || t === 'noite' ? t : bad('hora'))), proxima: o.proxima === true || undefined,
+    andarDe: opt(o.andarDe, vId), andar: opt(o.andar, (n) => int(n, 'andar', -50, 200)), telhado: opt(o.telhado, vImage)
+  })
+}
 export function vEntity(v: unknown): Entity {
   const o = obj(v, 'item')
   return drop<Entity>({
@@ -80,6 +96,7 @@ export function vEntity(v: unknown): Entity {
     goals: opt(o.goals, (s) => list(s, 'objetivos', (g) => { const x = obj(g, 'objetivo'); return drop({ text: text(x.text, 'objetivo', 2000), detail: opt(x.detail, (d) => text(d, 'objetivo')), pj: opt(x.pj, vId), done: opt(x.done, bool) }) })),
     play: opt(o.play, (p) => { const x = obj(p, 'relógio'); return drop({ scene: opt(x.scene, vId), elapsedMs: num(x.elapsedMs, 'relógio'), since: opt(x.since, (n) => num(n, 'relógio')), target: num(x.target, 'relógio') }) }),
     pins: opt(o.pins, (s) => list(s, 'marcadores', (p) => { const x = obj(p, 'marcador'); return drop({ x: num(x.x, 'posição'), y: num(x.y, 'posição'), to: opt(x.to, vId), label: name(x.label), secret: opt(x.secret, bool) }) })),
+    cena: opt(o.cena, vCena),
     recap: opt(o.recap, (r) => text(r, 'resumo')),
     log: opt(o.log, (l) => list(l, 'anotações', (a) => { const x = obj(a, 'anotação'); return drop({ at: num(x.at, 'hora'), text: text(x.text, 'anotação', 20_000), scene: opt(x.scene, vId) }) })),
     url: opt(o.url, (u) => (u === '' ? '' : text(u, 'endereço', 2000)))

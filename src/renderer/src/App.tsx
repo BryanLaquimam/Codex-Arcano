@@ -5,6 +5,7 @@ import { CompStore, useComp } from './acervo'
 import { Compendio, PaginaFicha } from './telas/Compendio'
 import { Geradores } from './telas/Geradores'
 import { Quadro } from './telas/Quadro'
+import { Cena } from './telas/Cena'
 import { Calendar } from './telas/Tempo'
 import { Entregas } from './telas/Entregas'
 import { Pistas } from './telas/Pistas'
@@ -73,7 +74,7 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
   const e = s.get(r.id)
   const kind = r.view === 'lista' ? r.kind : r.view === 'item' ? e?.kind : r.view === 'mesa' ? 'sessao' : undefined
   const count = useMemo(() => { const m: Record<string, number> = {}; s.ents.forEach((x) => (m[x.kind] = (m[x.kind] ?? 0) + 1)); return m }, [s.ents])
-  const at = kind ?? (r.view === 'ficha' || r.view === 'livro' ? 'compendio' : r.view)
+  const at = kind ?? (r.view === 'ficha' || r.view === 'livro' ? 'compendio' : r.view === 'cena' ? 'mapa' : r.view)
   const here = MENU.find((g) => (g.items as string[]).includes(at))?.id
   const [open, setOpen] = useState(here ?? '')
   const [favs, setFavs] = useState(lerFavoritos)
@@ -108,7 +109,7 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
       <Vivo on={alive} />
       <main className="main">
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
-          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && <Lista kind={r.kind} />}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas />}{r.view === 'entregas' && <Entregas />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
+          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && <Lista kind={r.kind} />}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas />}{r.view === 'entregas' && <Entregas />}{r.view === 'cena' && r.id && <Cena key={r.id} id={r.id} />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
           {r.view === 'item' && (e ? <Item e={e} /> : <p className="mute">Isso não existe mais.</p>)}{r.view === 'mesa' && e && <Mesa e={e} />}
         </div>
       </main>

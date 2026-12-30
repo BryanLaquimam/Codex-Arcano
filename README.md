@@ -26,6 +26,7 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Tempo e mistério.** Calendário inventado com luas, linha do tempo, relógio das ameaças e pistas com aviso.
 - **Tela dos jogadores.** Uma segunda janela para a TV, que só mostra o que você mandar.
 - **Conversa com o Foundry.** Leva o calendário e as fichas para o Foundry 14, por um módulo próprio. No D&D 5e, ataques, danos e testes já vão montados.
+- **Mapas prontos para jogar.** Marque paredes, portas, janelas e luzes no seu mapa, com ajuda de sugestões, e ele chega ao Foundry como cena pronta, na pasta certa. Serve para qualquer sistema.
 - **Traz o que você já tem.** Aponte a pasta da campanha, com textos, Word, imagens, notas do Obsidian e PDFs. O aplicativo separa, você confere, e os originais ficam como estão.
 - **O mundo cabe num arquivo.** Para guardar, levar a outro computador ou mandar aos jogadores uma versão sem segredos.
 - **Salva sozinho.** Você clica em Salvar só ao criar algo novo. Depois disso, cada mudança é gravada na hora.
@@ -71,6 +72,10 @@ As histórias e os personagens dos jogadores, ligados pelo motivo. Marque **Só 
 | --- | --- |
 | <img src="docs/fotos/pagina.webp" alt="Página de uma personagem com aparência, fala e segredo"> | <img src="docs/fotos/mapa.webp" alt="Mapa com marcadores ligados aos lugares"> |
 
+### Mapa pronto para o Foundry
+
+<img src="docs/fotos/cena.webp" width="840" alt="Planta de uma taverna com paredes, portas, janelas e luzes marcadas">
+
 ### Tempo, pistas e relações
 
 | Calendário do mundo | Quadro de relações |
@@ -113,7 +118,7 @@ Não. Ele só procura e instala uma versão nova quando você clica em **Procura
 Com qualquer um. Você também pode criar os seus próprios campos.
 
 **Posso usar com o Foundry?**
-Sim, com o Foundry 14. O [guia](docs/guia.md#levar-para-o-foundry) mostra como instalar o módulo. O aplicativo também funciona sem ele.
+Sim, com o Foundry 14. O [guia](docs/guia.md#levar-para-o-foundry) mostra como instalar o módulo e [como preparar os mapas](docs/guia.md#preparar-um-mapa-para-o-foundry). O aplicativo também funciona sem ele.
 
 **Tem para Mac ou celular?**
 Ainda não. Por enquanto, Windows e Linux.

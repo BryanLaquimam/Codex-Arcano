@@ -1,3 +1,4 @@
+import { receberMapas } from './cenas.mjs'
 import { configurar, diasNoMes, fase, fazerClasse, inicioDoMes, noDia, nomeDaFase, numeroDoDia, semana } from './tempo.mjs'
 
 const ID = 'codex-arcano'
@@ -12,7 +13,7 @@ function registrar() {
   if (feito) return
   feito = true
   game.settings.register(ID, 'mundo', { scope: 'world', config: false, type: Object, default: {}, onChange: () => { ligar(); game.time.initializeCalendar(); janela?.voltar() } })
-  game.settings.registerMenu(ID, 'abrir', { name: 'Calendário e fichas', label: 'Abrir', hint: 'Abra o calendário do mundo ou importe um arquivo do Codex Arcano.', icon: 'fa-solid fa-calendar-days', type: Janela, restricted: true })
+  game.settings.registerMenu(ID, 'abrir', { name: 'Calendário, fichas e mapas', label: 'Abrir', hint: 'Abra o calendário do mundo ou importe calendário, fichas e mapas do Codex Arcano.', icon: 'fa-solid fa-calendar-days', type: Janela, restricted: true })
   game.keybindings.register(ID, 'abrir', { name: 'Abrir o calendário', editable: [], onDown: () => { alternar(); return true } })
 }
 /** No dnd5e o calendário entra na lista do próprio sistema, e quem escolhe é o ajuste de lá. Nos outros, vale direto. */
@@ -75,7 +76,7 @@ class Janela extends foundry.applications.api.ApplicationV2 {
     const gm = game.user.isGM
     const trazer = gm ? '<button type="button" data-action="importar"><i class="fa-solid fa-file-import"></i> Importar arquivo</button>' : ''
     if (!w?.calendario || !valendo()) {
-      d.innerHTML = `<h2>Codex Arcano</h2><p>${w?.calendario ? 'O calendário já foi importado, mas o D&D está usando outro. Escolha o do seu mundo nas configurações de calendário do sistema.' : 'Traga o arquivo que você salvou no aplicativo, em Calendário ou Compêndio, com o botão Levar para o Foundry.'}</p><footer>${trazer}</footer>`
+      d.innerHTML = `<h2>Codex Arcano</h2><p>${w?.calendario ? 'O calendário já foi importado, mas o D&D está usando outro. Escolha o do seu mundo nas configurações de calendário do sistema.' : 'Traga o arquivo que você salvou no aplicativo, em Calendário, Compêndio ou Mapas, com o botão Levar para o Foundry.'}</p><footer>${trazer}</footer>`
       return d
     }
     const { cal: c, eventos } = w.calendario
@@ -109,8 +110,8 @@ class Janela extends foundry.applications.api.ApplicationV2 {
 /* ---- Importar ---- */
 function importar() {
   const i = document.createElement('input')
-  i.type = 'file'; i.accept = '.json,application/json'
-  i.addEventListener('change', async () => { const f = i.files?.[0]; if (!f) return; try { await receber(JSON.parse(await f.text())) } catch (err) { console.error(ID, err); ui.notifications.error('Não consegui ler esse arquivo. Salve de novo pelo Codex Arcano, no botão Levar para o Foundry.') } })
+  i.type = 'file'; i.accept = '.json,.zip,application/json,application/zip'
+  i.addEventListener('change', async () => { const f = i.files?.[0]; if (!f) return; try { if (/\.zip$/i.test(f.name)) await receberMapas(f); else await receber(JSON.parse(await f.text())) } catch (err) { console.error(ID, err); ui.notifications.error('Não consegui ler esse arquivo. Salve de novo pelo Codex Arcano, no botão Levar para o Foundry.') } })
   i.click()
 }
 async function receber(a) {

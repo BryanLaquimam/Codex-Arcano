@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { blank, freeId, playedMs, type Entity, type Kind, type World } from '@shared/modelo'
 
-export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore' | 'compendio' | 'ficha' | 'livro' | 'geradores' | 'relacoes' | 'calendario' | 'pistas' | 'entregas'; kind?: Kind; id?: string; page?: number }
+export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore' | 'compendio' | 'ficha' | 'livro' | 'geradores' | 'relacoes' | 'calendario' | 'pistas' | 'entregas' | 'cena'; kind?: Kind; id?: string; page?: number }
 export interface Store {
   world: World
   setWorld: (w: World) => void

@@ -18,6 +18,7 @@
 - [Compêndio](#compêndio)
 - [Geradores](#geradores)
 - [Levar para o Foundry](#levar-para-o-foundry)
+- [Preparar um mapa para o Foundry](#preparar-um-mapa-para-o-foundry)
 - [Mapa da lore](#mapa-da-lore)
 - [Mapas](#mapas)
 - [Trilha sonora](#trilha-sonora)
@@ -193,7 +194,7 @@ Precisa do Foundry 14. Primeiro instale o módulo, uma vez só:
 2. No campo do manifesto, cole `https://github.com/BryanLaquimam/Codex-Arcano/releases/latest/download/module.json`.
 3. Entre no seu mundo e ative o **Codex Arcano** na lista de módulos.
 
-Depois, no aplicativo, clique em **Levar para o Foundry**, no **Calendário**, no **Compêndio** ou numa ficha. Escolha o que vai e salve o arquivo. No Foundry, clique no botão de calendário da barra de ferramentas e em **Importar arquivo**.
+Depois, no aplicativo, clique em **Levar para o Foundry**, no **Calendário**, no **Compêndio**, em **Mapas** ou numa ficha. Escolha o que vai e salve o arquivo. No Foundry, clique no botão de calendário da barra de ferramentas e em **Importar arquivo**.
 
 **Calendário:** funciona em qualquer sistema e abre numa janela com o tema do seu mundo. Vão os meses, as luas, as estações, a data de hoje e só o título dos acontecimentos marcados como **Os jogadores sabem**. A janela mostra a lista antes de salvar. No D&D 5e ele também entra na lista de calendários do sistema.
 
@@ -204,6 +205,57 @@ Depois, no aplicativo, clique em **Levar para o Foundry**, no **Calendário**, n
 - As do SRD público já vêm prontas no D&D do Foundry, por isso ficam desmarcadas.
 
 O aplicativo e o Foundry não ficam ligados. Se você mudar algo aqui, salve o arquivo e importe de novo. O módulo pergunta antes de trocar fichas que já existem.
+
+## Preparar um mapa para o Foundry
+
+<img src="fotos/cena.webp" width="760" alt="Taverna com paredes, portas, janelas e luzes marcadas">
+
+Abra um mapa e clique em **Preparar para o Foundry**. Tudo o que você marcar é gravado na hora, e a imagem original não muda.
+
+1. **Acerte a grade.** Em **Medir grade**, diga quantos quadrados vai marcar e arraste de um canto ao outro deles. Ela pode ser quadrada, hexagonal ou nenhuma. Sem medida, vale a do sistema aberto no Foundry.
+2. **Peça sugestões.** **Sugerir paredes e luzes** funciona bem em caverna, mina e masmorra de fundo escuro. Em casa e em mapa claro, acha pouco ou nada. As sugestões ficam em laranja e só valem quando você clica em **Ficar com**.
+3. **Desenhe o resto.** **Linha** segue de ponto em ponto. **Caixa** faz as quatro paredes de uma sala. Uma porta desenhada em cima da parede abre o espaço dela.
+4. **Ponha as luzes.** Vela, tocha, lampião, lâmpada, neon, cristal e outras. O alcance é em quadrados e a cor é sua.
+5. **Diga onde fica.** Região, local e tipo decidem a pasta no Foundry e viram filtros na lista de mapas.
+
+| Você marca | Na mesa |
+| --- | --- |
+| Parede | Barra passagem, visão, luz e som |
+| Porta, porta trancada, porta secreta | Abre, só você abre, ou parece parede |
+| Janela | Dá para ver, não dá para passar |
+| Mureta ou móvel | Barra só a passagem |
+| Mato ou névoa | Dá para passar, e atrapalha a visão |
+| Área ligada a outro andar | Escada |
+| Área ligada a outro mapa | Passagem, se o outro mapa tiver a volta marcada |
+| Área com aviso | Um texto quando alguém pisa. Também pode pausar o jogo ou abrir a porta que encosta nela |
+
+**Andares:** cada andar é um mapa. No de cima, em **Outro andar de**, escolha o térreo. Os dois viram uma cena só. As imagens precisam ter o mesmo formato.
+
+**Telhado:** se você tem uma imagem do mesmo tamanho só com os telhados, ela cobre as casas até o personagem enxergar lá dentro.
+
+### Levar os mapas
+
+Em **Mapas**, clique em **Levar para o Foundry**. A janela mostra a pasta de cada um e o que falta conferir. No Foundry, use o mesmo **Importar arquivo**. As cenas chegam assim:
+
+```
+Codex Arcano
+  Lugares
+    Vila das Lanternas
+      Taverna do Pavio      um local com dois mapas ou mais
+      Outros locais       os que só têm um
+  Encontros prontos
+    Estrada e floresta
+    Cavernas e ruínas
+  Mapas de viagem
+```
+
+Os marcados com **Próxima sessão** aparecem na barra de cenas do Foundry. Os outros ficam só nas pastas.
+
+**Em que jogos funciona:** em qualquer sistema do Foundry 14, sem precisar de outros módulos. Se o sistema não usar quadrados, ou se algo não servir, o Foundry avisa antes de criar as cenas. Efeito de armadilha e monstros ficam com você, porque mudam de um sistema para outro.
+
+**Importar de novo:** uma cena que já existe só muda se você marcar **Atualizar**. Aí as paredes, luzes e áreas que vieram do aplicativo são refeitas. Os tokens e o que você acrescentou no Foundry ficam.
+
+Os personagens enxergam o mapa inteiro? Ligue a visão no token deles, no Foundry. O módulo mostra quais estão desligados.
 
 ## Mapa da lore
 
@@ -221,6 +273,8 @@ Está vazio? Crie histórias e marque **De um jogador** nos personagens.
 Coloque a imagem, clique em **Marcar um lugar** e depois no ponto do mapa. O marcador pode levar a um lugar, a uma pessoa ou a **outro mapa**: assim a cidade abre a partir do mapa do continente. Pare o mouse em cima para ver um resumo, e dê dois cliques para abrir.
 
 Em **Deixar secreto**, o marcador fica só para você. O botão **Esconder segredos** tira todos da tela antes de mostrar o mapa a alguém.
+
+Para jogar em cima do mapa, veja [Preparar um mapa para o Foundry](#preparar-um-mapa-para-o-foundry).
 
 ## Trilha sonora
 

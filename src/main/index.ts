@@ -11,6 +11,7 @@ import { guardarMundo, trazerMundo } from './pacote'
 import type { Mostra } from '@shared/mostrar'
 import { SRD, SRD_KINDS, type SrdId, type SrdKind } from '@shared/importar'
 import { imageExt, vBook, vCats, vEntity, vMostra, vFicha, vFichas, vIds, vPages, vId, vImage, vKind, vUrl, vWorld, vWorldNew, vDecisoes } from '@shared/validar'
+import { guardarMapas } from './mapas'
 import { pastaComum } from './comum'
 import { caminho, olharPasta, trazerPasta, type Pasta } from './pasta'
 
@@ -158,6 +159,13 @@ function routes(): void {
     if (typeof t !== 'string' || t.length > 400e6 || typeof n !== 'string' || !/^[a-z0-9-]{1,90}\.json$/.test(n)) throw new Error('Arquivo inválido')
     const path = await onde(n, 'Arquivo do Foundry', 'json')
     if (path) await fs.writeFile(path, t)
+    return !!path
+  })
+  handle('mapas:arquivo', async (w, l) => {
+    const id = vId(w)
+    const ids = new Set(vIds(l))
+    const path = await onde(`${id}-mapas.zip`, 'Mapas para o Foundry', 'zip')
+    if (path) await guardarMapas(lib, id, ids, path)
     return !!path
   })
   handle('mundos:arquivo', async (w, o) => {

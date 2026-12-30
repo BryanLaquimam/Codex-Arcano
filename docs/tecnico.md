@@ -30,6 +30,9 @@ src/
   shared/tempo.ts       datas do calendário inventado, ameaças e pistas
   shared/compendio.ts   fichas, categorias e busca
   shared/foundry.ts     monta o arquivo que o módulo do Foundry lê
+  shared/cena.ts        o mapa preparado: grade, paredes, luzes, pastas e o que vai no arquivo
+  shared/sugerir.ts     palpite de paredes e luzes a partir da pintura
+  main/mapas.ts         grava o ZIP com as cenas e as imagens
   shared/jogadores.ts   a cópia do mundo sem segredos
   main/acervo.ts        grava e lê o compêndio
   main/pacote.ts        o mundo em um arquivo (zip.ts faz o ZIP)
@@ -137,7 +140,20 @@ O aplicativo salva um `.json` e o módulo em `foundry/` importa. Não há conex�
 - **Fichas:** `shared/foundry.ts` lê o texto, frase por frase, em inglês ou português. Cada ataque ou teste abre uma ação e o dano seguinte é dela. Os campos seguem o dnd5e 6.1. Uma arma de criatura só usa o atributo quando a conta fecha com o texto. Senão, valem os números escritos.
 - **Identificadores:** saem do nome do mundo e da ficha, então importar de novo encontra as mesmas.
 
+- **Mapas:** vão num `.zip` com `mapas.json` e as imagens. `foundry/cenas.mjs` lê o ZIP no navegador, confere cada campo, envia as imagens para `worlds/<mundo>/codex-arcano/` e cria pastas e cenas.
+
 O módulo não usa Midi-QOL nem Plutonium.
+
+### Mapas preparados
+
+Ficam no campo `cena` do mapa, em pixels da imagem original. O que veio da sugestão tem `palpite: true` até a pessoa aceitar, e não é exportado. A `cena` nunca entra na versão dos jogadores.
+
+- **Escala:** o Foundry quer quadrado de tamanho inteiro. A cena cresce até ele ter pelo menos 100 px, e paredes e luzes acompanham.
+- **Grade fora do canto:** usa `shiftX` e `shiftY`, com a menor folga possível em volta. As grades hexagonais são as "even" do Foundry, que começam com um hexágono inteiro no canto.
+- **Andares, escadas, passagens, avisos e telhados** usam níveis, regiões e tiles do próprio Foundry 14.
+- **Porta que abre ao pisar:** é um script fixo numa região. Do arquivo entram só identificadores conferidos.
+- **Reimportar:** tudo que o módulo cria leva a marca `flags.codex-arcano`, e só isso é refeito.
+- **Sugestão:** separa o fundo escuro ligado às bordas, segue o contorno e simplifica. Luz é um ponto bem mais claro e colorido que a volta. Num mapa claro, devolve vazio.
 
 ## Proteções
 

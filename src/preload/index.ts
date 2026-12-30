@@ -37,6 +37,8 @@ const api = {
   pdfData: (kind: string, name: string) => call<Uint8Array<ArrayBuffer>>('pdf:dado', kind, name),
   /** Devolvem false quando a pessoa desiste de escolher o lugar */
   saveText: (name: string, text: string) => call<boolean>('arquivo:texto', name, text),
+  /** Mapas escolhidos, com as imagens, num arquivo que o módulo do Foundry abre */
+  saveMaps: (w: string, ids: string[]) => call<boolean>('mapas:arquivo', w, ids),
   saveWorldFile: (w: string, o: { jogadores?: string[]; livros?: boolean }) => call<boolean>('mundos:arquivo', w, o),
   /** Pasta com textos e imagens comuns, para abrir em qualquer programa */
   savePlain: (w: string, livros: boolean) => call<boolean>('mundos:comum', w, livros),
