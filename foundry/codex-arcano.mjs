@@ -113,23 +113,28 @@ class Janela extends foundry.applications.api.ApplicationV2 {
 /* ---- Importar ---- */
 let buscando = false
 /** Direto do aplicativo aberto neste computador. Mapas, calendário e fichas são escolhas separadas, e só entra o que a pessoa marcar. */
-async function buscar(oque) {
+async function buscar() {
   if (buscando) return
   buscando = true
   try {
+    const D = foundry.applications.api.DialogV2
     const c = await conectar()
     if (!c) return
-    oque ??= await foundry.applications.api.DialogV2.wait({
-      window: { title: 'Buscar no aplicativo' }, content: '<p>O que você quer trazer? Cada opção abre a própria lista, e nada entra antes de você confirmar.</p>', rejectClose: false,
-      buttons: [{ action: 'mapas', label: 'Mapas', icon: 'fa-solid fa-map', default: true }, { action: 'calendario', label: 'Calendário', icon: 'fa-solid fa-calendar-days' }, { action: 'fichas', label: 'Fichas', icon: 'fa-solid fa-address-card' }]
-    })
-    if (oque === 'mapas') { const a = await c.mapas(); if (a) await importarMapas(a, c.imagem) }
-    if (oque === 'calendario' || oque === 'fichas') {
+    let vazio = ''
+    for (;;) {
+      const oque = await D.wait({
+        window: { title: 'Codex Arcano' }, position: { width: 460 }, rejectClose: false,
+        content: `${vazio ? `<p class="notification warning">${vazio}</p>` : ''}<p>O que você quer trazer? Cada opção abre a própria lista, e nada entra antes de você confirmar.</p>`,
+        buttons: [{ action: 'mapas', label: 'Mapas', icon: 'fa-solid fa-map', default: true }, { action: 'calendario', label: 'Calendário', icon: 'fa-solid fa-calendar-days' }, { action: 'fichas', label: 'Fichas', icon: 'fa-solid fa-address-card' }]
+      })
+      if (oque === 'mapas') { const a = await c.mapas(); if (a) await importarMapas(a, c.imagem); return }
+      if (oque !== 'calendario' && oque !== 'fichas') return
       const { calendario, fichas, ...x } = (await c.extras()) ?? {}
       if (!x.mundo) return
-      if (oque === 'calendario') { if (calendario) await receber({ ...x, calendario }); else ui.notifications.info('Este mundo ainda não tem calendário.') }
-      else if (fichas) await receber({ ...x, fichas }, false)
-      else ui.notifications.info('Este mundo ainda não tem fichas suas no Compêndio.')
+      if (oque === 'calendario' && calendario) return await receber({ ...x, calendario })
+      if (oque === 'fichas' && fichas) return await receber({ ...x, fichas }, false)
+      // Sem o que foi pedido: diz o motivo e volta para a escolha
+      vazio = oque === 'calendario' ? `O mundo ${e(x.mundo.nome)} ainda não tem calendário.` : `O mundo ${e(x.mundo.nome)} não tem fichas para trazer. Elas ficam no Compêndio do aplicativo, e as do SRD público só vão por arquivo.`
     }
   } catch (err) {
     if (err instanceof SemConexao) await foundry.applications.api.DialogV2.prompt({ window: { title: 'Codex Arcano' }, content: `<p>${e(err.message)}</p>`, ok: { label: 'Entendi' }, rejectClose: false })
@@ -141,8 +146,8 @@ Hooks.on('renderSceneDirectory', (_, html) => {
   const raiz = html instanceof HTMLElement ? html : html?.[0]
   if (!game.user.isGM || !raiz || raiz.querySelector('.codex-buscar')) return
   const b = document.createElement('button')
-  b.type = 'button'; b.className = 'codex-buscar'; b.innerHTML = '<i class="fa-solid fa-map"></i> Codex Arcano'; b.title = 'Buscar mapas no aplicativo Codex Arcano'
-  b.addEventListener('click', () => void buscar('mapas'))
+  b.type = 'button'; b.className = 'codex-buscar'; b.innerHTML = '<i class="fa-solid fa-map"></i> Codex Arcano'; b.title = 'Buscar mapas, calendário ou fichas no aplicativo'
+  b.addEventListener('click', () => void buscar())
   // Linha própria: junto de Criar Cena e Criar Pasta não cabe, e outros módulos também põem botões ali
   const linha = document.createElement('div')
   linha.className = 'action-buttons flexrow codex-linha-botao'

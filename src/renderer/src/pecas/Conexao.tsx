@@ -41,10 +41,10 @@ export function ConexaoFoundry() {
     <section className="conexao">
       <label className="check"><input type="checkbox" checked={e.ligada} disabled={busy} onChange={(x) => { const on = x.target.checked; void faz(async () => { const n = await window.api.setConnection(on); return on && !n.pareados ? window.api.newCode() : n }) }} /> <b>Conexão com o Foundry</b> <small className="mute">{e.ligada ? (e.pareados ? 'ligada' : 'esperando o código') : 'desligada'}</small></label>
       {!e.ligada ? <p className="mute">O Foundry deste computador busca os mapas, o calendário e as fichas direto daqui, sem arquivo.</p> : codigo ? <>
-        <p>No Foundry, abra o Codex Arcano, clique em <b>Buscar no aplicativo</b> e digite este código:</p>
+        <p>No Foundry, na aba de cenas, clique em <b>Codex Arcano</b> e digite este código:</p>
         <p className="codigo" aria-label={`Código ${[...codigo].join(' ')}`}>{codigo.slice(0, 3)} {codigo.slice(3)}</p>
         <p className="mute">Vale por {Math.floor(falta / 60)}:{String(falta % 60).padStart(2, '0')} e uma vez só.</p>
-      </> : <p>{e.pareados ? <>No Foundry, abra o Codex Arcano e clique em <b>Buscar no aplicativo</b>. Deixe este mundo aberto aqui.</> : 'O código venceu. Peça outro.'}</p>}
+      </> : <p>{e.pareados ? <>No Foundry, na aba de cenas, clique em <b>Codex Arcano</b>. Deixe este mundo aberto aqui.</> : 'O código venceu. Peça outro.'}</p>}
       {e.ligada && <div className="chips">{!codigo && <button className="btn small" disabled={busy} onClick={() => void faz(() => window.api.newCode())}><Icone n="chave" />{e.pareados ? 'Conectar outro Foundry' : 'Novo código'}</button>}{e.pareados > 0 && <button className="btn small" disabled={busy} onClick={() => void faz(() => window.api.forgetConnections())}>Esquecer {e.pareados === 1 ? 'o Foundry conectado' : `os ${e.pareados} conectados`}</button>}</div>}
       <details className="ajuda"><summary>É seguro?</summary><p>A conexão só escuta neste computador e só aceita quem digitou o código. O Foundry lê os mapas preparados, o calendário que os jogadores conhecem e as fichas. Ele não muda nada aqui. Segredos, notas e sessões não passam por ela.</p></details>
     </section>
