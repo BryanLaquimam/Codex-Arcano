@@ -143,7 +143,13 @@ Hooks.on('renderSceneDirectory', (_, html) => {
   const b = document.createElement('button')
   b.type = 'button'; b.className = 'codex-buscar'; b.innerHTML = '<i class="fa-solid fa-map"></i> Codex Arcano'; b.title = 'Buscar mapas no aplicativo Codex Arcano'
   b.addEventListener('click', () => void buscar('mapas'))
-  ;(raiz.querySelector('.header-actions') ?? raiz.querySelector('.directory-header'))?.append(b)
+  // Linha própria: junto de Criar Cena e Criar Pasta não cabe, e outros módulos também põem botões ali
+  const linha = document.createElement('div')
+  linha.className = 'action-buttons flexrow codex-linha-botao'
+  linha.append(b)
+  const topo = raiz.querySelector('.directory-header')
+  const busca = topo?.querySelector(':scope > search')
+  if (busca) busca.before(linha); else topo?.append(linha)
 })
 function importar() {
   const i = document.createElement('input')

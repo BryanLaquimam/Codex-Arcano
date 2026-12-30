@@ -12,3 +12,4 @@
 
 .codex-mapas{max-height:50vh;overflow:auto;display:grid;gap:8px;margin:8px 0}.codex-mapas fieldset{margin:0;padding:4px 10px 8px}.codex-mapas legend{font-weight:700}.codex-mapas legend label{display:flex;gap:6px;align-items:center}.codex-mapas small{opacity:.75;margin-left:6px}.codex-mapas [hidden]{display:none!important}
 .codex-mapas details{border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:4px;padding:4px 10px}.codex-mapas summary{cursor:pointer;font-weight:700}.codex-mapas summary input{vertical-align:middle}
+.codex-linha-botao{flex:none;width:100%}.codex-linha-botao .codex-buscar{flex:1;white-space:nowrap}
