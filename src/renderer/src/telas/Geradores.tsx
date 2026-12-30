@@ -4,12 +4,14 @@ import { caberiam, nomes, parecidos, rolar, SONS, sortear } from '@shared/gerar'
 import { useComp } from '../acervo'
 import { useStore } from '../estado'
 import { Icone } from '../pecas/Icone'
+import { ListasDeImproviso } from '../pecas/Improvisar'
+import '../pecas/mesa.css'
 import { Pick } from '../pecas/pecas'
 
 export function Geradores() {
   const c = useComp()
   useEffect(() => c.load(), [c])
-  return <section className="geradores"><header className="topo"><h1>Geradores</h1></header><div className="fontes gers"><Nomes /><Tabelas /><Sorteio /></div></section>
+  return <section className="geradores"><header className="topo"><h1>Geradores</h1></header><div className="fontes gers"><Nomes /><Tabelas /><Sorteio /><ListasDeImproviso /></div></section>
 }
 function Nomes() {
   const s = useStore()

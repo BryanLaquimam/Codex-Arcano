@@ -1,0 +1,52 @@
+/* Mesa de montagem da sessão. Todas as classes começam com mt-. O cartão usa --k-bg (fundo sólido) e --k-r (cantos) */
+.item.montando{max-width:none}.mt{margin-top:18px}
+.mt-aviso,.mt-foi{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 15px;margin-bottom:18px;background:var(--pan);border:1px solid var(--hi);border-radius:var(--rad)}.mt-aviso p{flex:1 1 280px}.mt-foi{margin:0}.mt-foi span{flex:1 1 220px}
+.mt-tempo{margin-bottom:20px}.mt-diz{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-bottom:9px}.mt-diz strong{font-size:19px;font-variant-numeric:tabular-nums}.mt-passa{font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.mt-fita{position:relative;display:flex;height:50px;background:var(--pan);border:1px dashed var(--line);border-radius:var(--rad)}
+.mt-seg{position:relative;flex-shrink:1;min-width:26px;height:100%;border-right:2px solid var(--bg);background:var(--pan2)}
+.mt-seg>button{display:block;width:100%;height:100%;padding:4px 14px 4px 9px;overflow:hidden;white-space:nowrap;line-height:1.25}.mt-seg b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:14px}.mt-seg small{font-variant-numeric:tabular-nums}.mt-seg.mt-feita>button{opacity:.6}
+.mt-seg:is(:hover,.mt-aceso){box-shadow:inset 0 0 0 2px var(--hi)}
+.mt-puxa{position:absolute;right:-8px;top:0;bottom:0;width:14px;z-index:1;cursor:ew-resize;touch-action:none}.mt-puxa::after{content:"";position:absolute;left:5px;top:14px;bottom:14px;width:4px;border-radius:2px;background:var(--hi);opacity:.65}.mt-puxa:is(:hover,:focus-visible)::after{opacity:1;top:6px;bottom:6px}
+.mt-fim{position:absolute;top:-6px;bottom:-6px;border-left:3px solid var(--hi);z-index:2;pointer-events:none}
+.mt-folga{flex:1;display:grid;place-items:center;color:var(--mu);font-size:14px;min-width:0;overflow:hidden;white-space:nowrap}
+.mt-corpo{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:24px;align-items:start}
+.mt-cartas{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(236px,100%),1fr));gap:16px}
+.mt-carta{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--k-bg,var(--pan));color:var(--tx);border:1px solid var(--line);border-radius:var(--k-r,var(--rad));user-select:none}.mt-carta[data-pega]{cursor:grab}
+.mt-carta:hover{border-color:var(--hi)}.mt-carta.mt-recebe{outline:3px solid var(--hi);outline-offset:2px}.mt-carta.mt-vaga{opacity:.35;outline:2px dashed var(--hi)}.mt-carta.mt-passou :is(.mt-mapa .face,.mt-gente){opacity:.5}
+.mt-mapa{position:relative;height:96px;display:grid;place-items:center;background:var(--pan2);color:var(--mu);overflow:hidden;border-radius:calc(var(--k-r,var(--rad)) - 1px) calc(var(--k-r,var(--rad)) - 1px) 0 0;font-size:14px;text-align:center}
+.mt-mapa .face{position:absolute;inset:0;object-position:center}
+.mt-n{position:absolute;left:8px;top:8px;min-width:28px;height:28px;padding:0 7px;display:grid;place-items:center;border-radius:14px;background:#14110ce0;color:#fff;font:600 15px/1 var(--hf);--i-a:#fff;--i-ac:#fff;--i-t:#fff}
+.mt-selo{position:absolute;right:8px;bottom:8px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 9px;border-radius:10px;background:#14110ce0;color:#fff;font-size:13px}
+.mt-dentro{padding:11px 13px 12px;display:grid;gap:9px;flex:1;align-content:start;grid-template-rows:auto auto;grid-auto-rows:auto}
+.mt-titulo{display:flex;gap:8px;align-items:flex-start}.mt-titulo h3{flex:1;min-width:0;margin:0;font-size:19px;overflow-wrap:anywhere}.mt-titulo h3 button{font:inherit}.mt-titulo h3 button:hover{text-decoration:underline;text-underline-offset:3px}.mt-titulo .mute{flex:none;font-variant-numeric:tabular-nums}
+.mt-gente{display:flex;align-items:center;min-height:34px}.mt-gente .face{width:34px;height:34px;border-radius:50%;margin-right:-7px;border:2px solid var(--k-bg,var(--pan));font-size:14px;flex:none}.mt-gente .face+small{margin-left:14px}
+.mt-tem{display:grid;gap:4px;font-size:14.5px;line-height:1.3}.mt-tem>span{display:flex;gap:7px;align-items:flex-start;overflow-wrap:anywhere}.mt-tem .icone,.mt-usos .icone{flex:none;margin-top:2px}
+.mt-pe{display:flex;gap:6px;align-items:center;padding-top:2px}.mt-pe .mt-guarda{margin-left:auto}.mt-pe .mt-vira{rotate:none}.mt-pe .mt-vira .icone{transform:scaleX(-1);scale:none}
+.mt-nova{min-height:150px;border:2px dashed var(--line);border-radius:var(--rad);display:grid;place-content:center;justify-items:center;gap:6px;color:var(--mu);text-align:center;padding:14px}.mt-nova:hover{border-color:var(--hi);color:var(--tx)}
+.mt-voa{position:fixed!important;z-index:20;left:0;top:0;margin:0;pointer-events:none;rotate:2deg;opacity:.96;box-shadow:0 16px 34px #0008}
+.mt-lado{position:sticky;top:0;max-height:calc(100vh - 40px - var(--faixa));overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:var(--rad);padding:12px}.mt-lado.mt-recebe{outline:3px solid var(--hi);outline-offset:-3px}.mt-lado>.mute{margin-bottom:10px}
+.mt-abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.mt-abas .btn{padding-inline:8px}.mt-calada{white-space:normal;margin-bottom:12px}
+.mt-lado h3{margin:16px 0 7px;font-size:17px;display:flex;gap:7px;align-items:center}.mt-lado section:first-of-type h3{margin-top:4px}
+.mt-item{padding:9px 11px;margin-bottom:8px;background:var(--pan2);border:1px solid var(--line);border-radius:var(--rad);cursor:grab;user-select:none;line-height:1.35;overflow-wrap:anywhere}.mt-item:hover{border-color:var(--hi)}.mt-item.mt-vaga{opacity:.35}
+.mt-item p{margin-bottom:7px}.mt-item p small{display:block}.mt-item select.input{padding:3px 9px;font-size:13.5px;max-width:100%;background:var(--pan)}
+.mt-ficha{display:grid;gap:16px}.mt-dupla{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:14px}.modal .mt-dupla label{margin:0}.mt-tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px}.mt-usos{list-style:none;padding:0;display:grid;gap:6px}.mt-usos li{display:flex;gap:8px;align-items:flex-start}.mt-usos li>span:not(.icone){flex:1}.mt-sai{margin-right:auto}
+.mt-escolhe,.mt-trechos{display:grid;gap:9px;margin-top:12px}.mt-escolhe h3,.mt-trechos h3{margin:6px 0 0}.modal :is(.mt-escolhe,.mt-trechos) .check{align-items:flex-start;margin:0}.mt-escolhe input,.mt-trechos input{margin-top:3px}
+.mt-trechos .check{padding:9px 11px;background:var(--pan2);border:1px solid var(--line);border-radius:var(--rad)}.mt-trechos .check>span{min-width:0;flex:1}.mt-trechos p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}.mt-trechos .check:not(:has(:checked)) p{opacity:.65}
+/* No modo mesa: o mapa e as cartas da cena, prontos para mostrar */
+.mt-mostra{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;margin:0 0 20px}.mt-mostra figure{width:230px;max-width:100%;margin:0;background:var(--pan);border:1px solid var(--line);border-radius:var(--rad);padding:9px;display:grid;gap:8px;align-content:start}.mt-mostra .face{height:120px;object-position:center;border-radius:calc(var(--rad) - 2px)}.mt-mostra .btn{white-space:normal}
+.mt-revela{display:grid;gap:8px;margin-bottom:20px}.mt-revela p{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.mt-revela p>span:not(.icone){flex:1 1 240px}
+/* Acabamento de cada tema */
+[data-theme='livro'] .mt-carta{--k-bg:#f8f0da;border-color:#a9803f;box-shadow:inset 0 0 0 3px #f8f0da,inset 0 0 0 4px #c9a76a}[data-theme='livro'] .mt-mapa{margin:6px 6px 0;border-radius:0}[data-theme='livro'] .mt-mapa .face{filter:sepia(.3)}[data-theme='livro'] .mt-n{background:#7c231d}[data-theme='livro'] .mt-voa{box-shadow:inset 0 0 0 3px #f8f0da,inset 0 0 0 4px #c9a76a,0 16px 34px #0008}
+[data-theme='jogo'] .mt-carta{--k-bg:#0c1d58;border-left:5px solid var(--hi)}[data-theme='jogo'] :is(.mt-titulo h3,.mt-seg b){font-style:italic}[data-theme='jogo'] .mt-n{background:#6df3e5;color:#04102f;border-radius:2px;--i-a:#04102f;--i-ac:#04102f;--i-t:#04102f}[data-theme='jogo'] .mt-carta:hover{box-shadow:0 0 20px #5ff0e255}
+[data-theme='viajante'] .mt-carta{--k-bg:#ece5d8;--k-r:10px;border-bottom-right-radius:24px;--tx:#3b4255;--mu:#5c6273;--pan:#f7f3ea;--pan2:#d9d1c0;--line:#c9b48a;--hi:#7d5a1c;--i-a:#c59a4c55;--i-ac:#c59a4c;--i-t:#5b4a2a}[data-theme='viajante'] .mt-carta .btn{background:#f7f3ea;color:#3b4255;border-color:#b79f6d}[data-theme='viajante'] .mt-carta .btn:hover:not(:disabled){border-color:#3b4255}[data-theme='viajante'] .mt-n{background:#3b4255;color:#ecd09a}
+[data-theme='arte'] .mt-carta{--k-bg:#1a1f22}[data-theme='arte'] .mt-mapa{height:120px}[data-theme='arte'] .mt-lado{background:#161b1e}
+@media(max-width:1080px){.mt-corpo{grid-template-columns:minmax(0,1fr)}.mt-lado{position:static;max-height:none}}
+@media(max-width:560px){.mt-dupla{grid-template-columns:minmax(0,1fr)}.mt-seg small{display:none}}
+@media(prefers-reduced-motion:reduce){.mt-voa{rotate:none}}
+/* Respiro entre botões: o tema viajante tem um anel por fora e o do jogo é inclinado */
+.mesa>.recap{margin-top:16px}.mesa>header{row-gap:14px}
+.mesa .titcena .btn{margin-left:auto}
+.mt-escolher{margin-top:14px}
+.mt-abas{gap:10px}.mt-pe{gap:10px}.mt-item .chips{gap:10px}.item.montando .chips{row-gap:10px}
+[data-theme='jogo'] :is(.mt-abas,.mt-pe){gap:14px}[data-theme='jogo'] .modal footer{gap:16px}
+@media(min-width:1081px){.mt .desfaz{left:auto;right:32px;translate:none;transform:none;max-width:340px}}

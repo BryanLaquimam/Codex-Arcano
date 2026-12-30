@@ -30,6 +30,9 @@ src/
   shared/tempo.ts       datas do calendário inventado, ameaças e pistas
   shared/compendio.ts   fichas, categorias e busca
   shared/estante.ts     como as fichas viram livros: agrupamento, famílias e filtros
+  shared/montagem.ts    a mesa de montagem: sobras, gaveta, tempo e o que está em aberto
+  shared/mesa.ts        a mesa do mestre: relações, espaço de cada jogador e fechar a sessão
+  shared/improviso.ts   as listas e o sorteio de pessoas e itens improvisados
   shared/segredos.ts    o que a mesa não sabe: maços por tipo, envelopes por dono e filtros
   shared/albuns.ts      sugestão de álbuns para os personagens, pelas ligações
   shared/foundry.ts     monta o arquivo que o módulo do Foundry lê
@@ -142,7 +145,32 @@ O calendário, os acontecimentos, as ameaças, os mistérios, as cartas e as pos
 - **Lugar:** o campo `pasta` da rota guarda `segredos`, `segredos/tipo` ou `segredos/tipo/id` (`escreverAonde` e `lerAonde`). Vazio é a aba dos mistérios.
 - **Tamanhos:** abaixo de `POUCOS` tudo fica aberto. Com um tipo só, os maços são pulados. A tela desenha 100 por vez.
 - **Desfazer** confere se o texto do fato naquela posição ainda é o mesmo antes de devolver quem sabia.
+- O tamanho da letra (`pecas/Letra.tsx`) é o zoom da janela principal, pelo canal `janela:letra`. Os `@media` respondem a ele, e a altura dos botões do sistema acompanha `--faixa`.
 - As animações usam `voar`, de `pecas/voar.ts`.
+
+## Mesa de montagem
+
+`telas/Montagem.tsx` desenha a sessão em cartões, e as contas ficam em `shared/montagem.ts`, sem tela nem disco.
+
+- **Cenas:** além do que já tinham, guardam `map` (id do mapa), `papers` (ids das cartas), `uses` (pistas, ameaças e segredos, com o texto de quando entraram), `from` (a sessão de onde veio) e `moved` (para onde foi: o id da sessão, ou `*` para a gaveta). Objetivos também têm `moved`. Todos são opcionais, então sessões antigas abrem iguais.
+- **Gaveta:** a lista `drawer`, no `mundo.json`. As cenas dela usam ids `gN`, e as das sessões, `cN`.
+- **Sobras:** `sobrasDe` olha a sessão de número anterior, se ela já começou a ser jogada. Quem tem `done` ou `moved` não entra, e o modo mesa e a soma dos minutos pulam o que tem `moved`.
+- **Arrastar:** `pecas/arrastar.ts` move uma cópia do cartão com `translate`, e a lista só é gravada ao soltar. No toque fica desligado, e as setas e os botões fazem o mesmo.
+- **Desfazer:** vale enquanto as cenas forem as mesmas que a mudança deixou. Se a pessoa editar algo depois, o aviso some.
+- **Ao excluir** uma página, carta, pista ou ameaça, ela sai também das cenas e da gaveta (`emCada`, `semItem`, `semCarta`, `semUso`).
+- **Anteriormente:** `trechos`, em `shared/mostrar.ts`, separa o "Como foi" em partes. Aviso no topo, código e tabela começam desmarcados.
+
+## Mesa do mestre
+
+`telas/Mesa.tsx` é o modo mesa. As contas ficam em `shared/mesa.ts`, e o improviso, em `shared/improviso.ts`. Todos os campos são opcionais.
+
+- **No personagem:** `trato` (`grupo` e `pj`, de 0 a 4, o lugar em `TRATOS`), `hooks` (ganchos do personagem de jogador: `text`, `com`, `done`) e `improv` (a sessão em que foi improvisado, até ela ser fechada).
+- **Na sessão:** `luz` (momentos por personagem), `resumo` (texto para os jogadores) e, em cada item de `log`, `tipo`, `pj`, `de` e `era`. Uma relação que muda várias vezes ocupa uma linha só, com o começo e o fim. Os itens de um personagem são lidos do `log` das sessões (`itensDe`), sem cópia na página dele.
+- **Na cena:** `later` é "Fica para a próxima". A cena continua por fazer e entra nas sobras.
+- **Fechar:** `fechar` usa o mesmo `trazer` da mesa de montagem. O "Anteriormente..." que já existe nunca é trocado.
+- **Desfazer:** guarda só os campos mudados e some se eles mudarem de novo ou depois de 9 segundos.
+- **Improviso:** cada lista tem uma base sem época e, nas que precisam, frases por ambiente. Não use nada de um sistema só. `{alguem}`, `{lugar}` e `{pj}` viram nomes do mundo, e a frase fica de fora quando não há nome para pôr. As frases da pessoa ficam em `improviso`, no `mundo.json`.
+- **Jogadores:** nada disso entra na versão sem segredos.
 
 ## Álbuns de personagens
 

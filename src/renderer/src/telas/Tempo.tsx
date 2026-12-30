@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ARES, arDe, clima, CLIMAS, escolher, fixar, novaSemente, resumo, type Ar, type Tempo } from '@shared/clima'
-import { freeId } from '@shared/modelo'
+import { freeId, type Scene } from '@shared/modelo'
+import { emCada, semUso } from '@shared/montagem'
 import { ajustar, CALENDARIOS, compara, curta, diasNoMes, estacao, fase, noDia, nomeDaFase, numeroDoDia, porExtenso, semana, somar, type Ameaca, type Calendario, type Data, type Evento } from '@shared/tempo'
 import { useStore } from '../estado'
 import { LevarFoundry } from '../pecas/Levar'
@@ -115,7 +116,7 @@ function Ameacas() {
             <ol>{t.steps.map((x, k) => <li key={k} className={k < t.done ? 'feito' : k === t.done ? 'proximo' : ''}><Area label={`Passo ${k + 1}`} hint="O que acontece" value={x} onChange={(v) => put(i, { steps: swap(t.steps, k, v) })} /><button className="x" aria-label={`Tirar passo ${k + 1}`} onClick={() => put(i, { steps: cut(t.steps, k), done: Math.min(t.done - (k < t.done ? 1 : 0), t.steps.length - 1) })}><Icone n="fechar" /></button></li>)}</ol>
             <div className="chips"><button className="btn small primary" disabled={t.done >= t.steps.length} onClick={() => put(i, { done: t.done + 1 })}><Icone n="alvo" />Avançar</button><button className="btn small" disabled={!t.done} onClick={() => put(i, { done: t.done - 1 })}>Recuar</button><button className="btn small" disabled={t.steps.length >= 24} onClick={() => put(i, { steps: [...t.steps, ''] })}><Icone n="mais" />Passo</button>{s.get(t.to) ? <Chip e={s.get(t.to)!} onDrop={() => put(i, { to: undefined })} /> : <Pick label="De quem é" kinds={['personagem', 'faccao']} onPick={(o) => put(i, { to: o.id })} />}<button className="btn small perigo" aria-label={`Excluir ${t.name}`} onClick={() => setAsk(i)}><Icone n="excluir" /></button></div></div></article>))}</div>
       <button className="btn" onClick={() => s.setWorld({ ...s.world, threats: [...l, { id: freeId('ameaca', (id) => l.some((x) => x.id === id)), name: 'Nova ameaça', steps: ['', '', '', ''], done: 0 }] })}><Icone n="mais" />Ameaça</button>
-      {ask !== undefined && l[ask] && <Confirm title={`Excluir ${l[ask].name}?`} text="Os passos dela também saem. Isso não vai para a Lixeira." ok="Excluir" onClose={() => setAsk(undefined)} onYes={() => s.setWorld({ ...s.world, threats: cut(l, ask) })} />}</>
+      {ask !== undefined && l[ask] && <Confirm title={`Excluir ${l[ask].name}?`} text="Os passos dela também saem. Isso não vai para a Lixeira." ok="Excluir" onClose={() => setAsk(undefined)} onYes={() => { const f = (c: Scene) => semUso(c, 'ameaca', l[ask].id); s.mudarCenas(f); s.setWorld({ ...s.world, threats: cut(l, ask), drawer: emCada(s.world.drawer, f) }) }} />}</>
   )
 }
 function Montar({ start, onClose }: { start: Calendario; onClose: () => void }) {

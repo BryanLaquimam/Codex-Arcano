@@ -23,7 +23,7 @@ export function Area({ value, onChange, hint, label, className = '' }: { value: 
 }
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => { ref.current?.showModal(); ref.current?.querySelector<HTMLElement>('input, .btn:not(.quiet)')?.focus() }, [])
+  useEffect(() => { ref.current?.showModal(); (ref.current?.querySelector<HTMLElement>('[data-foco]') ?? ref.current?.querySelector<HTMLElement>('input, .btn:not(.quiet)'))?.focus() }, [])
   return (
     <dialog ref={ref} className={'modal' + (wide ? ' wide' : '')} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose() }}>
       <header><h2>{title}</h2><button className="btn quiet" aria-label="Fechar" onClick={onClose}><Icone n="fechar" /></button></header>

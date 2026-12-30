@@ -352,3 +352,5 @@ select option:is(:hover,:focus-visible),.sugestoes li:is(:hover,[data-at]){backg
 .domenu svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}.domenu .lado{fill:currentColor;stroke:none;transform-origin:4px;transition:transform .2s}.domenu[aria-expanded=false] .lado{transform:scaleX(0)}
 @media(max-width:1000px){.domenu span{display:none}}@media(max-width:820px){.faixa:has(.domenu):has(.rascunho)>img+span{display:none}}
 @media(max-width:820px){.app.semmenu[data-theme]{grid-template-rows:minmax(0,1fr)}.app.semmenu>:is(.main,.vivo){grid-row:1}}
+/* Tamanho da letra, na Aparência */
+.letra{margin-top:16px}.letra>div{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px}.letra strong{min-width:56px;text-align:center;font-size:19px;font-variant-numeric:tabular-nums}.letra .btn small{margin-left:6px}

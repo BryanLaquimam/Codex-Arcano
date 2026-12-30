@@ -1,5 +1,6 @@
 import YAML from 'yaml'
 import type { Cena } from './cena'
+import type { Improviso } from './improviso'
 import type { Ameaca, Anotada, Calendario, Entrega, Evento, Misterio } from './tempo'
 
 /** O que existe num mundo. Cada coisa é um arquivo próprio, escrito só pelo aplicativo. */
@@ -14,8 +15,26 @@ export interface Link { to: string; why: string; who: Who; tipo?: Laco }
 /** Que tipo de ligação é, para o quadro de relações */
 export type Laco = 'aliado' | 'inimigo' | 'familia' | 'amor' | 'divida' | 'serve' | 'segredo'
 export const LACOS: Record<Laco, string> = { aliado: 'Aliados', inimigo: 'Inimigos', familia: 'Família', amor: 'Amor', divida: 'Dívida', serve: 'Trabalha para', segredo: 'Segredo' }
-export interface Scene { id: string; title: string; minutes?: number; notes: string; cast: string[]; music: string[]; done?: boolean }
-export interface Goal { text: string; detail?: string; pj?: string; done?: boolean }
+export interface Scene {
+  id: string; title: string; minutes?: number; notes: string; cast: string[]; music: string[]; done?: boolean
+  /** O mapa onde ela acontece e as cartas que podem aparecer (ids) */
+  map?: string; papers?: string[]
+  /** Pistas, ameaças e segredos que a pessoa pôs nela */
+  uses?: Uso[]
+  /** De que sessão veio */
+  from?: string
+  /** Ficou por fazer e continua em outra sessão (id) ou na gaveta ("*") */
+  moved?: string
+  /** Na mesa, ficou para a próxima sessão */
+  later?: boolean
+}
+/** Como a pessoa vê o grupo e cada personagem de jogador: o lugar em TRATOS, de 0 a 4 */
+export interface Trato { grupo?: number; pj?: Record<string, number> }
+/** Uma ponta da história de um personagem de jogador, para puxar em cena. com: quem pode puxar */
+export interface Gancho { text: string; com?: string; done?: boolean }
+/** de: o mistério, a ameaça ou o dono do segredo; id: a pista. O texto fica como estava quando entrou. */
+export interface Uso { tipo: 'pista' | 'ameaca' | 'segredo'; de: string; id?: string; text: string }
+export interface Goal { text: string; detail?: string; pj?: string; done?: boolean; moved?: string }
 export interface Pin { x: number; y: number; to?: string; label: string; secret?: boolean }
 export interface Play { scene?: string; elapsedMs: number; since?: number; target: number }
 
@@ -44,6 +63,14 @@ export interface Entity {
   log?: Anotada[]
   /** "Anteriormente...", para ler no começo da sessão */
   recap?: string
+  /** O texto para os jogadores, feito ao fechar a sessão */
+  resumo?: string
+  /** Quantas vezes cada personagem de jogador teve a cena para si, marcado pelo mestre */
+  luz?: Record<string, number>
+  /** Personagem: como vê os outros, as pontas da própria história e a sessão em que foi improvisado */
+  trato?: Trato
+  hooks?: Gancho[]
+  improv?: string
   /** Mapa */
   pins?: Pin[]
   /** Mapa, nota, música ou personagem: em que pasta (ou clima, ou álbum) fica. Sem isso vale a primeira etiqueta; vazio é "Sem pasta" */
@@ -70,8 +97,12 @@ export interface World {
   threats?: Ameaca[]
   mysteries?: Misterio[]
   handouts?: Entrega[]
+  /** Cenas guardadas que ainda não são de nenhuma sessão */
+  drawer?: Scene[]
   /** Pastas de notas com cadeado, pelo nome sem acento nem maiúscula */
   locks?: string[]
+  /** Ambiente e frases da pessoa para improvisar gente e itens */
+  improviso?: Improviso
 }
 
 export interface Section { kind: Kind; label: string; one: string; add: string; icon: Kind; fields: { label: string; hint: string }[] }

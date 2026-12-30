@@ -108,18 +108,34 @@ No modo mesa e no painel do mapa da lore, o que a mesa não sabe fica coberto at
 
 ## Preparar uma sessão
 
-1. Abra **Sessões** e clique em **Nova sessão**.
-2. Em **Acontece de qualquer jeito**, escreva uma coisa por linha. São os acontecimentos que não dependem dos jogadores.
-3. Adicione as **cenas**, com os minutos que você imagina para cada uma.
-4. Em cada cena, escolha **Quem aparece** e a **Música**. Se a pessoa ainda não existe, digite o nome e crie na hora.
-5. Abra a cena para escrever o roteiro.
+<img src="fotos/montagem.webp" width="760" alt="Mesa de montagem, com as cenas em cartões, a fita do tempo e a gaveta">
+
+1. Abra **Sessões** e clique em **Nova sessão**. Ela abre como uma mesa de montagem: cada cena é um cartão.
+2. Clique em **Nova cena** e dê um nome. Na mesma janela ficam o roteiro, **Quem aparece**, o mapa, a música e as cartas. Se a pessoa ainda não existe, digite o nome e crie na hora.
+3. Arraste os cartões para mudar a ordem, ou use as setas de cada um.
+4. Na fita do tempo, puxe a borda de uma cena para dar mais ou menos minutos. Se passar da duração da sessão, aparece um aviso.
+5. Mais abaixo, em **Acontece de qualquer jeito**, escreva uma coisa por linha. São os acontecimentos que não dependem dos jogadores.
 6. Adicione **objetivos** do grupo ou de um jogador.
+
+Prefere a lista antiga? Clique em **Ver em formulário**. O aplicativo lembra da escolha.
+
+### O que sobrou da sessão passada
+
+Se a sessão anterior já foi jogada, mesmo que só em parte, e ficou com cenas ou objetivos por fazer, um aviso aparece no topo. Clique em **Trazer da sessão passada**, desmarque o que não quiser e escolha **Pôr na mesa** ou **Guardar na gaveta**. A cena vem inteira. Na sessão antiga nada é apagado: ela fica marcada com o lugar para onde foi.
+
+### A gaveta
+
+A gaveta guarda cenas que ainda não são de nenhuma sessão, e é a mesma em todas elas. Arraste um cartão para lá, ou de lá para a mesa. Cada mudança pode ser desfeita no aviso que aparece embaixo.
+
+### Em aberto
+
+Ao lado da gaveta ficam as pistas que ninguém achou, as ameaças que estão andando e os segredos de quem está em cena. Arraste para um cartão, ou escolha a cena na lista, para lembrar de usar.
 
 ## Anotar e lembrar
 
 Durante o jogo, aperte **Ctrl+J** em qualquer lugar, escreva e aperte Enter. A anotação vai para a sessão que está sendo jogada.
 
-Na sessão seguinte, **Anteriormente…** monta um começo de resumo com o que você escreveu e marcou na anterior. Edite, leia em voz alta ou mostre aos jogadores. Confira antes: suas anotações podem ter segredos.
+Na sessão seguinte, **Anteriormente…** monta um começo de resumo com o que você escreveu e marcou na anterior. Se houver um aviso no topo, uma tabela ou um código para colar em outro programa, uma janela mostra as partes e essas já vêm desmarcadas. Edite, leia em voz alta ou mostre aos jogadores. Confira antes: suas anotações podem ter segredos.
 
 ## Jogar com o modo mesa
 
@@ -127,13 +143,43 @@ Na sessão seguinte, **Anteriormente…** monta um começo de resumo com o que v
 
 Clique em **Abrir na mesa**.
 
-- **Começar** liga o relógio. Ao lado, ajuste a duração da sessão, que começa em 210 minutos.
-- Se as cenas que faltam passarem do tempo que resta em mais de 10 minutos, aparece um aviso.
-- Clique em alguém do elenco para ver a pessoa ao lado, sem sair da cena. Clique na foto para ver grande.
-- **Cena feita** marca e passa para a próxima.
-- Fechar o aplicativo pausa o relógio. Depois é só clicar em **Continuar**.
+No topo ficam os personagens dos jogadores. À esquerda, quem está em cena. À direita, as anotações. No meio, a cena ou a pessoa com quem o grupo está falando.
 
-Quando a sessão acabar, marque **Já jogada** e conte o que aconteceu em **Como foi**.
+### As cenas
+
+- **Cena feita** marca e passa para a próxima. **Fica para a próxima** pula a cena, que segue para a outra sessão quando você fechar esta.
+- **Cena livre** abre espaço para o que surgiu na hora, sem mexer no que estava planejado.
+- O mapa e as cartas da cena ficam prontos para **Mostrar aos jogadores**.
+- **Para revelar nesta cena** guarda, coberto, as pistas, ameaças e segredos que você pôs nela. Marque **Já acharam** quando a pista sair.
+- **Relógio** é opcional e fica escondido. Quando ligado, avisa se as cenas que faltam passarem do tempo que resta em mais de 10 minutos. Fechar o aplicativo pausa o relógio.
+
+### As pessoas
+
+- Clique em quem está em cena para ver a fala, o jeito, o que quer e os segredos cobertos. **Contei ao grupo** leva o segredo para as anotações. Se era um fato da página, a mesa toda passa a saber.
+- **Como vê o grupo** vai de Inimizade a Confiança. Se alguém for tratado diferente, abra **Com cada personagem**. O botão **Relações**, no topo, mostra todos juntos.
+- **Chamar alguém** põe em cena quem já existe no mundo.
+
+### Os jogadores
+
+- As bolinhas mostram quanto cada um já apareceu na sessão. Quem marca é você, no **+1**: o aplicativo não escuta a mesa.
+- **Ganchos** são pontas da história de cada personagem, para puxar em cena. Escreva na página dele ou clicando no nome dele na mesa, e escolha quem pode puxar. Marcar um gancho como usado também conta como um momento.
+
+### Improvisar
+
+**Improvisar pessoa** e **Improvisar item** inventam na hora, sem internet. Servem para qualquer RPG de mesa: em **Ambiente**, escolha fantasia, dias de hoje, futuro ou qualquer época. Troque só a linha de que não gostou, ou clique em outro nome.
+
+- Com **Ligar à história**, parte das frases usa pessoas e lugares do seu mundo.
+- A pessoa entra em cena e ganha uma página. O item vai para as anotações e pode ser entregue a um personagem.
+- Um nome não se repete enquanto o aplicativo está aberto, nem copia um que já existe no mundo.
+- Em **Geradores**, **Improvisar na mesa** guarda as suas próprias frases, somadas às do aplicativo ou no lugar delas.
+
+### Fechar a sessão
+
+**Fechar sessão** junta as cenas, promessas, descobertas, itens e relações que mudaram. Desmarque o que não quer levar adiante. As cenas e os objetivos marcados vão para a próxima sessão, que é criada se ainda não existir.
+
+O **Texto para os jogadores** já vem começado, e você muda o que quiser. Ele vira o **Anteriormente…** da próxima sessão, se esse campo estiver vazio. Confira se não ficou nenhum segredo.
+
+Prefere fazer à mão? Marque **Já jogada** na página da sessão e conte o que aconteceu em **Como foi**.
 
 ## Relações
 
@@ -209,6 +255,7 @@ O que você traz fica só no seu computador.
 
 ## Geradores
 
+- **Improvisar na mesa:** o ambiente e as suas frases para [improvisar](#improvisar) durante a sessão.
 - **Nomes:** inventados na hora. Se o mundo já tem vários nomes, dá para gerar outros com o mesmo som.
 - **Suas tabelas:** cada ficha da categoria **Tabelas para sortear** vira uma tabela. Escreva uma opção por linha. Para dar mais chance a uma, comece com a faixa: `1-3 Chuva`.
 - **Encontros e tesouros:** sorteia criaturas, itens ou qualquer categoria do compêndio, com os filtros que você escolher. Dá para guardar o resultado numa sessão.
@@ -391,6 +438,8 @@ Clique em **Aparência**, no menu, para trocar tema, cor, capa, nome e sistema d
 A tela **Seus mundos** segue o tema do último mundo aberto. Para deixar um fixo, clique em **Aparência** nela e escolha. Essa escolha vale só neste computador e não muda nenhum mundo.
 
 Cada tema tem um fundo animado. Para parar, desmarque **Fundo animado neste computador** na mesma janela. Ele também para se as animações estiverem desligadas no seu sistema.
+
+**Tamanho da letra:** em **Aparência**, escolha de 90% a 180%, ou aperte `Ctrl +` e `Ctrl -` em qualquer tela. `Ctrl 0` volta ao normal. Letras, botões e imagens crescem juntos. A escolha vale só neste computador e não muda a tela dos jogadores.
 
 **Ocultar o menu lateral:** clique em **Ocultar menu**, na barra de cima da janela, ou aperte `Ctrl + B`. O botão continua no mesmo lugar para trazer o menu de volta. O aplicativo lembra essa escolha neste computador.
 

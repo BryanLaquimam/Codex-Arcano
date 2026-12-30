@@ -4,6 +4,7 @@ import type { World } from '@shared/modelo'
 import { img, plain } from '../estado'
 import { Atualizar } from '../pecas/Atualizar'
 import { Confirm, Modal } from '../pecas/pecas'
+import { TamanhoDaLetra } from '../pecas/Letra'
 import { Icone } from '../pecas/Icone'
 import { TrazerPasta } from '../pecas/Pasta'
 import { Janela } from '../pecas/Janela'
@@ -90,6 +91,7 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
           <label className="check"><input type="checkbox" checked={!fixed} onChange={(e) => fix(e.target.checked ? '' : theme)} /> Seguir o tema do último mundo aberto</label>
           <label className="check"><input type="checkbox" checked={alive} onChange={(e) => setAlive(e.target.checked)} /> Fundo animado neste computador</label>
           <p className="mute">Isto muda só esta tela. O tema de cada mundo fica na Aparência dele.</p>
+          <TamanhoDaLetra />
         </Modal>
       )}
       {gone && <Confirm title={`Excluir ${gone.name}?`} text="O mundo inteiro vai para a Lixeira do computador. Dá para restaurar de lá." ok="Mandar para a Lixeira" onClose={() => setGone(null)} onYes={() => void window.api.trashWorld(gone.id).then(reload).catch((e) => say(plain(e), true))} />}

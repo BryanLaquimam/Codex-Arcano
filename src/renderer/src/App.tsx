@@ -31,8 +31,10 @@ import { Item } from './telas/Item'
 import { Mesa } from './telas/Mesa'
 import { Lore } from './telas/Lore'
 import { themeOf } from './temas'
+import { TamanhoDaLetra, useLetra } from './pecas/Letra'
 
 export function App() {
+  useLetra()
   const [worlds, setWorlds] = useState<World[] | null>(null)
   const [cur, setCur] = useState<{ world: World; ents: Entity[]; vez: number } | null>(null)
   const [toasts, setToasts] = useState<{ id: number; msg: string; bad?: boolean }[]>([])
@@ -129,7 +131,7 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
       {tv && <TelaDosJogadores onClose={() => setTv(false)} />}
       {find && <Busca onClose={() => setFind(false)} />}
       {liga && <JanelaConexao onClose={() => setLiga(false)} />}
-      {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><div className="chips"><button className="btn" onClick={() => { setLook(false); setPack(true) }}><Icone n="feito" />Levar o mundo</button><button className="btn" onClick={() => { setLook(false); mayLeave.current(() => { void s.flush().then(() => setFolder(true)).catch((e) => s.say(plain(e), true)) }) }}><Icone n="pasta" />Trazer uma pasta</button></div><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label></Modal>}
+      {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><div className="chips"><button className="btn" onClick={() => { setLook(false); setPack(true) }}><Icone n="feito" />Levar o mundo</button><button className="btn" onClick={() => { setLook(false); mayLeave.current(() => { void s.flush().then(() => setFolder(true)).catch((e) => s.say(plain(e), true)) }) }}><Icone n="pasta" />Trazer uma pasta</button></div><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label><TamanhoDaLetra /></Modal>}
     </div>
     </Janela>
   )

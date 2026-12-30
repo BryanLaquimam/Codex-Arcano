@@ -19,9 +19,12 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Guarda vários mundos.** Cada campanha fica separada, com capa, cor e tema próprios.
 - **Liga tudo.** Conecte a taverneira ao capitão, o capitão ao crime, o crime ao vilão, e pule de um para o outro com um clique.
 - **Lembra quem sabe o quê.** Marque se um fato é da mesa toda, de um jogador ou só seu.
-- **Ajuda na hora do jogo.** O modo mesa mostra a cena, quem aparece nela, o relógio e os objetivos, com os segredos cobertos.
+- **Sessão montada em cartões.** Arraste as cenas, veja se cabem no tempo e guarde na gaveta o que ficar para depois.
+- **Ajuda na hora do jogo.** O modo mesa mostra a cena, quem está nela, como cada um vê o grupo e os ganchos de cada jogador, com os segredos cobertos.
+- **Improviso sem travar.** Uma pessoa ou um item inventado na hora, para qualquer tipo de RPG de mesa. Troque só a linha de que não gostou.
 - **Compêndio do seu sistema.** Magias, criaturas, itens e regras, vindos de PDF, do 5etools, do SRD ou escritos por você. Tudo arrumado numa estante: cada categoria é um livro, e a busca procura em todos.
 - **Quadro de relações.** Quem é aliado, inimigo ou deve um favor a quem, num quadro que você arruma.
+- **Letra do seu tamanho.** Aumente ou diminua tudo com `Ctrl +` e `Ctrl -`.
 - **Geradores.** Nomes, encontros, tesouros e as suas próprias tabelas.
 - **Tempo e mistério.** Calendário inventado com luas e clima para cada dia, linha do tempo, relógio das ameaças e pistas com aviso.
 - **Tela dos jogadores.** Uma segunda janela para a TV, que só mostra o que você mandar.
@@ -58,11 +61,17 @@ A partir da versão 0.2.0, na tela **Seus mundos**, clique em **Procurar atualiz
 
 ## Conheça as telas
 
+### Preparar a sessão
+
+As cenas ficam em cartões, com mapa, elenco e música. Arraste para mudar a ordem, estique o tempo de cada uma e traga da sessão passada o que não aconteceu.
+
+<img src="docs/fotos/montagem.webp" width="840" alt="Mesa de montagem com as cenas em cartões, a fita do tempo e a gaveta">
+
 ### Na mesa
 
-O que você precisa durante a sessão, sem procurar em anotação. Clique em alguém e veja como a pessoa fala e o que ela quer. Os segredos só aparecem se você clicar.
+O que você precisa durante a sessão, sem procurar em anotação. Clique em alguém e veja como a pessoa fala e o que ela quer. Os segredos só aparecem se você clicar. Ao fechar a sessão, o que faltou jogar segue para a próxima.
 
-<img src="docs/fotos/mesa.webp" width="840" alt="Modo mesa com a cena atual, o elenco e a ficha de uma personagem">
+<img src="docs/fotos/mesa.webp" width="840" alt="Modo mesa com os jogadores no topo, quem está em cena, a ficha de uma personagem e as anotações">
 
 ### Mapa da lore
 

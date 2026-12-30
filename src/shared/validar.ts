@@ -1,11 +1,14 @@
 import type { Categoria, Ficha, Livro } from './compendio'
 import type { Linha, Paginas } from './livro'
 import type { Mostra } from './mostrar'
-import { PAPEIS, type Ameaca, type Calendario, type Data, type Entrega, type Evento, type Misterio, type Papel } from './tempo'
+import { PAPEIS, type Ameaca, type Calendario, type Data, type Entrega, type Evento, type Misterio, type Papel, type TipoNota } from './tempo'
 import { ARES, CLIMAS, type Ar, type Tempo } from './clima'
 import { GRADES, LUZES, PAREDES, TERRENOS, type Cena } from './cena'
 import type { Decisao } from './pasta'
-import { isKind, LACOS, SECTIONS, type Laco, type Entity, type World } from './modelo'
+import { AMBIENTES, LISTAS, type Ambiente, type Improviso, type Lista } from './improviso'
+import { NOTAS, TRATOS } from './mesa'
+import { NA_GAVETA } from './montagem'
+import { isKind, LACOS, SECTIONS, type Laco, type Entity, type Scene, type Uso, type World } from './modelo'
 
 /**
  * Confere tudo o que a tela manda para o sistema. A tela é tratada como não confiável:
@@ -54,6 +57,27 @@ const ameaca = (v: unknown): Ameaca => { const o = obj(v, 'ameaça'); const step
 const misterio = (v: unknown): Misterio => { const o = obj(v, 'mistério'); return drop({ id: vId(o.id), title: name(o.title), truth: text(o.truth, 'mistério'), done: opt(o.done, bool), clues: list(o.clues, 'pistas', (c) => { const x = obj(c, 'pista'); return drop({ id: vId(x.id), text: text(x.text, 'pista', 20_000), to: opt(x.to, vId), found: opt(x.found, bool) }) }) }) }
 const entrega = (v: unknown): Entrega => { const o = obj(v, 'carta'); return drop({ id: vId(o.id), paper: Object.hasOwn(PAPEIS, String(o.paper)) ? (o.paper as Papel) : bad('papel'), title: name(o.title), text: text(o.text, 'carta'), sign: name(o.sign), image: opt(o.image, vImage) }) }
 
+const degrau = (v: unknown) => int(v, 'relação', 0, TRATOS.length - 1)
+const porId = (v: unknown, w: string, f: (v: unknown) => number) => Object.fromEntries(list(Object.entries(obj(v, w)), w, (e) => { const [k, n] = e as [string, unknown]; return [vId(k), f(n)] as [string, number] }))
+const vLista = (v: unknown): Lista => (Object.hasOwn(LISTAS, String(v)) ? (v as Lista) : bad('lista'))
+function vImproviso(v: unknown): Improviso {
+  const o = obj(v, 'improviso')
+  return drop<Improviso>({
+    ambiente: opt(o.ambiente, (a) => (Object.hasOwn(AMBIENTES, String(a)) ? (a as Ambiente) : bad('ambiente'))), so: opt(o.so, (l) => list(l, 'listas', vLista)),
+    listas: opt(o.listas, (l) => Object.fromEntries(list(Object.entries(obj(l, 'listas')), 'listas', (e) => { const [k, t] = e as [string, unknown]; return [vLista(k), list(t, 'lista', (x) => text(x, 'frase', 1000))] as [Lista, string[]] })))
+  })
+}
+
+const USOS: Record<Uso['tipo'], 1> = { pista: 1, ameaca: 1, segredo: 1 }
+const cenaDaSessao = (v: unknown): Scene => {
+  const x = obj(v, 'cena')
+  return drop<Scene>({
+    id: vId(x.id), title: name(x.title), minutes: opt(x.minutes, (n) => num(n, 'minutos')), notes: text(x.notes, 'cena'), cast: list(x.cast, 'elenco', vId), music: list(x.music, 'músicas', vId), done: opt(x.done, bool),
+    map: opt(x.map, vId), papers: opt(x.papers, (l) => list(l, 'cartas da cena', vId)), from: opt(x.from, vId), moved: opt(x.moved, (m) => (m === NA_GAVETA ? NA_GAVETA : vId(m))), later: opt(x.later, bool),
+    uses: opt(x.uses, (l) => list(l, 'pistas da cena', (u) => { const y = obj(u, 'pista da cena'); return drop<Uso>({ tipo: Object.hasOwn(USOS, String(y.tipo)) ? (y.tipo as Uso['tipo']) : bad('pista da cena'), de: vId(y.de), id: opt(y.id, vId), text: text(y.text, 'pista da cena') }) }))
+  })
+}
+
 export function vWorldNew(v: unknown): Omit<World, 'id' | 'created'> {
   const o = obj(v, 'mundo')
   if (!name(o.name).trim()) bad('o mundo precisa de um nome')
@@ -64,7 +88,8 @@ export function vWorld(v: unknown): World {
   return drop({
     ...vWorldNew(o), id: vId(o.id), created: num(o.created, 'data'),
     calendar: opt(o.calendar, vCalendar), events: opt(o.events, (l) => list(l, 'acontecimentos', evento)), threats: opt(o.threats, (l) => list(l, 'ameaças', ameaca)),
-    mysteries: opt(o.mysteries, (l) => list(l, 'mistérios', misterio)), handouts: opt(o.handouts, (l) => list(l, 'cartas', entrega)), locks: opt(o.locks, (l) => list(l, 'cadeados', name)),
+    mysteries: opt(o.mysteries, (l) => list(l, 'mistérios', misterio)), handouts: opt(o.handouts, (l) => list(l, 'cartas', entrega)), locks: opt(o.locks, (l) => list(l, 'cadeados', name)), drawer: opt(o.drawer, (l) => list(l, 'gaveta', cenaDaSessao)),
+    improviso: opt(o.improviso, vImproviso),
     board: opt(o.board, (b) => Object.fromEntries(list(Object.entries(obj(b, 'quadro')), 'quadro', (e) => { const [k, p] = e as [string, unknown]; return [vId(k), Array.isArray(p) && p.length === 2 ? [num(p[0], 'quadro'), num(p[1], 'quadro')] : bad('quadro')] as [string, [number, number]] })))
   })
 }
@@ -94,13 +119,16 @@ export function vEntity(v: unknown): Entity {
     links: list(o.links, 'ligações', (l) => { const x = obj(l, 'ligação'); return drop({ to: vId(x.to), why: text(x.why, 'ligação', 5000), who: who(x.who), tipo: opt(x.tipo, (t) => (Object.hasOwn(LACOS, String(t)) ? (t as Laco) : bad('ligação'))) }) }),
     refs: opt(o.refs, (r) => list(r, 'compêndio', (x) => { const s = text(x, 'compêndio', 200); return /^([a-z0-9-]+\/[a-z0-9-]+|livro:[a-z0-9-]+:\d+)$/.test(s) ? s : bad('compêndio') })),
     body: text(o.body, 'texto'), updated: num(o.updated, 'data'), number: opt(o.number, (n) => num(n, 'número')), done: opt(o.done, bool),
-    scenes: opt(o.scenes, (s) => list(s, 'cenas', (c) => { const x = obj(c, 'cena'); return drop({ id: vId(x.id), title: name(x.title), minutes: opt(x.minutes, (n) => num(n, 'minutos')), notes: text(x.notes, 'cena'), cast: list(x.cast, 'elenco', vId), music: list(x.music, 'músicas', vId), done: opt(x.done, bool) }) })),
-    goals: opt(o.goals, (s) => list(s, 'objetivos', (g) => { const x = obj(g, 'objetivo'); return drop({ text: text(x.text, 'objetivo', 2000), detail: opt(x.detail, (d) => text(d, 'objetivo')), pj: opt(x.pj, vId), done: opt(x.done, bool) }) })),
+    scenes: opt(o.scenes, (s) => list(s, 'cenas', cenaDaSessao)),
+    goals: opt(o.goals, (s) => list(s, 'objetivos', (g) => { const x = obj(g, 'objetivo'); return drop({ text: text(x.text, 'objetivo', 2000), detail: opt(x.detail, (d) => text(d, 'objetivo')), pj: opt(x.pj, vId), done: opt(x.done, bool), moved: opt(x.moved, vId) }) })),
     play: opt(o.play, (p) => { const x = obj(p, 'relógio'); return drop({ scene: opt(x.scene, vId), elapsedMs: num(x.elapsedMs, 'relógio'), since: opt(x.since, (n) => num(n, 'relógio')), target: num(x.target, 'relógio') }) }),
     pins: opt(o.pins, (s) => list(s, 'marcadores', (p) => { const x = obj(p, 'marcador'); return drop({ x: num(x.x, 'posição'), y: num(x.y, 'posição'), to: opt(x.to, vId), label: name(x.label), secret: opt(x.secret, bool) }) })),
     pasta: opt(o.pasta, name), cena: opt(o.cena, vCena),
-    recap: opt(o.recap, (r) => text(r, 'resumo')),
-    log: opt(o.log, (l) => list(l, 'anotações', (a) => { const x = obj(a, 'anotação'); return drop({ at: num(x.at, 'hora'), text: text(x.text, 'anotação', 20_000), scene: opt(x.scene, vId) }) })),
+    recap: opt(o.recap, (r) => text(r, 'resumo')), resumo: opt(o.resumo, (r) => text(r, 'resumo')), improv: opt(o.improv, vId),
+    luz: opt(o.luz, (l) => porId(l, 'espaço na sessão', (n) => int(n, 'espaço na sessão', 0, 1000))),
+    trato: opt(o.trato, (t) => { const x = obj(t, 'relação'); return drop({ grupo: opt(x.grupo, degrau), pj: opt(x.pj, (l) => porId(l, 'relação', degrau)) }) }),
+    hooks: opt(o.hooks, (l) => list(l, 'ganchos', (h) => { const x = obj(h, 'gancho'); return drop({ text: text(x.text, 'gancho', 20_000), com: opt(x.com, vId), done: opt(x.done, bool) }) })),
+    log: opt(o.log, (l) => list(l, 'anotações', (a) => { const x = obj(a, 'anotação'); return drop({ at: num(x.at, 'hora'), text: text(x.text, 'anotação', 20_000), scene: opt(x.scene, vId), tipo: opt(x.tipo, (t) => (Object.hasOwn(NOTAS, String(t)) ? (t as TipoNota) : bad('anotação'))), pj: opt(x.pj, vId), de: opt(x.de, vId), era: opt(x.era, degrau) }) })),
     url: opt(o.url, (u) => (u === '' ? '' : text(u, 'endereço', 2000)))
   })
 }

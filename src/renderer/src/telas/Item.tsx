@@ -1,10 +1,15 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { mudarTrato, NOTAS } from '@shared/mesa'
+import { Ganchos, Itens, Trato } from '../pecas/Trato'
+import '../pecas/mesa.css'
 import { fmtMin, LACOS, pastaDoItem, pastasDe, relsOf, type Laco, sectionOf, SECTIONS, type Entity, type Kind, type Pin, type Scene, temPasta } from '@shared/modelo'
 import { img, plain, useStore } from '../estado'
 import { brief } from './Lista'
 import { Ampliar } from '../pecas/Ampliar'
-import { Area, Chip, Confirm, Face, ImageDrop, Pick, WhoKnows } from '../pecas/pecas'
-import { anteriormente } from '@shared/mostrar'
+import { Area, Chip, Confirm, Face, ImageDrop, Modal, Pick, WhoKnows } from '../pecas/pecas'
+import { anteriormente, trechos } from '@shared/mostrar'
+import { minutosDe, NA_GAVETA } from '@shared/montagem'
+import { Montagem } from './Montagem'
 import { Mostrar } from '../mostrar'
 import { Refs } from '../pecas/Ficha'
 import { FALAS } from '../pecas/Organizar'
@@ -15,8 +20,11 @@ import { Texto } from '../pecas/Texto'
 const swap = <T,>(l: T[], i: number, v: T) => l.map((x, k) => (k === i ? v : x))
 const cut = <T,>(l: T[], i: number) => l.filter((_, k) => k !== i)
 
+const FORMULARIO = 'sessao-em-formulario'
 export function Item({ e }: { e: Entity }) {
   const s = useStore()
+  const [formulario, setFormulario] = useState(() => localStorage.getItem(FORMULARIO) === '1')
+  const mesa = e.kind === 'sessao' && !formulario
   const sec = sectionOf(e.kind)
   const set = (p: Partial<Entity>) => s.change(e.id, p)
   const [ask, setAsk] = useState(false)
@@ -29,7 +37,7 @@ export function Item({ e }: { e: Entity }) {
   const lacos = e.kind === 'personagem' || e.kind === 'faccao'
   const wide = e.kind === 'nota' || e.kind === 'musica' || e.kind === 'sessao'
   return (
-    <article className={'item k-' + e.kind + (wide ? ' largo' : '')}>
+    <article className={'item k-' + e.kind + (wide ? ' largo' : '') + (mesa ? ' montando' : '')}>
       {!wide && e.kind !== 'mapa' && (
         <div className="retrato"><ImageDrop name={e.name} solta={!!e.image} onImage={(image) => set({ image })}>{e.image ? <Ampliar image={e.image} name={e.name}><Face e={e} full /></Ampliar> : <><Face e={e} full /><span className="troca">Colocar imagem</span></>}</ImageDrop>{e.image && <ImageDrop name={e.name} className="btn small" onImage={(image) => set({ image })}><Icone n="nota" />Trocar imagem</ImageDrop>}{e.image && <Mostrar small p={{ kind: 'imagem', image: e.image, title: e.name }} what={e.name} />}</div>
       )}
@@ -42,11 +50,12 @@ export function Item({ e }: { e: Entity }) {
             <input className="novatag" placeholder="+ etiqueta" aria-label="Nova etiqueta" value={tag} onChange={(x) => setTag(x.target.value)} onKeyDown={(x) => { if (x.key === 'Enter' && tag.trim()) { if (!e.tags.includes(tag.trim())) set({ tags: [...e.tags, tag.trim()] }); setTag('') } }} />
             {temPasta(e.kind) && !e.pj && <label className="check napasta"><Icone n={e.kind === 'musica' ? 'disco' : 'pasta'} />{e.kind === 'musica' ? 'Clima' : e.kind === 'personagem' ? 'Álbum' : 'Pasta'} <Sugere placeholder={FALAS[e.kind].sem} options={pastasDe(s.ents, e.kind).filter((p) => p.key).map((p) => p.nome)} value={e.pasta ?? pastaDoItem(e)} onChange={(v) => set({ pasta: v.slice(0, 60) })} /></label>}
             {e.kind === 'personagem' && <label className="check"><input type="checkbox" checked={!!e.pj} onChange={(x) => set({ pj: x.target.checked || undefined })} /> De um jogador</label>}
-            {e.kind === 'sessao' && <><label className="check">Número <input className="input mini" type="number" min={0} value={e.number ?? ''} onChange={(x) => set({ number: x.target.value === '' ? undefined : Number(x.target.value) })} /></label><label className="check"><input type="checkbox" checked={!!e.done} onChange={(x) => set({ done: x.target.checked || undefined })} /> Já jogada</label><button className="btn primary" onClick={() => s.go({ view: 'mesa', id: e.id })}><Icone n="sessao" />Abrir na mesa</button></>}
+            {e.kind === 'sessao' && <><label className="check">Número <input className="input mini" type="number" min={0} value={e.number ?? ''} onChange={(x) => set({ number: x.target.value === '' ? undefined : Number(x.target.value) })} /></label><label className="check"><input type="checkbox" checked={!!e.done} onChange={(x) => set({ done: x.target.checked || undefined })} /> Já jogada</label><button className="btn primary" onClick={() => s.go({ view: 'mesa', id: e.id })}><Icone n="sessao" />Abrir na mesa</button><button className="btn" onClick={() => { localStorage.setItem(FORMULARIO, formulario ? '0' : '1'); setFormulario(!formulario) }}><Icone n={formulario ? 'sessao' : 'lista'} />{formulario ? 'Ver em cartões' : 'Ver em formulário'}</button></>}
           </div>
         </header>
         {e.kind === 'musica' && <div className="tocar"><input className="input" aria-label="Link da música" placeholder="Cole o link da música" value={e.url ?? ''} onChange={(x) => set({ url: x.target.value.trim() })} /><button className="btn primary" disabled={!e.url} onClick={() => void window.api.openUrl(e.url!).catch((x) => s.say(plain(x), true))}><Icone n="tocar" />Tocar</button></div>}
         {e.kind === 'mapa' && <Mapa e={e} />}
+        {mesa && <Montagem key={e.id} e={e} />}
         {fields.length > 0 && (
           <div className="campos">
             {fields.map((f, k) => (
@@ -56,13 +65,17 @@ export function Item({ e }: { e: Entity }) {
         )}
         {e.kind !== 'mapa' && e.kind !== 'nota' && <form className="maiscampo" onSubmit={(x) => { x.preventDefault(); const n = custom.trim(); if (n && !e.fields.some((f) => f.label === n)) set({ fields: [...e.fields, { label: n, value: '' }] }); setCustom('') }}><input className="input" placeholder="Nome de outro campo" aria-label="Nome de outro campo" value={custom} onChange={(x) => setCustom(x.target.value)} /><button className="btn" disabled={!custom.trim()}>Adicionar campo</button></form>}
         {e.kind === 'sessao' && <Recap e={e} />}
-        {e.kind === 'sessao' && <Cenas e={e} />}
+        {e.kind === 'sessao' && formulario && <Cenas e={e} />}
+        {e.kind === 'sessao' && <Objetivos e={e} />}
         {['personagem', 'lugar', 'faccao', 'historia'].includes(e.kind) && (
           <section><h2>O que há para descobrir</h2>
             {e.facts.map((f, i) => <div className="fato" key={i}><Area label="Fato" hint="Um fato sobre isso" value={f.text} onChange={(text) => set({ facts: swap(e.facts, i, { ...f, text }) })} /><button className="x" aria-label="Tirar fato" onClick={() => set({ facts: cut(e.facts, i) })}><Icone n="fechar" /></button><WhoKnows who={f.who} onChange={(who) => set({ facts: swap(e.facts, i, { ...f, who }) })} /></div>)}
             <button className="btn small" onClick={() => set({ facts: [...e.facts, { text: '', who: [] }] })}><Icone n="mais" />Fato</button>
           </section>
         )}
+        {e.kind === 'personagem' && e.pj && <section><h2>Ganchos da história</h2><Ganchos e={e} /></section>}
+        {e.kind === 'personagem' && e.pj && s.ents.some((x) => x.log?.some((a) => a.tipo === 'item' && a.pj === e.id)) && <section><h2>Itens que ganhou</h2><Itens e={e} /></section>}
+        {e.kind === 'personagem' && !e.pj && s.pjs.length > 0 && <section><h2>Como vê o grupo</h2><Trato e={e} onMuda={(pj, n) => set({ trato: mudarTrato(e, e, pj, n).trato })} /></section>}
         <section><h2>Ligações</h2>
           <div className={'ligas' + (lacos ? ' tipos' : '')}>
             {rels.map((r) => { const o = s.get(r.id); return o && (
@@ -73,7 +86,8 @@ export function Item({ e }: { e: Entity }) {
           <Pick label="Ligar a alguma coisa" skip={[e.id]} create="personagem" onPick={(o) => s.change(e.id, (x) => ({ links: [...x.links, { to: o.id, why: '', who: [] }] }))} />
         </section>
         <section><h2>Do compêndio</h2><Refs refs={e.refs ?? []} onChange={(refs) => set({ refs })} /></section>
-        {!!e.log?.length && <section><h2>Anotações da mesa</h2>{e.log.map((a, i) => <div className="anotada" key={a.at + '-' + i}><small className="mute">{new Date(a.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small><Area label="Anotação" value={a.text} onChange={(text) => set({ log: swap(e.log!, i, { ...a, text }) })} /><button className="x" aria-label="Tirar anotação" onClick={() => set({ log: cut(e.log!, i) })}><Icone n="fechar" /></button></div>)}<button className="btn small" onClick={() => set({ body: (e.body.trim() ? e.body.trimEnd() + '\n\n' : '') + e.log!.map((a) => '- ' + a.text.replace(/\n+/g, ' ')).join('\n'), log: undefined })}>Passar tudo para “Como foi”</button></section>}
+        {e.kind === 'sessao' && e.resumo !== undefined && <section><h2>Texto para os jogadores</h2><Texto label="Texto para os jogadores" self={e.id} hint="O que a mesa pode ler" value={e.resumo} onChange={(resumo) => set({ resumo: resumo || undefined })} /><div className="chips mt-escolher"><Mostrar small p={{ kind: 'texto', title: e.name, text: e.resumo }} what="O texto" /></div></section>}
+        {!!e.log?.length && <section><h2>Anotações da mesa</h2>{e.log.map((a, i) => <div className="anotada" key={a.at + '-' + i}><small className="mute">{new Date(a.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}{a.tipo && <b>{NOTAS[a.tipo]}{s.get(a.pj ?? a.de) && `, ${s.get(a.pj ?? a.de)!.name}`}</b>}</small><Area label="Anotação" value={a.text} onChange={(text) => set({ log: swap(e.log!, i, { ...a, text }) })} /><button className="x" aria-label="Tirar anotação" onClick={() => set({ log: cut(e.log!, i) })}><Icone n="fechar" /></button></div>)}<button className="btn small" onClick={() => set({ body: (e.body.trim() ? e.body.trimEnd() + '\n\n' : '') + e.log!.map((a) => '- ' + a.text.replace(/\n+/g, ' ')).join('\n'), log: undefined })}>Passar tudo para “Como foi”</button></section>}
         <section><h2>{e.kind === 'sessao' ? 'Como foi' : 'Anotações'}</h2><Texto label="Anotações" self={e.id} hint={e.kind === 'sessao' ? 'Escreva o que aconteceu na sessão' : 'Escreva à vontade'} value={e.body} onChange={(body) => set({ body })} /></section>
         <footer className="fim">
           <label>Seção <select className="input" value={e.kind} onChange={(x) => s.move(e.id, x.target.value as Kind)}>{SECTIONS.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}</select></label>
@@ -89,24 +103,32 @@ function Recap({ e }: { e: Entity }) {
   const s = useStore()
   const last = s.ents.filter((x) => x.kind === 'sessao' && x.id !== e.id && (x.number ?? 0) < (e.number ?? 0)).sort((a, b) => (b.number ?? 0) - (a.number ?? 0))[0]
   const notes = last ? anteriormente(last) : ''
+  const [escolhe, setEscolhe] = useState(false)
+  // Só pergunta quando há o que deixar de fora ou o que substituir
+  const usar = () => { const l = trechos(notes); if (e.recap?.trim() || l.some((t) => !t.vai)) setEscolhe(true); else s.change(e.id, { recap: notes }) }
   if (!last && !e.recap) return null
-  return <section><h2>Anteriormente…</h2><Texto label="Anteriormente" self={e.id} hint={`Escreva o que aconteceu${last ? ` em ${last.name}` : ''}`} value={e.recap ?? ''} onChange={(recap) => s.change(e.id, { recap: recap || undefined })} /><div className="chips">{!e.recap?.trim() && notes && <button className="btn small" onClick={() => s.change(e.id, { recap: notes })}><Icone n="nota" />Usar minhas notas de {last.name}</button>}{!!e.recap?.trim() && <><Mostrar small p={{ kind: 'texto', title: 'Anteriormente…', text: e.recap }} what="O resumo" /><span className="mute">Confira se não ficou nenhum segredo antes de mostrar.</span></>}</div></section>
+  return <section><h2>Anteriormente…</h2><Texto label="Anteriormente" self={e.id} hint={`Escreva o que aconteceu${last ? ` em ${last.name}` : ''}`} value={e.recap ?? ''} onChange={(recap) => s.change(e.id, { recap: recap || undefined })} /><div className="chips mt-escolher">{notes && <button className="btn small" onClick={usar}><Icone n="nota" />{e.recap?.trim() ? `Escolher de novo em ${last.name}` : `Usar minhas notas de ${last.name}`}</button>}{!!e.recap?.trim() && <><Mostrar small p={{ kind: 'texto', title: 'Anteriormente…', text: e.recap }} what="O resumo" /><span className="mute">Confira se não ficou nenhum segredo antes de mostrar.</span></>}</div>{escolhe && <Trechos md={notes} de={last.name} troca={!!e.recap?.trim()} onClose={() => setEscolhe(false)} onUsar={(recap) => s.change(e.id, { recap })} />}</section>
+}
+/** Escolher o que do "Como foi" entra no resumo. O que é para outro programa já vem desmarcado. */
+function Trechos({ md, de, troca, onClose, onUsar }: { md: string; de: string; troca: boolean; onClose: () => void; onUsar: (t: string) => void }) {
+  const l = useMemo(() => trechos(md), [md])
+  const [vai, setVai] = useState(() => l.map((t) => t.vai))
+  return <Modal title={`O que entra de ${de}`} wide onClose={onClose}><p>Desmarque o que não é para ler aos jogadores.{troca && <b> O texto que está no resumo agora será trocado.</b>}</p><div className="mt-trechos">{l.map((t, i) => <label className="check" key={i}><input type="checkbox" checked={vai[i]} onChange={() => setVai(swap(vai, i, !vai[i]))} /><span>{t.porque && <b>{t.porque}</b>}<p>{t.text.replace(/^#+\s*/gm, '').replace(/\*\*/g, '').replace(/^`{3}\S*\n?/gm, '').replace(/\n{2,}/g, '\n')}</p></span></label>)}</div><footer><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={!vai.includes(true)} onClick={() => { onUsar(l.filter((_, i) => vai[i]).map((t) => t.text).join('\n\n')); onClose() }}><Icone n="feito" />{troca ? 'Trocar o resumo' : 'Usar no resumo'}</button></footer></Modal>
 }
 function Cenas({ e }: { e: Entity }) {
   const s = useStore()
   const scenes = e.scenes ?? []
-  const goals = e.goals ?? []
   const [open, setOpen] = useState<string>()
   const put = (id: string, p: Partial<Scene>) => s.change(e.id, (x) => ({ scenes: x.scenes?.map((c) => (c.id === id ? { ...c, ...p } : c)) }))
   const shift = (i: number, d: number) => { const l = [...scenes]; const [c] = l.splice(i, 1); l.splice(i + d, 0, c); s.change(e.id, { scenes: l }) }
-  const total = scenes.reduce((a, c) => a + (c.minutes ?? 0), 0)
+  const total = minutosDe(scenes)
   return (
-    <>
       <section><h2>Cenas {total > 0 && <small className="mute">{fmtMin(total)} no total</small>}</h2>
         {scenes.map((c, i) => (
           <div className={'cena' + (open === c.id ? ' on' : '')} key={c.id}>
             <div className="cab"><span className="num">{i + 1}</span><input className="input" aria-label={`Nome da cena ${i + 1}`} placeholder="Nome da cena" value={c.title} onChange={(x) => put(c.id, { title: x.target.value })} /><input className="input mini" type="number" min={0} aria-label="Minutos" placeholder="min" value={c.minutes ?? ''} onChange={(x) => put(c.id, { minutes: x.target.value === '' ? undefined : Number(x.target.value) })} />
               <button className="btn small" disabled={!i} aria-label="Subir cena" onClick={() => shift(i, -1)}><Icone n="cima" /></button><button className="btn small" disabled={i === scenes.length - 1} aria-label="Descer cena" onClick={() => shift(i, 1)}><Icone n="baixo" /></button><button className="btn small" aria-expanded={open === c.id} onClick={() => setOpen(open === c.id ? undefined : c.id)}>{open === c.id ? 'Fechar' : 'Abrir'}</button></div>
+            {c.moved && <p className="mute">{c.moved === NA_GAVETA ? 'Foi para a gaveta' : `Foi para ${s.get(c.moved)?.name ?? 'outra sessão'}`}</p>}
             <div className="chips">{c.cast.map((id) => s.get(id)).filter((x) => !!x).map((x) => <Chip key={x.id} e={x} onDrop={() => put(c.id, { cast: c.cast.filter((y) => y !== x.id) })} />)}<Pick label="Quem aparece" kinds={['personagem', 'faccao', 'lugar']} skip={c.cast} create="personagem" onPick={(x) => put(c.id, { cast: [...c.cast, x.id] })} />
               {c.music.map((id) => s.get(id)).filter((x) => !!x).map((x) => <Chip key={x.id} e={x} onDrop={() => put(c.id, { music: c.music.filter((y) => y !== x.id) })} />)}<Pick label="Música" kinds={['musica']} skip={c.music} create="musica" onPick={(x) => put(c.id, { music: [...c.music, x.id] })} /></div>
             {open === c.id && <><Texto label="Roteiro da cena" hint="Escreva o que acontece nesta cena" value={c.notes} onChange={(notes) => put(c.id, { notes })} /><button className="btn small perigo" onClick={() => (c.notes.trim() ? s.say('Apague o texto da cena antes de tirar.', true) : s.change(e.id, { scenes: scenes.filter((x) => x.id !== c.id) }))}><Icone n="excluir" />Tirar cena</button></>}
@@ -114,11 +136,16 @@ function Cenas({ e }: { e: Entity }) {
         ))}
         <button className="btn" onClick={() => { const id = `c${Math.max(0, ...scenes.map((c) => Number(c.id.slice(1)) || 0)) + 1}`; s.change(e.id, { scenes: [...scenes, { id, title: '', notes: '', cast: [], music: [] }] }); setOpen(id) }}><Icone n="mais" />Cena</button>
       </section>
+  )
+}
+function Objetivos({ e }: { e: Entity }) {
+  const s = useStore()
+  const goals = e.goals ?? []
+  return (
       <section><h2>Objetivos</h2>
         {goals.map((g, i) => <div className="objetivo" key={i}><input type="checkbox" aria-label="Cumprido" checked={!!g.done} onChange={(x) => s.change(e.id, { goals: swap(goals, i, { ...g, done: x.target.checked || undefined }) })} /><Area label="Objetivo" hint="O que os jogadores podem conquistar" value={g.text} onChange={(text) => s.change(e.id, { goals: swap(goals, i, { ...g, text }) })} /><select className="input" aria-label="De quem" value={g.pj ?? ''} onChange={(x) => s.change(e.id, { goals: swap(goals, i, { ...g, pj: x.target.value || undefined }) })}><option value="">Do grupo</option>{s.pjs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select><button className="x" aria-label="Tirar objetivo" onClick={() => s.change(e.id, { goals: cut(goals, i) })}><Icone n="fechar" /></button></div>)}
         <button className="btn small" onClick={() => s.change(e.id, { goals: [...goals, { text: '' }] })}><Icone n="mais" />Objetivo</button>
       </section>
-    </>
   )
 }
 

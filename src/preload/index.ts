@@ -63,6 +63,8 @@ const api = {
   onPlayers: (cb: (open: boolean) => void) => { ipcRenderer.on('jogadores:aberta', (_, on: boolean) => cb(on)) },
   openUrl: (url: string) => call<void>('link:abrir', url),
   windowColors: (color: string, symbols: string) => call<void>('janela:cor', color, symbols),
+  /** 1 é o tamanho normal */
+  textSize: (n: number) => call<void>('janela:letra', n),
   version: () => call<string>('app:versao'),
   findUpdate: () => call<{ version: string; size: number } | null>('atualizacao:procurar'),
   installUpdate: () => call<void>('atualizacao:instalar'),

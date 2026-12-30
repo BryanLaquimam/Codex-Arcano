@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { blank, fold, freeId, pastaDoItem, playedMs, type Entity, type Kind, type World } from '@shared/modelo'
+import { blank, fold, freeId, pastaDoItem, playedMs, type Entity, type Kind, type Scene, type World } from '@shared/modelo'
+import { emCada, semItem } from '@shared/montagem'
+import { semPessoa } from '@shared/mesa'
 
 export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore' | 'compendio' | 'ficha' | 'livro' | 'geradores' | 'relacoes' | 'calendario' | 'pistas' | 'entregas' | 'cena'; kind?: Kind; id?: string; page?: number; /** Pasta aberta nos mapas, nas notas ou na trilha, ou livro aberto na estante do compêndio, ou envelope aberto nos segredos */ pasta?: string }
 export interface Store {
@@ -26,6 +28,8 @@ export interface Store {
   asking?: { stay: () => void; drop: () => void; keep: () => void }
   move: (id: string, kind: Kind) => void
   remove: (id: string) => Promise<void>
+  /** Muda as cenas de todas as sessões (a gaveta é do mundo: quem chama cuida dela) */
+  mudarCenas: (f: (c: Scene) => Scene) => void
   addImage: (name: string, file: File) => Promise<string | undefined>
   say: (msg: string, bad?: boolean) => void
   status: 'salvo' | 'salvando' | 'erro'
@@ -139,6 +143,9 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
     })
   }, [guard, jump, put])
   const saveDraft = useCallback(() => { const e = live.current.get(draft.current?.id ?? ''); dropDraft(true); if (e) say(`${e.name} foi salvo`) }, [dropDraft, say])
+  const mudarCenas = useCallback<Store['mudarCenas']>((f) => { for (const e of [...live.current.values()]) { const scenes = emCada(e.scenes, f); if (scenes !== e.scenes) change(e.id, { scenes }) } }, [change])
+  const mundo = useRef(world)
+  mundo.current = world
   const remove = useCallback(async (id: string) => {
     if (draft.current?.id === id) return dropDraft(false)
     await flush()
@@ -150,14 +157,16 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
     for (const o of live.current.values()) {
       const cut = (x: string[]) => x.filter((y) => y !== id)
       const next: Entity = {
-        ...o, links: o.links.filter((l) => l.to !== id).map((l) => (l.who === 'mesa' ? l : { ...l, who: cut(l.who) })), facts: o.facts.map((f) => (f.who === 'mesa' ? f : { ...f, who: cut(f.who) })),
-        ...(o.scenes ? { scenes: o.scenes.map((s) => ({ ...s, cast: cut(s.cast), music: cut(s.music) })) } : {}), ...(o.pins ? { pins: o.pins.map((p) => (p.to === id ? { ...p, to: undefined } : p)) } : {}), ...(o.goals ? { goals: o.goals.map((g) => (g.pj === id ? { ...g, pj: undefined } : g)) } : {})
+        ...semPessoa(o, id), links: o.links.filter((l) => l.to !== id).map((l) => (l.who === 'mesa' ? l : { ...l, who: cut(l.who) })), facts: o.facts.map((f) => (f.who === 'mesa' ? f : { ...f, who: cut(f.who) })),
+        ...(o.scenes ? { scenes: emCada(o.scenes, (c) => semItem(c, id)) } : {}), ...(o.pins ? { pins: o.pins.map((p) => (p.to === id ? { ...p, to: undefined } : p)) } : {}), ...(o.goals ? { goals: o.goals.map((g) => (g.pj === id || g.moved === id ? { ...g, pj: g.pj === id ? undefined : g.pj, moved: g.moved === id ? undefined : g.moved } : g)) } : {})
       }
       if (JSON.stringify(next) !== JSON.stringify(o)) { live.current.set(o.id, next); later(o.id) }
     }
+    const drawer = emCada(mundo.current.drawer, (c) => semItem(c, id))
+    if (drawer !== mundo.current.drawer) setWorld({ ...mundo.current, drawer })
     setEnts([...live.current.values()])
     setTrail((t) => { const k = t.filter((r) => r.id !== id); return k.length ? k : [{ view: 'inicio' }] })
-  }, [flush, later, world.id, dropDraft])
+  }, [flush, later, world.id, dropDraft, setWorld])
   const addImage = useCallback<Store['addImage']>(async (name, file) => {
     try { return await window.api.addImage(world.id, name, new Uint8Array(await file.arrayBuffer())) } catch (e) { say(plain(e), true); return undefined }
   }, [world.id, say])
@@ -174,9 +183,9 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
     const map = new Map(ents.map((e) => [e.id, e]))
     return {
       world, setWorld, ents, get: (id) => (id ? map.get(id) : undefined), pjs: ents.filter((e) => e.pj && e.kind === 'personagem'), route: trail[trail.length - 1], livre, destrancar, go, open: (id) => go({ view: 'item', id }),
-      back: trail.length > 1 ? () => { const id = draft.current?.id; guard(() => setTrail((t) => (t.length > 1 && (!id || t[t.length - 1].id === id) ? t.slice(0, -1) : t))) } : undefined, flush: async () => { await saveWorldNow(); await flush(); if (queue.current.size) throw new Error('Ainda há mudanças que não consegui salvar') }, change, create, start, draft: draftId, saveDraft, asking: asking ? { stay: () => setAsking(null), drop: () => { setAsking(null); dropDraft(false); asking() }, keep: () => { setAsking(null); saveDraft(); asking() } } : undefined, move, remove, addImage, say, status, retry: () => void flush()
+      back: trail.length > 1 ? () => { const id = draft.current?.id; guard(() => setTrail((t) => (t.length > 1 && (!id || t[t.length - 1].id === id) ? t.slice(0, -1) : t))) } : undefined, flush: async () => { await saveWorldNow(); await flush(); if (queue.current.size) throw new Error('Ainda há mudanças que não consegui salvar') }, change, create, start, draft: draftId, saveDraft, asking: asking ? { stay: () => setAsking(null), drop: () => { setAsking(null); dropDraft(false); asking() }, keep: () => { setAsking(null); saveDraft(); asking() } } : undefined, move, remove, mudarCenas, addImage, say, status, retry: () => void flush()
     }
-  }, [world, setWorld, ents, trail, livre, status, draftId, asking, dropDraft, guard, start, saveDraft, go, change, create, move, remove, addImage, say, flush])
+  }, [world, setWorld, ents, trail, livre, status, draftId, asking, dropDraft, guard, start, saveDraft, go, change, create, move, remove, mudarCenas, addImage, say, flush])
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }
 /** Gravação pendente do mundo aberto (usada ao fechar a janela) */

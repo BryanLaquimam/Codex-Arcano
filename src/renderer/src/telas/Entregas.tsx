@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { freeId } from '@shared/modelo'
+import { freeId, type Scene } from '@shared/modelo'
+import { emCada, semCarta } from '@shared/montagem'
 import { PAPEIS, type Entrega, type Papel as Tipo } from '@shared/tempo'
 import { img, useStore } from '../estado'
 import { Mostrar } from '../mostrar'
@@ -37,7 +38,7 @@ export function Entregas() {
           <div className="mostruario"><Papel e={e} src={src || undefined} /></div>
         </div>)}
       {print && e && createPortal(<div className="imprimir"><Papel e={e} src={src || undefined} /></div>, document.body)}
-      {ask && e && <Confirm title={`Excluir ${e.title || PAPEIS[e.paper]}?`} text="Isso não vai para a Lixeira." ok="Excluir" onClose={() => setAsk(false)} onYes={() => { const k = l.filter((x) => x.id !== e.id); set(k); setId(k[0]?.id) }} />}
+      {ask && e && <Confirm title={`Excluir ${e.title || PAPEIS[e.paper]}?`} text="Isso não vai para a Lixeira." ok="Excluir" onClose={() => setAsk(false)} onYes={() => { const k = l.filter((x) => x.id !== e.id), tira = (c: Scene) => semCarta(c, e.id); s.mudarCenas(tira); s.setWorld({ ...s.world, handouts: k, drawer: emCada(s.world.drawer, tira) }); setId(k[0]?.id) }} />}
     </section>
   )
 }

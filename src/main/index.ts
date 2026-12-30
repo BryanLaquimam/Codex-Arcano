@@ -26,6 +26,9 @@ const TEST = app.isPackaged ? '' : ' (dev)'
 if (TEST && !app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', app.getPath('userData') + TEST)
 /** Altura da barra de cima, igual a --faixa em base.css */
 const BAR = 36
+/** Tamanho da letra: amplia a janela principal inteira. A tela dos jogadores fica como está. */
+let letra = 1
+const barra = () => Math.round(BAR * letra)
 const MAX_IMAGE = 60 * 1024 * 1024
 let win: BrowserWindow | null = null
 let lib: Biblioteca
@@ -121,7 +124,13 @@ function routes(): void {
   handle('conexao:esquecer', () => conexao.esquecer())
   handle('janela:cor', (color, symbolColor) => {
     if (![color, symbolColor].every((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c))) throw new Error('Cor inválida')
-    win?.setTitleBarOverlay({ color: color as string, symbolColor: symbolColor as string, height: BAR })
+    win?.setTitleBarOverlay({ color: color as string, symbolColor: symbolColor as string, height: barra() })
+  })
+  handle('janela:letra', (n) => {
+    if (typeof n !== 'number' || !(n >= 0.5 && n <= 3)) throw new Error('Tamanho inválido')
+    letra = n
+    win?.webContents.setZoomFactor(n)
+    win?.setTitleBarOverlay({ height: barra() })
   })
   handle('app:versao', () => app.getVersion())
   handle('atualizacao:procurar', async () => {
