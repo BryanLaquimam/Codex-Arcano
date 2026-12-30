@@ -4,7 +4,7 @@ import type { Improviso } from './improviso'
 import type { Ameaca, Anotada, Calendario, Entrega, Evento, Misterio } from './tempo'
 
 /** O que existe num mundo. Cada coisa é um arquivo próprio, escrito só pelo aplicativo. */
-export type Kind = 'personagem' | 'lugar' | 'faccao' | 'historia' | 'sessao' | 'mapa' | 'musica' | 'nota'
+export type Kind = 'personagem' | 'lugar' | 'faccao' | 'item' | 'historia' | 'sessao' | 'mapa' | 'musica' | 'nota'
 
 /** Quem sabe: a mesa toda, alguns PJs (ids) ou ninguém (lista vazia = segredo do mestre) */
 export type Who = 'mesa' | string[]
@@ -34,6 +34,8 @@ export interface Trato { grupo?: number; pj?: Record<string, number> }
 export interface Gancho { text: string; com?: string; done?: boolean }
 /** de: o mistério, a ameaça ou o dono do segredo; id: a pista. O texto fica como estava quando entrou. */
 export interface Uso { tipo: 'pista' | 'ameaca' | 'segredo'; de: string; id?: string; text: string }
+/** Um passo do caminho de um item. nome: o dono cuja página foi excluída; sem com e sem nome, ficou sem dono. */
+export interface Passo { com?: string; nome?: string; quando: string }
 export interface Goal { text: string; detail?: string; pj?: string; done?: boolean; moved?: string }
 export interface Pin { x: number; y: number; to?: string; label: string; secret?: boolean }
 export interface Play { scene?: string; elapsedMs: number; since?: number; target: number }
@@ -73,7 +75,10 @@ export interface Entity {
   improv?: string
   /** Mapa */
   pins?: Pin[]
-  /** Mapa, nota, música ou personagem: em que pasta (ou clima, ou álbum) fica. Sem isso vale a primeira etiqueta; vazio é "Sem pasta" */
+  /** Item: com quem está (o id da página, ou "*" para o grupo) e por onde passou, do mais antigo ao mais novo */
+  com?: string
+  caminho?: Passo[]
+  /** Mapa, nota, música, personagem ou item: em que pasta (ou clima, ou álbum) fica. Sem isso vale a primeira etiqueta; vazio é "Sem pasta" */
   pasta?: string
   /** Mapa preparado para o Foundry: grade, paredes e luzes */
   cena?: Cena
@@ -105,7 +110,7 @@ export interface World {
   improviso?: Improviso
 }
 
-export interface Section { kind: Kind; label: string; one: string; add: string; icon: Kind; fields: { label: string; hint: string }[] }
+export interface Section { kind: Kind; label: string; one: string; add: string; icon: Exclude<Kind, 'item'> | 'gema'; fields: { label: string; hint: string }[] }
 
 export const SECTIONS: Section[] = [
   { kind: 'personagem', label: 'Personagens', one: 'Personagem', add: 'Novo personagem', icon: 'personagem', fields: [
@@ -115,6 +120,8 @@ export const SECTIONS: Section[] = [
     { label: 'Como é', hint: 'O que se vê, ouve e cheira ao chegar' }, { label: 'Quem manda', hint: 'Quem decide as coisas aqui' }, { label: 'O que acontece aqui', hint: 'O problema ou a rotina do lugar' }, { label: 'Segredo', hint: 'O que só você sabe' } ] },
   { kind: 'faccao', label: 'Facções e povos', one: 'Facção ou povo', add: 'Nova facção ou povo', icon: 'faccao', fields: [
     { label: 'Quem são', hint: 'Como se apresentam ao mundo' }, { label: 'Querem', hint: 'O objetivo do grupo' }, { label: 'Como agem', hint: 'Do que são capazes para conseguir' }, { label: 'Segredo', hint: 'O que só você sabe' } ] },
+  { kind: 'item', label: 'Itens', one: 'Item', add: 'Novo item', icon: 'gema', fields: [
+    { label: 'Como é', hint: 'O que se vê ao pegar' }, { label: 'O que faz', hint: 'Para que serve, no seu sistema' }, { label: 'De onde veio', hint: 'Quem fez ou de quem foi' }, { label: 'Segredo', hint: 'O que só você sabe' } ] },
   { kind: 'historia', label: 'Histórias', one: 'História', add: 'Nova história', icon: 'historia', fields: [
     { label: 'Resumo', hint: 'O que aconteceu, em poucas frases' }, { label: 'Quando', hint: 'A época ou a data' }, { label: 'Falta decidir', hint: 'O que ainda está em aberto' } ] },
   { kind: 'sessao', label: 'Sessões', one: 'Sessão', add: 'Nova sessão', icon: 'sessao', fields: [
@@ -174,16 +181,17 @@ export function fromFile(text: string): Entity {
     updated: Number(d.updated) || 0,
     ...(d.kind === 'sessao' ? { goals: arr<Goal>(d.goals), scenes: arr<Scene>(d.scenes).map((s) => ({ ...s, notes: str(s.notes), cast: arr<string>(s.cast), music: arr<string>(s.music) })) } : {}),
     ...(d.kind === 'mapa' ? { pins: arr<Pin>(d.pins) } : {}),
+    ...(d.caminho === undefined ? {} : { caminho: arr<Passo>(d.caminho).map((p) => ({ ...(p.com ? { com: str(p.com) } : {}), ...(p.nome ? { nome: str(p.nome) } : {}), quando: str(p.quando) })) }),
     ...(d.pasta === undefined ? {} : { pasta: str(d.pasta) })
   }
 }
 
 /** As seções que se organizam em pastas. Na trilha, a pasta é o clima e aparece como disco. */
-export type ComPasta = 'mapa' | 'musica' | 'nota' | 'personagem'
-export const temPasta = (k: Kind): k is ComPasta => k === 'mapa' || k === 'musica' || k === 'nota' || k === 'personagem'
+export type ComPasta = 'mapa' | 'musica' | 'nota' | 'personagem' | 'item'
+export const temPasta = (k: Kind): k is ComPasta => k === 'mapa' || k === 'musica' || k === 'nota' || k === 'personagem' || k === 'item'
 export const eSessao = (etiqueta: string) => /^sessao\b/.test(fold(etiqueta.trim()))
-/** A escolhida pela pessoa ou, sem escolha, a primeira etiqueta. Na trilha e nos personagens, "Sessão 01" diz quando aparece e não o que é: não conta. */
-export const pastaDoItem = (e: Entity) => (e.pasta ?? (e.kind === 'musica' || e.kind === 'personagem' ? e.tags.find((t) => !eSessao(t)) : e.tags[0]) ?? '').trim()
+/** A escolhida pela pessoa ou, sem escolha, a primeira etiqueta. Na trilha, nos personagens e nos itens, "Sessão 01" diz quando aparece e não o que é: não conta. */
+export const pastaDoItem = (e: Entity) => (e.pasta ?? (e.kind === 'musica' || e.kind === 'personagem' || e.kind === 'item' ? e.tags.find((t) => !eSessao(t)) : e.tags[0]) ?? '').trim()
 export interface Pasta { key: string; nome: string; itens: Entity[] }
 /** Os itens de uma seção separados em pastas, em ordem. Acento e maiúscula não criam pasta nova, e os sem pasta (key vazia) ficam no fim. Personagem de jogador não entra em álbum: fica sempre à vista. */
 export function pastasDe(ents: Entity[], kind: ComPasta): Pasta[] {

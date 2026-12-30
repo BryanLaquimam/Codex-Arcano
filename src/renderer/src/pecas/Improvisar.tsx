@@ -5,6 +5,7 @@ import { AMBIENTES, CAMPOS_COISA, CAMPOS_PESSOA, frase, LISTAS, NIVEIS, nomeNovo
 import { useStore } from '../estado'
 import { Icone } from './Icone'
 import { Modal } from './pecas'
+import './itens.css'
 
 /** O que já saiu enquanto o aplicativo está aberto, para nada se repetir de uma vez para outra */
 const ditas = new Set<string>(), ditos = new Set<string>()
@@ -50,13 +51,15 @@ export function ImprovisarPessoa({ onClose, onUsar }: { onClose: () => void; onU
   )
 }
 
-export function ImprovisarItem({ pjs, onClose, onUsar }: { pjs: Entity[]; onClose: () => void; onUsar: (c: Coisa, pj?: string) => void }) {
+const GUARDA = 'improviso-guarda-item'
+export function ImprovisarItem({ pjs, onClose, onUsar }: { pjs: Entity[]; onClose: () => void; onUsar: (c: Coisa, pj: string | undefined, guarda: boolean) => void }) {
   const { s, ambiente, nomes, muda } = useImproviso()
   const [p, setP] = useState<Pedido>({ ambiente, liga: true, nivel: 'Curioso' })
   const uma = (k: Lista, x = p) => frase(k, x, s.world, nomes, ditas)
   const tudo = (x = p): Coisa => ({ nome: uma('item', x), aparencia: uma('aparencia', x), efeito: uma('efeito', x), origem: uma('origem', x) })
   const [g, setG] = useState(() => tudo())
   const [quem, setQuem] = useState('')
+  const [guarda, setGuarda] = useState(() => localStorage.getItem(GUARDA) !== '0')
   const pede = (n: Partial<Pedido>, so?: Partial<Record<keyof Coisa, Lista>>) => { const x = { ...p, ...n }; setP(x); setG(so ? { ...g, ...Object.fromEntries(Object.entries(so).map(([c, k]) => [c, uma(k, x)])) } : tudo(x)) }
   return (
     <Modal title="Improvisar item" wide onClose={onClose}>
@@ -70,7 +73,8 @@ export function ImprovisarItem({ pjs, onClose, onUsar }: { pjs: Entity[]; onClos
         <Linha nome rotulo="Item" texto={g.nome} onTroca={() => setG({ ...g, nome: uma('item') })} />
         {CAMPOS_COISA.map((k) => <Linha key={k} rotulo={LISTAS[k].replace('o item ', '').replace('é o item', 'é')} texto={g[k]} onTroca={() => setG({ ...g, [k]: uma(k) })} />)}
       </div>
-      <footer><button className="btn" onClick={onClose}>Cancelar</button><button className="btn" onClick={() => setG(tudo())}><Icone n="refazer" />Outro item</button>{pjs.length > 0 && <select className="input" aria-label="Quem recebe" value={quem} onChange={(e) => setQuem(e.target.value)}><option value="">Fica com o grupo</option>{pjs.map((x) => <option key={x.id} value={x.id}>Entregar para {x.name}</option>)}</select>}<button className="btn primary" data-foco disabled={!g.nome} onClick={() => { onUsar(g, quem || undefined); onClose() }}><Icone n="feito" />Usar</button></footer>
+      <div className="it-guarda"><label className="check"><input type="checkbox" checked={guarda} onChange={(e) => { localStorage.setItem(GUARDA, e.target.checked ? '1' : '0'); setGuarda(e.target.checked) }} /> <b>Guardar nos itens do mundo</b></label><p>{guarda ? 'Ganha página própria. Desmarcado, fica só na anotação da sessão.' : 'Fica só na anotação da sessão. O que for entregue a um jogador pode ganhar página depois.'}</p></div>
+      <footer><button className="btn" onClick={onClose}>Cancelar</button><button className="btn" onClick={() => setG(tudo())}><Icone n="refazer" />Outro item</button>{pjs.length > 0 && <select className="input" aria-label="Quem recebe" value={quem} onChange={(e) => setQuem(e.target.value)}><option value="">Fica com o grupo</option>{pjs.map((x) => <option key={x.id} value={x.id}>Entregar para {x.name}</option>)}</select>}<button className="btn primary" data-foco disabled={!g.nome} onClick={() => { onUsar(g, quem || undefined, guarda); onClose() }}><Icone n="feito" />Usar</button></footer>
     </Modal>
   )
 }

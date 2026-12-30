@@ -75,6 +75,7 @@ O menu tem quatro grupos, e abre um por vez: **Mundo**, **Trama**, **Mesa** e **
 | Personagens | Jogadores, NPCs, vilões, divindades |
 | Lugares | Cidades, tavernas, masmorras |
 | Facções e povos | Guildas, reinos, cultos |
+| Itens | Armas, relíquias, pistas: o que existe no seu mundo |
 | Histórias | Mistérios, crimes, promessas: o que move a campanha |
 | Sessões | O roteiro de cada encontro e como foi |
 | Mapas | Imagens com marcadores |
@@ -89,7 +90,7 @@ Colocou na seção errada? No fim da página, troque em **Seção**. As ligaçõ
 
 - **Editar:** clique em cima do texto e escreva.
 - **Imagem:** clique nela para ver grande. Role para aproximar, arraste para andar, e Esc fecha. Para mudar, use **Trocar imagem** ou arraste um arquivo para cima dela. Aceita PNG, JPG, WEBP, GIF e AVIF, até 60 MB.
-- **Etiquetas:** escreva e aperte Enter. Elas viram filtros na lista. Nos mapas e nas notas, a primeira também é a [pasta](#mapas). Na trilha, ela é o [clima](#trilha-sonora), e nos personagens, o [álbum](#personagens).
+- **Etiquetas:** escreva e aperte Enter. Elas viram filtros na lista. Nos mapas, nos itens e nas notas, a primeira também é a [pasta](#mapas). Na trilha, ela é o [clima](#trilha-sonora), e nos personagens, o [álbum](#personagens).
 - **Outro campo:** precisa de "Classe" ou "Dívidas"? Escreva o nome e clique em **Adicionar campo**.
 - **Ligações:** aparecem nas duas páginas. Escreva o motivo, porque ele aparece no mapa da lore.
 - **Anotações:** texto livre, com negrito, títulos e listas. Nomes que já existem no mundo viram links sozinhos.
@@ -170,6 +171,7 @@ No topo ficam os personagens dos jogadores. À esquerda, quem está em cena. À 
 
 - Com **Ligar à história**, parte das frases usa pessoas e lugares do seu mundo.
 - A pessoa entra em cena e ganha uma página. O item vai para as anotações e pode ser entregue a um personagem.
+- Com **Guardar nos itens do mundo** marcado, o item também ganha uma página em [Itens](#itens), já com quem recebeu. Desmarcado, fica só na anotação.
 - Um nome não se repete enquanto o aplicativo está aberto, nem copia um que já existe no mundo.
 - Em **Geradores**, **Improvisar na mesa** guarda as suas próprias frases, somadas às do aplicativo ou no lugar delas.
 
@@ -265,7 +267,7 @@ O que você traz fica só no seu computador.
 Precisa do Foundry 14. Primeiro instale o módulo, uma vez só:
 
 1. No Foundry, abra **Módulos** e clique em **Instalar Módulo**.
-2. No campo do manifesto, cole `https://github.com/BryanLaquimam/Codex-Arcano/releases/latest/download/module.json`.
+2. No aplicativo, abra **Conexão com o Foundry**, o botão de tomada no fim do menu, e clique em **Copiar link**. Cole no campo do manifesto. É este endereço: `https://github.com/BryanLaquimam/Codex-Arcano/releases/latest/download/module.json`.
 3. Entre no seu mundo e ative o **Codex Arcano** na lista de módulos.
 
 Depois, escolha um dos dois caminhos.
@@ -276,7 +278,7 @@ Serve quando o Foundry e o Codex Arcano estão abertos no mesmo computador.
 
 1. No aplicativo, entre no seu mundo, clique em **Conexão com o Foundry**, o botão de tomada no fim do menu. Ligue. Um código de seis números aparece ali mesmo.
 2. No Foundry, na aba de cenas, clique em **Codex Arcano**. Na primeira vez ele pede o código.
-3. Escolha **Mapas**, **Calendário** ou **Fichas**. Cada um tem a sua janela, e um nunca traz o outro junto.
+3. Escolha **Mapas**, **Calendário** ou **Fichas**. Os itens do seu mundo ficam em **Fichas**, no grupo **Itens do mundo**. Cada um tem a sua janela, e um nunca traz o outro junto.
 4. Marque o que quer e clique em **Importar**.
 
 As fichas começam desmarcadas: marque um grupo inteiro ou uma por uma. As do SRD público não aparecem nessa lista. Se precisar delas, use o arquivo. O mesmo menu abre pela janela do calendário, em **Buscar no aplicativo**.
@@ -285,7 +287,7 @@ O código vale por cinco minutos e uma vez só. Depois disso o Foundry fica lemb
 
 ### Por arquivo
 
-Serve para um Foundry em outro lugar. No aplicativo, clique em **Levar para o Foundry**, no **Calendário**, no **Compêndio**, em **Mapas** ou numa ficha. Escolha o que vai e salve o arquivo. No Foundry, clique no botão de calendário da barra de ferramentas e em **Importar arquivo**.
+Serve para um Foundry em outro lugar. No aplicativo, clique em **Levar para o Foundry**, no **Calendário**, no **Compêndio**, em **Mapas**, em **Itens** ou numa ficha. Escolha o que vai e salve o arquivo. No Foundry, clique no botão de calendário da barra de ferramentas e em **Importar arquivo**.
 
 ### O que chega
 
@@ -298,6 +300,13 @@ Serve para um Foundry em outro lugar. No aplicativo, clique em **Levar para o Fo
 - **No D&D 5e**, vão montadas: ataque, dano, teste de resistência, área, usos, recarga e condições que o texto deixa claros. O que o texto não diz fica só escrito, então confira antes de usar.
 - **Em outros sistemas**, vão como texto para consultar.
 - As do SRD público já vêm prontas no D&D do Foundry, por isso ficam desmarcadas.
+
+**Itens do mundo:** entram num compêndio próprio, com a foto.
+
+- **Vão:** o nome, a frase de baixo, **Como é**, **O que faz** e os fatos que a mesa toda sabe. No arquivo, você pode incluir **De onde veio**.
+- **Também vão** os campos de regra, se você criar algum com estes nomes: Tipo, Raridade, Sintonização, Dano, CA, Peso, Valor, Preço, Cargas, Propriedades, Alcance e Maestria. No D&D 5e, eles ajudam a montar o item.
+- **Não vão nunca:** o **Segredo**, os outros fatos, os outros campos, as anotações, com quem está e por onde passou.
+- **Sem a foto?** Quem importa precisa ter permissão para enviar arquivos no Foundry. Sem ela, o item entra só com o texto.
 
 Nada muda sozinho no Foundry. Se você mexer em algo aqui, busque ou importe de novo. O módulo pergunta antes de trocar fichas que já existem.
 
@@ -385,6 +394,25 @@ Os personagens marcados com **De um jogador** ficam em cima, sempre à vista. Os
 - **Agora não** guarda o aviso, que só volta se aparecer mais gente para arrumar.
 
 **Ver em lista** mostra todos numa lista só. O aplicativo lembra essa escolha neste computador. Com poucos personagens e nenhum álbum, a tela já é a lista.
+
+## Itens
+
+<img src="fotos/itens.webp" width="760" alt="Itens separados por quem está com cada um">
+
+Aqui ficam as coisas que você criou para o mundo. As fichas de regra do sistema continuam no [Compêndio](#compêndio). Em cima, escolha como ver:
+
+- **Em pastas:** como nos [mapas](#mapas), com **Organizar**, **Renomear** e etiquetas de sessão como filtro.
+- **Com quem está:** um cartão para cada dono. Os jogadores vêm primeiro, depois personagens, lugares e o que está sem dono. Clique para ver só o que é daquela pessoa.
+
+A busca acha pelo nome do item e também pelo nome de quem está com ele.
+
+- **Passar para…**, na página do item, entrega a um personagem, a um lugar, ao grupo todo ou a ninguém. Dá para desfazer na hora.
+- **Por onde passou** guarda cada troca com a data do seu calendário, ou a de hoje se ele não existir. O texto é seu para mudar. Em **Quem teve antes**, conte quem foi dono antes da história.
+- **O que carrega** aparece na página de cada personagem, e **Itens que estão aqui**, na de cada lugar.
+- **Itens que só estão nas anotações** mostra o que um jogador ganhou na mesa e ainda não tem página. Clique em **Criar página**.
+- **Excluiu o dono?** O item fica sem dono, e o nome antigo continua no caminho.
+
+Na versão sem segredos, só vai **Como é**. Com quem está só aparece quando é com um jogador.
 
 ## Mapas
 

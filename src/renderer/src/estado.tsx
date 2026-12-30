@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { blank, fold, freeId, pastaDoItem, playedMs, type Entity, type Kind, type Scene, type World } from '@shared/modelo'
 import { emCada, semItem } from '@shared/montagem'
+import { semDono } from '@shared/itens'
 import { semPessoa } from '@shared/mesa'
 
-export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore' | 'compendio' | 'ficha' | 'livro' | 'geradores' | 'relacoes' | 'calendario' | 'pistas' | 'entregas' | 'cena'; kind?: Kind; id?: string; page?: number; /** Pasta aberta nos mapas, nas notas ou na trilha, ou livro aberto na estante do compêndio, ou envelope aberto nos segredos */ pasta?: string }
+export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore' | 'compendio' | 'ficha' | 'livro' | 'geradores' | 'relacoes' | 'calendario' | 'pistas' | 'entregas' | 'cena'; kind?: Kind; id?: string; page?: number; /** Pasta aberta nos mapas, nas notas ou na trilha, ou livro aberto na estante do compêndio, ou envelope aberto nos segredos */ pasta?: string; /** Nos itens: de quem são os que estão à vista. Vazio é sem dono. */ dono?: string }
 export interface Store {
   world: World
   setWorld: (w: World) => void
@@ -157,7 +158,7 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
     for (const o of live.current.values()) {
       const cut = (x: string[]) => x.filter((y) => y !== id)
       const next: Entity = {
-        ...semPessoa(o, id), links: o.links.filter((l) => l.to !== id).map((l) => (l.who === 'mesa' ? l : { ...l, who: cut(l.who) })), facts: o.facts.map((f) => (f.who === 'mesa' ? f : { ...f, who: cut(f.who) })),
+        ...semDono(semPessoa(o, id), id, e.name), links: o.links.filter((l) => l.to !== id).map((l) => (l.who === 'mesa' ? l : { ...l, who: cut(l.who) })), facts: o.facts.map((f) => (f.who === 'mesa' ? f : { ...f, who: cut(f.who) })),
         ...(o.scenes ? { scenes: emCada(o.scenes, (c) => semItem(c, id)) } : {}), ...(o.pins ? { pins: o.pins.map((p) => (p.to === id ? { ...p, to: undefined } : p)) } : {}), ...(o.goals ? { goals: o.goals.map((g) => (g.pj === id || g.moved === id ? { ...g, pj: g.pj === id ? undefined : g.pj, moved: g.moved === id ? undefined : g.moved } : g)) } : {})
       }
       if (JSON.stringify(next) !== JSON.stringify(o)) { live.current.set(o.id, next); later(o.id) }

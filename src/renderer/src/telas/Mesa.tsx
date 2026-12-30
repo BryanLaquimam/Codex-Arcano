@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { fmtMin, playedMs, relsOf, type Entity, type Scene } from '@shared/modelo'
 import { cenaNova, minutosDe, pendente, pistaDe } from '@shared/montagem'
-import { anotar, apagados, LUZES, maisLuz, mudarTrato, NOTAS, seguinte, tratoCom, TRATOS } from '@shared/mesa'
+import { anotar, apagados, itensDe, LUZES, maisLuz, mudarTrato, NOTAS, seguinte, tratoCom, TRATOS } from '@shared/mesa'
+import { GRUPO } from '@shared/itens'
 import type { Coisa, Pessoa } from '@shared/improviso'
 import { PAPEIS, type Anotada, type TipoNota } from '@shared/tempo'
 import { useStore } from '../estado'
@@ -13,6 +14,7 @@ import { Icone } from '../pecas/Icone'
 import { Ampliar } from '../pecas/Ampliar'
 import { Rich } from '../pecas/Texto'
 import { ImprovisarItem, ImprovisarPessoa } from '../pecas/Improvisar'
+import { Carrega } from '../pecas/Itens'
 import { EscolheTrato, Ganchos, Itens, Trato } from '../pecas/Trato'
 import { Fechar } from '../pecas/Fechar'
 import '../pecas/mesa.css'
@@ -93,7 +95,11 @@ export function Mesa({ e }: { e: Entity }) {
     if (c) faz(`${g.nome} entrou em cena`, [[e.id, naCena({ cast: [...c.cast, n.id] })]], n.id)
     setVista({ t: 'quem', id: n.id })
   }
-  const poeItem = (g: Coisa, pj?: string) => faz(pj ? `${s.get(pj)?.name} recebeu: ${g.nome}` : `${g.nome} foi para as anotações`, [[e.id, (x) => ({ log: nota(x, { tipo: 'item', pj, text: [g.nome, g.aparencia, g.efeito, g.origem].filter(Boolean).map((t) => t.replace(/[.\s]+$/, '')).join('. ') + '.' }) })]])
+  const poeItem = (g: Coisa, pj: string | undefined, guarda: boolean) => {
+    const com = pj ?? GRUPO, fields = [['Como é', g.aparencia], ['O que faz', g.efeito], ['De onde veio', g.origem]].filter(([, v]) => v).map(([label, value]) => ({ label, value }))
+    const n = guarda ? s.create('item', g.nome, { fields, com, caminho: [{ com, quando: e.name }] }) : undefined
+    faz(pj ? `${s.get(pj)?.name} recebeu: ${g.nome}` : n ? `${g.nome} foi para os itens do mundo` : `${g.nome} foi para as anotações`, [[e.id, (x) => ({ log: nota(x, { tipo: 'item', pj, item: n?.id, text: [g.nome, g.aparencia, g.efeito, g.origem].filter(Boolean).map((t) => t.replace(/[.\s]+$/, '')).join('. ') + '.' }) })]], n?.id)
+  }
   const relacoes = [...new Set([...emCena.map((x) => x.id), ...scenes.flatMap((x) => x.cast), ...s.ents.filter((x) => x.kind === 'personagem' && x.trato).map((x) => x.id)])].map((id) => s.get(id)).filter((x) => x?.kind === 'personagem' && !x.pj) as Entity[]
 
   let meio: ReactNode
@@ -175,7 +181,7 @@ function Alguem({ e, sessao, onVoltar, onTrato, onUsa, onConta, onTira }: { e: E
 }
 function Ganhou({ e }: { e: Entity }) {
   const s = useStore()
-  return s.ents.some((x) => x.log?.some((a) => a.tipo === 'item' && a.pj === e.id)) ? <div className="mm-bloco"><h3>Itens que ganhou</h3><Itens e={e} /></div> : null
+  return <>{s.ents.some((x) => x.kind === 'item' && x.com === e.id) && <div className="mm-bloco"><Carrega e={e} titulo="h3" /></div>}{itensDe(s.ents, e.id).length > 0 && <div className="mm-bloco"><h3>Itens que ganhou</h3><Itens e={e} /></div>}</>
 }
 
 function Notas({ e, onNota, onTira }: { e: Entity; onNota: (n: Omit<Anotada, 'at' | 'scene'>) => void; onTira: (a: Anotada) => void }) {

@@ -3,6 +3,7 @@ import { isKind, sectionOf, type Entity, type Kind, type World } from '@shared/m
 import { acharFichas } from '@shared/compendio'
 import { CompStore, useComp } from './acervo'
 import { Compendio, PaginaFicha } from './telas/Compendio'
+import { Itens } from './telas/Itens'
 import { Geradores } from './telas/Geradores'
 import { Quadro } from './telas/Quadro'
 import { JanelaConexao, useAtende } from './pecas/Conexao'
@@ -61,7 +62,7 @@ const FAVORITOS = 'menu-favoritos'
 const lerFavoritos = (): Secao[] => { try { const l: unknown = JSON.parse(localStorage.getItem(FAVORITOS) ?? '[]'); return Array.isArray(l) ? l.filter((x): x is Secao => isKind(x) || (typeof x === 'string' && Object.hasOwn(TELAS, x))) : [] } catch { return [] } }
 /** O menu mostra um grupo aberto por vez, para não encher a tela */
 const MENU: { id: string; label: string; icon: Nome; items: Secao[] }[] = [
-  { id: 'mundo', label: 'Mundo', icon: 'mundo', items: ['personagem', 'lugar', 'faccao', 'mapa'] },
+  { id: 'mundo', label: 'Mundo', icon: 'mundo', items: ['personagem', 'lugar', 'faccao', 'item', 'mapa'] },
   { id: 'trama', label: 'Trama', icon: 'fio', items: ['historia', 'relacoes', 'lore', 'pistas', 'calendario'] },
   { id: 'mesa', label: 'Mesa', icon: 'espadas', items: ['sessao', 'nota', 'entregas', 'musica'] },
   { id: 'consulta', label: 'Consulta', icon: 'procurar', items: ['compendio', 'geradores'] }
@@ -119,7 +120,7 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
       <Vivo on={alive} />
       <main className="main">
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
-          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && (r.kind === 'mapa' ? <Pastas kind="mapa" pasta={r.pasta} /> : r.kind === 'nota' || r.kind === 'musica' || r.kind === 'personagem' ? <PastasOuLista key={r.kind} kind={r.kind} pasta={r.pasta} /> : <Lista kind={r.kind} />)}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio onde={r.pasta} />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas onde={r.pasta} />}{r.view === 'entregas' && <Entregas />}{r.view === 'cena' && r.id && <Cena key={r.id} id={r.id} />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
+          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && (r.kind === 'mapa' ? <Pastas kind="mapa" pasta={r.pasta} /> : r.kind === 'item' ? <Itens pasta={r.pasta} dono={r.dono} /> : r.kind === 'nota' || r.kind === 'musica' || r.kind === 'personagem' ? <PastasOuLista key={r.kind} kind={r.kind} pasta={r.pasta} /> : <Lista kind={r.kind} />)}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio onde={r.pasta} />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas onde={r.pasta} />}{r.view === 'entregas' && <Entregas />}{r.view === 'cena' && r.id && <Cena key={r.id} id={r.id} />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
           {r.view === 'item' && (e ? <Item e={e} /> : <p className="mute">Isso não existe mais.</p>)}{r.view === 'mesa' && e && <Mesa e={e} />}
         </div>
       </main>
@@ -152,7 +153,7 @@ function Inicio() {
   const w = s.world
   const sess = s.ents.filter((e) => e.kind === 'sessao').sort((a, b) => (b.number ?? 0) - (a.number ?? 0))
   const next = sess.filter((e) => !e.done).at(-1)
-  const recent = s.ents.filter((e) => ['personagem', 'lugar', 'faccao', 'historia'].includes(e.kind) && !e.pj).sort((a, b) => Number(!!b.image) - Number(!!a.image) || b.updated - a.updated).slice(0, 8)
+  const recent = s.ents.filter((e) => ['personagem', 'lugar', 'faccao', 'item', 'historia'].includes(e.kind) && !e.pj).sort((a, b) => Number(!!b.image) - Number(!!a.image) || b.updated - a.updated).slice(0, 8)
   const newSession = () => { const n = (sess[0]?.number ?? 0) + 1; s.start('sessao', `Sessão ${n}`, { number: n }) }
   return (
     <section className="inicio">

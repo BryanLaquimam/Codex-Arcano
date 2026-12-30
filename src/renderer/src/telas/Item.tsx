@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { mudarTrato, NOTAS } from '@shared/mesa'
-import { Ganchos, Itens, Trato } from '../pecas/Trato'
+import { Ganchos, Trato } from '../pecas/Trato'
+import { itensDe } from '@shared/mesa'
+import { Caminho, Carrega, Posse, SoNaAnotacao } from '../pecas/Itens'
 import '../pecas/mesa.css'
 import { fmtMin, LACOS, pastaDoItem, pastasDe, relsOf, type Laco, sectionOf, SECTIONS, type Entity, type Kind, type Pin, type Scene, temPasta } from '@shared/modelo'
 import { img, plain, useStore } from '../estado'
@@ -53,6 +55,7 @@ export function Item({ e }: { e: Entity }) {
             {e.kind === 'sessao' && <><label className="check">Número <input className="input mini" type="number" min={0} value={e.number ?? ''} onChange={(x) => set({ number: x.target.value === '' ? undefined : Number(x.target.value) })} /></label><label className="check"><input type="checkbox" checked={!!e.done} onChange={(x) => set({ done: x.target.checked || undefined })} /> Já jogada</label><button className="btn primary" onClick={() => s.go({ view: 'mesa', id: e.id })}><Icone n="sessao" />Abrir na mesa</button><button className="btn" onClick={() => { localStorage.setItem(FORMULARIO, formulario ? '0' : '1'); setFormulario(!formulario) }}><Icone n={formulario ? 'sessao' : 'lista'} />{formulario ? 'Ver em cartões' : 'Ver em formulário'}</button></>}
           </div>
         </header>
+        {e.kind === 'item' && <Posse key={e.id} e={e} />}
         {e.kind === 'musica' && <div className="tocar"><input className="input" aria-label="Link da música" placeholder="Cole o link da música" value={e.url ?? ''} onChange={(x) => set({ url: x.target.value.trim() })} /><button className="btn primary" disabled={!e.url} onClick={() => void window.api.openUrl(e.url!).catch((x) => s.say(plain(x), true))}><Icone n="tocar" />Tocar</button></div>}
         {e.kind === 'mapa' && <Mapa e={e} />}
         {mesa && <Montagem key={e.id} e={e} />}
@@ -67,14 +70,16 @@ export function Item({ e }: { e: Entity }) {
         {e.kind === 'sessao' && <Recap e={e} />}
         {e.kind === 'sessao' && formulario && <Cenas e={e} />}
         {e.kind === 'sessao' && <Objetivos e={e} />}
-        {['personagem', 'lugar', 'faccao', 'historia'].includes(e.kind) && (
+        {['personagem', 'lugar', 'faccao', 'item', 'historia'].includes(e.kind) && (
           <section><h2>O que há para descobrir</h2>
             {e.facts.map((f, i) => <div className="fato" key={i}><Area label="Fato" hint="Um fato sobre isso" value={f.text} onChange={(text) => set({ facts: swap(e.facts, i, { ...f, text }) })} /><button className="x" aria-label="Tirar fato" onClick={() => set({ facts: cut(e.facts, i) })}><Icone n="fechar" /></button><WhoKnows who={f.who} onChange={(who) => set({ facts: swap(e.facts, i, { ...f, who }) })} /></div>)}
             <button className="btn small" onClick={() => set({ facts: [...e.facts, { text: '', who: [] }] })}><Icone n="mais" />Fato</button>
           </section>
         )}
         {e.kind === 'personagem' && e.pj && <section><h2>Ganchos da história</h2><Ganchos e={e} /></section>}
-        {e.kind === 'personagem' && e.pj && s.ents.some((x) => x.log?.some((a) => a.tipo === 'item' && a.pj === e.id)) && <section><h2>Itens que ganhou</h2><Itens e={e} /></section>}
+        {e.kind === 'item' && <Caminho e={e} />}
+        {(e.kind === 'personagem' || e.kind === 'lugar' || e.kind === 'faccao') && <Carrega e={e} />}
+        {e.kind === 'personagem' && e.pj && itensDe(s.ents, e.id).length > 0 && <section><h2>Itens que só estão nas anotações</h2><SoNaAnotacao e={e} /></section>}
         {e.kind === 'personagem' && !e.pj && s.pjs.length > 0 && <section><h2>Como vê o grupo</h2><Trato e={e} onMuda={(pj, n) => set({ trato: mudarTrato(e, e, pj, n).trato })} /></section>}
         <section><h2>Ligações</h2>
           <div className={'ligas' + (lacos ? ' tipos' : '')}>
@@ -174,5 +179,5 @@ function Mapa({ e }: { e: Entity }) {
     </div>
   )
 }
-const PONTOS: Kind[] = ['lugar', 'personagem', 'faccao', 'historia', 'sessao']
+const PONTOS: Kind[] = ['lugar', 'personagem', 'faccao', 'item', 'historia', 'sessao']
 const MAPAS: Kind[] = ['mapa']

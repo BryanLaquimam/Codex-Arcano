@@ -35,6 +35,7 @@ src/
   shared/improviso.ts   as listas e o sorteio de pessoas e itens improvisados
   shared/segredos.ts    o que a mesa não sabe: maços por tipo, envelopes por dono e filtros
   shared/albuns.ts      sugestão de álbuns para os personagens, pelas ligações
+  shared/itens.ts       itens do mundo: dono, caminho e o que pode ir para o Foundry
   shared/foundry.ts     monta o arquivo que o módulo do Foundry lê
   shared/cena.ts        o mapa preparado: grade, paredes, luzes, pastas e o que vai no arquivo
   shared/sugerir.ts     palpite de paredes e luzes a partir da pintura
@@ -100,8 +101,9 @@ Anotações livres.
 ```
 
 - `who` é `mesa` (todos sabem) ou uma lista de personagens dos jogadores. Lista vazia quer dizer que só o mestre sabe.
-- `pasta`, nos mapas, nas notas, nas músicas e nos personagens, é o nome da pasta; na trilha, do clima; nos personagens, do álbum. Sem o campo, vale a primeira etiqueta (na trilha e nos personagens, a primeira que não é de sessão, ver `eSessao`); vazio quer dizer sem pasta. As pastas não são guardadas em lugar nenhum: `pastasDe`, em `shared/modelo.ts`, monta a lista a partir dos itens.
-- `telas/Pastas.tsx` serve às quatro seções. As palavras de cada uma ficam em `FALAS` (`pecas/Organizar.tsx`), as capas em `pecas/Capas.tsx` e as animações em `pecas/voar.ts`, que mexe só no que está à vista, com `translate`, `scale`, `transform` e `opacity`. A escolha entre pastas e lista fica no `localStorage` (`ver-em-lista-nota`, `ver-em-lista-musica` e `ver-em-lista-personagem`).
+- `com`, num item, é o `id` de quem está com ele, ou `*` para o grupo todo. Sem o campo, ou com um `id` que não existe mais, está sem dono. `caminho` são os passos, do mais antigo ao mais novo: `com`, `quando` (texto livre) e `nome`, usado quando a página do dono foi excluída (`semDono`).
+- `pasta`, nos mapas, nas notas, nas músicas, nos personagens e nos itens, é o nome da pasta; na trilha, do clima; nos personagens, do álbum. Sem o campo, vale a primeira etiqueta (na trilha, nos personagens e nos itens, a primeira que não é de sessão, ver `eSessao`); vazio quer dizer sem pasta. As pastas não são guardadas em lugar nenhum: `pastasDe`, em `shared/modelo.ts`, monta a lista a partir dos itens.
+- `telas/Pastas.tsx` serve às cinco seções. As palavras de cada uma ficam em `FALAS` (`pecas/Organizar.tsx`), as capas em `pecas/Capas.tsx` e as animações em `pecas/voar.ts`, que mexe só no que está à vista, com `translate`, `scale`, `transform` e `opacity`. A escolha entre pastas e lista fica no `localStorage` (`ver-em-lista-nota`, `ver-em-lista-musica` e `ver-em-lista-personagem`).
 - O cadeado das pastas de notas fica em `locks`, no `mundo.json`: uma lista com os nomes sem acento nem maiúscula. É só discrição, nada é cifrado. A pasta aberta agora fica só na memória (`livre`, em `estado.tsx`) e tranca quando a rota sai dela. Toda lista nova que mostre notas deve passar por `useTrancadas` (`pecas/pecas.tsx`), que esconde as trancadas e devolve o aviso. `locks` não vai na versão dos jogadores.
 - As ligações usam o `id`, então mudar o nome não quebra nada.
 - Item novo é um rascunho (`start`, em `estado.tsx`): fica só na memória até a pessoa salvar. Quem troca de tela, sai do mundo ou fecha a janela passa por `mayLeave`, que pergunta antes. `create` grava na hora e serve para importações.
@@ -165,7 +167,7 @@ O calendário, os acontecimentos, as ameaças, os mistérios, as cartas e as pos
 `telas/Mesa.tsx` é o modo mesa. As contas ficam em `shared/mesa.ts`, e o improviso, em `shared/improviso.ts`. Todos os campos são opcionais.
 
 - **No personagem:** `trato` (`grupo` e `pj`, de 0 a 4, o lugar em `TRATOS`), `hooks` (ganchos do personagem de jogador: `text`, `com`, `done`) e `improv` (a sessão em que foi improvisado, até ela ser fechada).
-- **Na sessão:** `luz` (momentos por personagem), `resumo` (texto para os jogadores) e, em cada item de `log`, `tipo`, `pj`, `de` e `era`. Uma relação que muda várias vezes ocupa uma linha só, com o começo e o fim. Os itens de um personagem são lidos do `log` das sessões (`itensDe`), sem cópia na página dele.
+- **Na sessão:** `luz` (momentos por personagem), `resumo` (texto para os jogadores) e, em cada item de `log`, `tipo`, `pj`, `de`, `era` e `item` (a página do item, quando ele tem uma). Uma relação que muda várias vezes ocupa uma linha só, com o começo e o fim. Os itens que só existem em anotação são lidos do `log` das sessões (`itensDe`), sem cópia na página do personagem.
 - **Na cena:** `later` é "Fica para a próxima". A cena continua por fazer e entra nas sobras.
 - **Fechar:** `fechar` usa o mesmo `trazer` da mesa de montagem. O "Anteriormente..." que já existe nunca é trocado.
 - **Desfazer:** guarda só os campos mudados e some se eles mudarem de novo ou depois de 9 segundos.
@@ -211,6 +213,8 @@ O módulo em `foundry/` importa um arquivo salvo pelo aplicativo ou busca os mes
 - **Calendário:** `foundry/tempo.mjs` repete as contas de `shared/tempo.ts`, e um teste confere que dão o mesmo resultado. A classe estende a `CalendarData` do Foundry (ou a do dnd5e) para aceitar anos negativos. No dnd5e, `vestirBarra` põe o tema do mundo na barra de data do sistema (`CalendarHUD`), e o gancho `dnd5e.prepareCalendarButtons` faz o botão dela abrir a nossa janela.
 - **Clima:** as contas, os textos e os ícones ficam só em `foundry/clima.mjs`, e `shared/clima.ts` usa o mesmo arquivo, então o mesmo dia dá o mesmo clima nos dois. O mundo guarda uma semente e os dias que a pessoa trocou (`calendar.weather`), nunca o ano inteiro. A animação usa o campo `weather` da cena; a marca `codex-arcano.clima` guarda o que havia antes. A versão dos jogadores (`shared/jogadores.ts`) sai sem o clima. No Foundry a janela esconde os dias futuros dos jogadores, mas a semente fica nos ajustes do mundo e alguém com conhecimento técnico consegue ler.
 - **Fichas:** `shared/foundry.ts` lê o texto, frase por frase, em inglês ou português. Cada ataque ou teste abre uma ação e o dano seguinte é dela. Os campos seguem o dnd5e 6.1. Uma arma de criatura só usa o atributo quando a conta fecha com o texto. Senão, valem os números escritos.
+- **Itens do mundo:** `itemParaFoundry`, em `shared/itens.ts`, transforma a página numa ficha e usa o mesmo caminho. `oQueVai` é a única lista do que pode sair: campo novo criado pela pessoa não vai, a não ser que esteja em `REGRAS`. O identificador leva um `*`, que o compêndio não aceita, para nunca coincidir com uma ficha.
+- **Fotos dos itens:** vão em `foto`, ao lado de `dados`, porque o Foundry não aceita imagem embutida em `img`. No arquivo ela vai reduzida a 512 px, em base64 (`pecas/fotoFoundry.ts`). Pela conexão vai só o nome. `foundry/fotos.mjs` envia para `worlds/<mundo>/codex-arcano/<id>/itens`. Se a foto falhar, o item entra sem ela.
 - **Identificadores:** saem do nome do mundo e da ficha, então importar de novo encontra as mesmas.
 
 - **Mapas:** vão num `.zip` com `mapas.json` e as imagens. `foundry/cenas.mjs` lê o ZIP no navegador, confere cada campo, envia as imagens para `worlds/<mundo>/codex-arcano/` e cria pastas e cenas.
@@ -238,8 +242,8 @@ Ficam no campo `cena` do mapa, em pixels da imagem original. O que veio da suges
 | `GET /ola` | Diz que é o Codex Arcano, e mais nada |
 | `POST /parear` | Troca o código da tela por uma chave |
 | `GET /mapas` | Os mapas preparados do mundo aberto |
-| `GET /extras` | Calendário e fichas, no mesmo formato do arquivo |
-| `GET /imagem/<nome>` | Uma imagem da última lista de mapas entregue |
+| `GET /extras` | Calendário, fichas e itens do mundo, no mesmo formato do arquivo |
+| `GET /imagem/<nome>` | Uma imagem da última lista de mapas ou de itens entregue |
 
 - **Só neste computador:** escuta em `127.0.0.1`, na primeira livre entre as portas 30778, 30779 e 30780.
 - **Origem e Host conferidos:** só responde a uma página aberta por `localhost` ou por um endereço da rede de casa. Um site de fora recebe 403, mesmo que aponte um nome para `127.0.0.1`.

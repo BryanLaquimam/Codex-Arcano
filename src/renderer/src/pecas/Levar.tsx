@@ -11,9 +11,9 @@ import { plain, useStore } from '../estado'
 import { ConexaoFoundry, ehDnd, montarParaFoundry } from './Conexao'
 import { Icone } from './Icone'
 import { Modal } from './pecas'
+import { Plugin } from './Plugin'
 
 export const html = (md: string) => (md.trim() ? renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={['img']}>{md}</ReactMarkdown>) : '')
-const MODULO = 'https://github.com/BryanLaquimam/Codex-Arcano/releases/latest/download/module.json'
 
 /** Calendário e fichas num arquivo que o módulo do Foundry lê */
 export function LevarFoundry({ cal: startCal, only, onClose }: { cal?: boolean; only?: string; onClose: () => void }) {
@@ -44,7 +44,7 @@ export function LevarFoundry({ cal: startCal, only, onClose }: { cal?: boolean; 
       {!only && c.fichas.length > 0 && <section><h3>Fichas</h3><div className="chips">{c.acervo.cats.map((x) => { const n = base.filter((f) => f.cat === x.id).length; return n > 0 && <label className="check" key={x.id}><input type="checkbox" checked={cats.includes(x.id)} onChange={(e) => setCats(e.target.checked ? [...cats, x.id] : cats.filter((y) => y !== x.id))} /> {x.label} <small className="mute">{n}</small></label> })}</div>
         {c.fichas.some((f) => srd(f.source)) && <label className="check"><input type="checkbox" checked={comSrd} onChange={(e) => setComSrd(e.target.checked)} /> Levar também as do SRD público <small className="mute">(o D&D do Foundry já traz essas prontas)</small></label>}</section>}
       {(only || cats.length > 0) && <section><label className="check"><input type="checkbox" checked={dnd} onChange={(e) => setDnd(e.target.checked)} /> <b>Montar para D&D 5e</b></label><p className="mute">{dnd ? 'Ataques, danos, testes e condições que o texto deixa claros já vão prontos para usar. Confira antes de levar à mesa: o que o texto não diz fica só escrito.' : 'Vão como texto para consultar, em qualquer sistema.'}</p></section>}
-      <details className="ajuda"><summary>Como instalar no Foundry</summary><p>No Foundry 14, em Módulos, escolha Instalar Módulo e cole este endereço no campo do manifesto. Depois ative o Codex Arcano no seu mundo.</p><p><input className="input" readOnly value={MODULO} aria-label="Endereço do módulo" onFocus={(e) => e.target.select()} /></p></details>
+      {only && <Plugin titulo="Ainda não tem o plugin no Foundry? Copie o link aqui" />}
       <footer><button className="btn" disabled={busy} onClick={onClose}>Cancelar</button><button className="btn primary" disabled={busy || !(cal && cf) && !vao.length} onClick={() => void save()}><Icone n="feito" />{busy ? 'Montando…' : 'Salvar arquivo'}</button></footer>
     </Modal>
   )

@@ -1,5 +1,6 @@
 import { NOTAS, TRATOS } from './mesa'
 import { clima, resumo } from './clima'
+import { donoDe } from './itens'
 import { LACOS, SECTIONS, type Entity, type Scene, type Who, type World } from './modelo'
 import { porExtenso } from './tempo'
 import type { Categoria, Ficha } from './compendio'
@@ -31,10 +32,12 @@ export function emTextos(w: World, ents: Entity[], fichas: { cats: Categoria[]; 
       e.tags.length > 0 && `---\ntags:\n${e.tags.map((t) => '  - ' + JSON.stringify(t)).join('\n')}\n---`,
       e.subtitle && `*${e.subtitle.trim()}*`,
       e.image && `![[${nomes.get(e.id)}.${e.image.split('.').pop()}]]`,
+      e.kind === 'item' && e.com && `Com quem está: ${liga(e.com) || donoDe(e.com, () => undefined).nome}`,
       e.pj && 'Personagem de um jogador.', e.url && e.url,
       ...e.fields.filter((f) => f.value.trim()).map((f) => `**${f.label}:** ${f.value.trim()}`),
       e.recap?.trim() && `## Anteriormente\n\n${e.recap.trim()}`,
       lista('O que há para descobrir', e.facts.filter((f) => f.text.trim()).map((f) => `${f.text} (${sabe(f.who)})`)),
+      lista('Por onde passou', (e.caminho ?? []).map((p) => `${liga(p.com) || p.nome || donoDe(p.com, () => undefined).nome}${p.quando.trim() ? ': ' + p.quando.trim() : ''}`)),
       e.resumo?.trim() && `## Texto para os jogadores\n\n${e.resumo.trim()}`,
       e.trato && lista('Como vê o grupo', [...(e.trato.grupo === undefined ? [] : [`O grupo: ${TRATOS[e.trato.grupo]}`]), ...Object.entries(e.trato.pj ?? {}).filter(([k]) => liga(k)).map(([k, n]) => `${liga(k)}: ${TRATOS[n]}`)]),
       lista('Ganchos', (e.hooks ?? []).filter((h) => h.text.trim()).map((h) => `[${h.done ? 'x' : ' '}] ${h.text}${liga(h.com) ? ` (${liga(h.com)})` : ''}`)),

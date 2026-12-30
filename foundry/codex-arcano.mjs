@@ -1,5 +1,6 @@
 import { importarMapas, receberMapas } from './cenas.mjs'
 import { escolherFichas, nomeDoPacote } from './fichas.mjs'
+import { porFotos } from './fotos.mjs'
 import { conectar, SemConexao } from './conexao.mjs'
 import { CLIMAS, climaDoDia } from './clima.mjs'
 import { configurar, diasNoMes, estacoes, fase, fazerClasse, inicioDoMes, noDia, nomeDaFase, numeroDoDia, qualEstacao, semana } from './tempo.mjs'
@@ -212,9 +213,9 @@ async function buscar() {
       const { calendario, fichas, ...x } = (await c.extras()) ?? {}
       if (!x.mundo) return
       if (oque === 'calendario' && calendario) return await receber({ ...x, calendario })
-      if (oque === 'fichas' && fichas) return await receber({ ...x, fichas }, false)
+      if (oque === 'fichas' && fichas) return await receber({ ...x, fichas }, false, c.imagem)
       // Sem o que foi pedido: diz o motivo e volta para a escolha
-      vazio = oque === 'calendario' ? `O mundo ${e(x.mundo.nome)} ainda não tem calendário.` : `O mundo ${e(x.mundo.nome)} não tem fichas para trazer. Elas ficam no Compêndio do aplicativo, e as do SRD público só vão por arquivo.`
+      vazio = oque === 'calendario' ? `O mundo ${e(x.mundo.nome)} ainda não tem calendário.` : `O mundo ${e(x.mundo.nome)} não tem fichas nem itens para trazer. Eles ficam em Itens e no Compêndio do aplicativo, e as do SRD público só vão por arquivo.`
     }
   } catch (err) {
     if (err instanceof SemConexao) await foundry.applications.api.DialogV2.prompt({ window: { title: 'Codex Arcano' }, content: `<p>${e(err.message)}</p>`, ok: { label: 'Entendi' }, rejectClose: false })
@@ -243,7 +244,7 @@ function importar() {
   i.click()
 }
 /** marcadas: num arquivo a pessoa já escolheu no aplicativo; pela conexão, as fichas começam desmarcadas */
-async function receber(a, marcadas = true) {
+async function receber(a, marcadas = true, abre) {
   if (a?.formato !== 'codex-arcano-foundry' || !a.mundo?.nome) throw new Error('formato')
   if (a.versao > 1) return ui.notifications.error('Este arquivo é de uma versão mais nova. Atualize o módulo Codex Arcano.')
   const docs = a.fichas?.docs ?? []
@@ -257,7 +258,7 @@ async function receber(a, marcadas = true) {
   const r = await D.prompt({ window: { title: `Importar ${a.mundo.nome}` }, content: partes.join(''), position: { width: 520 }, render: (_, d) => lista?.ligar(d.element), ok: { label: 'Importar', callback: (_, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, rejectClose: false })
   if (!r) return
   const quer = docs.filter((d) => lista?.vai.has(d.dados._id))
-  if (quer.length) await guardarFichas({ ...a, fichas: { ...a.fichas, docs: quer } }, D)
+  if (quer.length) await guardarFichas({ ...a, fichas: { ...a.fichas, docs: quer } }, D, abre)
   else if (lista && !r.cal) ui.notifications.info('Nenhuma ficha marcada. Nada mudou.')
   if (r.cal) {
     await game.settings.set(ID, 'mundo', { mundo: a.mundo, calendario: a.calendario })
@@ -271,10 +272,10 @@ async function receber(a, marcadas = true) {
     janela?.voltar()
   }
 }
-async function guardarFichas(a, D) {
+async function guardarFichas(a, D, abre) {
   const grupos = Map.groupBy(a.fichas.docs, (d) => d.tipo + '/' + d.grupo)
   const barra = ui.notifications.info('Importando fichas…', { progress: true })
-  let ok = 0; let feitas = 0; const falhas = []; let trocar
+  let ok = 0; let feitas = 0; const falhas = []; let trocar; let semFoto = 0
   for (const [k, l] of grupos) {
     const [tipo, grupo] = [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]
     const name = nomeDoPacote(a.mundo.id, tipo, grupo)
@@ -285,7 +286,9 @@ async function guardarFichas(a, D) {
     // Quem mexeu numa ficha dentro do Foundry decide se ela é trocada
     if (ja.length && trocar === undefined) trocar = await D.confirm({ window: { title: 'Fichas que já existem' }, content: '<p>Algumas fichas já estão no Foundry. Trocar pelas do arquivo? O que você mudou nelas por aqui se perde.</p>', yes: { label: 'Trocar' }, no: { label: 'Deixar como estão', default: true }, rejectClose: false }) ?? false
     const tem = new Set(ja)
-    const novas = l.filter((d) => !tem.has(d.dados._id) || trocar).map((d) => d.dados)
+    const vao = l.filter((d) => !tem.has(d.dados._id) || trocar)
+    semFoto += await porFotos(vao, a.mundo.id, abre)
+    const novas = vao.map((d) => d.dados)
     const cls = foundry.utils.getDocumentClass(tipo)
     const opt = { pack: pack.collection, keepId: true, keepEmbeddedIds: true }
     for (let i = 0; i < novas.length; i += 40) {
@@ -302,5 +305,6 @@ async function guardarFichas(a, D) {
     feitas += l.length
   }
   barra.update({ pct: 1, message: `${ok} fichas importadas` })
+  if (semFoto) ui.notifications.warn(`${semFoto === 1 ? '1 item entrou' : `${semFoto} itens entraram`} sem a foto.`)
   if (falhas.length) ui.notifications.warn(`${falhas.length} fichas não entraram: ${falhas.slice(0, 5).join(', ')}${falhas.length > 5 ? '…' : ''}`, { permanent: true })
 }

@@ -17,7 +17,8 @@ const PALAVRAS: [Kind, string][] = [
   ['faccao', 'faccao faccoes faction factions guilda guildas povo povos raca racas organizacao organizacoes ordem ordens familia familias cla clas culto cultos'],
   ['historia', 'historia historias story stories lore missao missoes quest quests aventura aventuras arco arcos trama tramas enredo'],
   ['musica', 'trilha trilhas musica musicas music'],
-  ['nota', 'nota notas note notes anotacao anotacoes regra regras handout handouts item itens items']
+  ['nota', 'nota notas note notes anotacao anotacoes regra regras handout handouts'],
+  ['item', 'item itens items objeto objetos arma armas armadura armaduras weapon weapons armor reliquia reliquias relic relics artefato artefatos artifact artifacts tesouro tesouros treasure loot equipamento equipamentos equipment']
 ]
 const QUAL = new Map(PALAVRAS.flatMap(([k, l]) => l.split(' ').map((p) => [p, k] as const)))
 const palpite = (s: string): Kind | undefined => { for (const p of fold(s).split(/[^a-z0-9]+/)) { const k = QUAL.get(p); if (k) return k } return undefined }

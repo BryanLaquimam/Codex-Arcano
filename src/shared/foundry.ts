@@ -6,7 +6,7 @@ import { ajustar, type Calendario, type Data } from './tempo'
 type J = Record<string, unknown>
 export interface ParaFoundry { formato: 'codex-arcano-foundry'; versao: 1; mundo: { id: string; nome: string; tema: string; cor: string }; calendario?: CalendarioFoundry; fichas?: { sistema: 'dnd5e' | ''; docs: DocFoundry[] }; creditos?: string[] }
 export interface CalendarioFoundry { cal: Omit<Calendario, 'today'>; hoje: Data; eventos: { date: Data; title: string; yearly?: boolean }[] }
-export interface DocFoundry { tipo: 'Item' | 'Actor' | 'JournalEntry'; grupo: string; dados: J }
+export interface DocFoundry { tipo: 'Item' | 'Actor' | 'JournalEntry'; grupo: string; dados: J; /** Imagem do mundo. Num arquivo vai junto, em base64; pela conexão o módulo busca pelo nome. */ foto?: { nome: string; dados?: string } }
 
 /** Só vai para o Foundry o que está marcado como "Os jogadores sabem". O texto dos acontecimentos não vai nunca. */
 export function calendarioParaFoundry(w: World): CalendarioFoundry | undefined {

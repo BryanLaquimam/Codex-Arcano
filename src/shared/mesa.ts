@@ -35,8 +35,8 @@ export function seguinte(l: Scene[], id: string): string | undefined {
   const i = l.findIndex((c) => c.id === id), vai = (c: Scene) => pendente(c) && !c.later && c.id !== id
   return (l.slice(i + 1).find(vai) ?? l.find(vai))?.id
 }
-/** Tudo o que um personagem ganhou, da sessão mais nova para a mais velha */
-export const itensDe = (ents: Entity[], pj: string) => ents.filter((e) => e.kind === 'sessao').sort((a, b) => (b.number ?? 0) - (a.number ?? 0)).flatMap((e) => (e.log ?? []).filter((a) => a.tipo === 'item' && a.pj === pj).map((a) => ({ text: a.text, sessao: e })))
+/** O que um personagem ganhou e ainda só existe nas anotações, da sessão mais nova para a mais velha */
+export const itensDe = (ents: Entity[], pj: string) => ents.filter((e) => e.kind === 'sessao').sort((a, b) => (b.number ?? 0) - (a.number ?? 0)).flatMap((e) => (e.log ?? []).filter((a) => a.tipo === 'item' && a.pj === pj && !a.item).map((nota) => ({ nota, text: nota.text, sessao: e })))
 
 /** Do item, só o nome: como ele funciona e de onde veio pode ser segredo */
 export const soNome = (t: string) => t.split(/\.\s/)[0].replace(/\.$/, '')
@@ -64,6 +64,6 @@ export function semPessoa(e: Entity, id: string): Entity {
   const trato = e.trato && (e.trato.pj && id in e.trato.pj ? limpo({ ...e.trato, pj: some(e.trato.pj) }) : e.trato)
   return limpo({
     ...e, trato: trato && Object.keys(trato).length ? trato : undefined, luz: some(e.luz), improv: e.improv === id ? undefined : e.improv,
-    hooks: e.hooks?.map((h) => (h.com === id ? limpo({ ...h, com: undefined }) : h)), log: e.log?.map((a) => (a.pj === id || a.de === id ? limpo({ ...a, pj: a.pj === id ? undefined : a.pj, de: a.de === id ? undefined : a.de }) : a))
+    hooks: e.hooks?.map((h) => (h.com === id ? limpo({ ...h, com: undefined }) : h)), log: e.log?.map((a) => (a.pj === id || a.de === id || a.item === id ? limpo({ ...a, item: a.item === id ? undefined : a.item, pj: a.pj === id ? undefined : a.pj, de: a.de === id ? undefined : a.de }) : a))
   })
 }

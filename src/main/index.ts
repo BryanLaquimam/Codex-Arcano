@@ -96,15 +96,15 @@ async function onde(name: string, label: string, ext: string): Promise<string | 
 /** O Foundry pede pela conexão; quem sabe qual mundo está aberto é a tela. Sem mundo aberto, ninguém responde. */
 let pedido = 0
 const pedidos = new Map<number, (v: unknown) => void>()
-function perguntar(o: 'mapas' | 'extras'): Promise<{ mundo: string; texto?: string } | null> {
+function perguntar(o: 'mapas' | 'extras'): Promise<{ mundo: string; texto?: string; imagens: string[] } | null> {
   if (!win) return Promise.resolve(null)
   const id = ++pedido
   return new Promise((done) => {
     const t = setTimeout(() => { pedidos.delete(id); done(null) }, o === 'mapas' ? 4000 : 60_000)
     pedidos.set(id, (v) => {
       clearTimeout(t); pedidos.delete(id)
-      const r = v as { mundo?: unknown; texto?: unknown } | null
-      try { done(r ? { mundo: vId(r.mundo), ...(typeof r.texto === 'string' ? { texto: r.texto } : {}) } : null) } catch { done(null) }
+      const r = v as { mundo?: unknown; texto?: unknown; imagens?: unknown } | null
+      try { done(r ? { mundo: vId(r.mundo), imagens: Array.isArray(r.imagens) ? r.imagens.map(vImage) : [], ...(typeof r.texto === 'string' ? { texto: r.texto } : {}) } : null) } catch { done(null) }
     })
     win!.webContents.send('conexao:pedido', id, o)
   })
@@ -113,7 +113,7 @@ let conexao: Conexao
 function routes(): void {
   conexao = new Conexao(join(app.getPath('userData'), 'conexao.json'), {
     mapas: async () => { const r = await perguntar('mapas'); return r && verMapas(lib, r.mundo) },
-    extras: async () => (await perguntar('extras'))?.texto ?? null,
+    extras: async () => { const r = await perguntar('extras'); return r?.texto ? { mundo: r.mundo, texto: r.texto, imagens: r.imagens } : null },
     imagem: (w, n) => lib.image(vId(w), vImage(n))
   }, (e) => win?.webContents.send('conexao:mudou', e))
   void conexao.inicio().catch(() => { /* porta ocupada: a tela mostra desligada */ })

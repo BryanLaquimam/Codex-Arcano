@@ -13,7 +13,8 @@ const TENTATIVAS = 5
 export interface Fonte {
   /** O mundo aberto na tela, já gravado. Sem mundo aberto, nada sai. */
   mapas: () => Promise<{ mundo: string; arquivo: MapasFoundry; imagens: string[] } | null>
-  extras: () => Promise<string | null>
+  /** O calendário, as fichas e os itens. As imagens são só as dos itens que estão no texto. */
+  extras: () => Promise<{ mundo: string; texto: string; imagens: string[] } | null>
   imagem: (mundo: string, nome: string) => string
 }
 export interface Estado { ligada: boolean; porta?: number; pareados: number; codigo?: string; vence?: number }
@@ -31,7 +32,7 @@ export class Conexao {
   private server?: Server
   private dado: Guardado = { ligada: false, chaves: [] }
   private codigo?: { valor: string; vence: number; restam: number }
-  private liberadas = new Map<string, string>()
+  private liberadas = { mapas: new Map<string, string>(), extras: new Map<string, string>() }
   constructor(private file: string, private fonte: Fonte, private mudou: (e: Estado) => void = () => {}, private portas = PORTAS) {
     if (existsSync(file)) try {
       const d = JSON.parse(readFileSync(file, 'utf8')) as Guardado
@@ -52,7 +53,7 @@ export class Conexao {
     await this.guardar()
     return this.estado()
   }
-  fechar() { this.server?.closeAllConnections(); this.server?.close(); this.server = undefined; this.codigo = undefined; this.liberadas.clear() }
+  fechar() { this.server?.closeAllConnections(); this.server?.close(); this.server = undefined; this.codigo = undefined; this.liberadas.mapas.clear(); this.liberadas.extras.clear() }
   novoCodigo(): Estado {
     if (!this.server) throw new Error('Ligue a conexão primeiro')
     this.codigo = { valor: String(randomInt(1_000_000)).padStart(6, '0'), vence: Date.now() + VALE, restam: TENTATIVAS }
@@ -89,13 +90,18 @@ export class Conexao {
     if (q.url === '/mapas') {
       const m = await this.fonte.mapas()
       if (!m) return manda(409, { erro: 'mundo' })
-      this.liberadas = new Map(m.imagens.map((n) => [n, m.mundo]))
+      this.liberadas.mapas = new Map(m.imagens.map((n) => [n, m.mundo]))
       return manda(200, m.arquivo)
     }
-    if (q.url === '/extras') { const t = await this.fonte.extras(); return t ? manda(200, t) : manda(409, { erro: 'mundo' }) }
+    if (q.url === '/extras') {
+      const x = await this.fonte.extras()
+      if (!x) return manda(409, { erro: 'mundo' })
+      this.liberadas.extras = new Map(x.imagens.map((n) => [n, x.mundo]))
+      return manda(200, x.texto)
+    }
     // Só as imagens da última lista entregue; o nome nunca vira caminho sem passar por ela
     const nome = /^\/imagem\/([a-z0-9][a-z0-9-]*\.[a-z]+)$/.exec(q.url ?? '')?.[1]
-    const mundo = nome && this.liberadas.get(nome)
+    const mundo = nome && (this.liberadas.mapas.get(nome) ?? this.liberadas.extras.get(nome))
     if (!nome || !mundo) return manda(404, {})
     const data = await fs.readFile(this.fonte.imagem(mundo, nome)).catch(() => null)
     if (!data) return manda(404, {})

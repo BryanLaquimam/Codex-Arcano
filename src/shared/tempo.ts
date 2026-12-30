@@ -30,7 +30,7 @@ export const PAPEIS: Record<Papel, string> = { carta: 'Carta', bilhete: 'Bilhete
 export interface Entrega { id: string; paper: Papel; title: string; text: string; sign: string; image?: string }
 export type TipoNota = 'promessa' | 'descoberta' | 'marcou' | 'item' | 'relacao'
 /** pj: de qual personagem de jogador; de: com quem era a conversa; era: como a relação estava no começo da sessão */
-export interface Anotada { at: number; text: string; scene?: string; tipo?: TipoNota; pj?: string; de?: string; era?: number }
+export interface Anotada { at: number; text: string; scene?: string; tipo?: TipoNota; pj?: string; de?: string; era?: number; /** A página do item, quando ele tem uma */ item?: string }
 export type { Who }
 
 const mod = (a: number, b: number) => ((a % b) + b) % b

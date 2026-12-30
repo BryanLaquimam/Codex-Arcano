@@ -1,7 +1,7 @@
 {
   "name": "codex-arcano",
   "productName": "Codex Arcano",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Crie e organize os mundos das suas campanhas de RPG",
   "main": "./out/main/index.js",
   "license": "GPL-3.0-only",

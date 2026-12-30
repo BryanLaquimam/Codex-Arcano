@@ -1,3 +1,4 @@
+import { GRUPO } from './itens'
 import type { Categoria, Ficha, Livro } from './compendio'
 import type { Linha, Paginas } from './livro'
 import type { Mostra } from './mostrar'
@@ -109,6 +110,7 @@ function vCena(v: unknown): Cena {
     andarDe: opt(o.andarDe, vId), andar: opt(o.andar, (n) => int(n, 'andar', -50, 200)), telhado: opt(o.telhado, vImage)
   })
 }
+const dono = (v: unknown) => (v === GRUPO ? GRUPO : vId(v))
 export function vEntity(v: unknown): Entity {
   const o = obj(v, 'item')
   return drop<Entity>({
@@ -123,12 +125,13 @@ export function vEntity(v: unknown): Entity {
     goals: opt(o.goals, (s) => list(s, 'objetivos', (g) => { const x = obj(g, 'objetivo'); return drop({ text: text(x.text, 'objetivo', 2000), detail: opt(x.detail, (d) => text(d, 'objetivo')), pj: opt(x.pj, vId), done: opt(x.done, bool), moved: opt(x.moved, vId) }) })),
     play: opt(o.play, (p) => { const x = obj(p, 'relógio'); return drop({ scene: opt(x.scene, vId), elapsedMs: num(x.elapsedMs, 'relógio'), since: opt(x.since, (n) => num(n, 'relógio')), target: num(x.target, 'relógio') }) }),
     pins: opt(o.pins, (s) => list(s, 'marcadores', (p) => { const x = obj(p, 'marcador'); return drop({ x: num(x.x, 'posição'), y: num(x.y, 'posição'), to: opt(x.to, vId), label: name(x.label), secret: opt(x.secret, bool) }) })),
+    com: opt(o.com, dono), caminho: opt(o.caminho, (l) => list(l, 'caminho do item', (p) => { const x = obj(p, 'caminho do item'); return drop({ com: opt(x.com, dono), nome: opt(x.nome, name), quando: text(x.quando, 'caminho do item', 1000) }) })),
     pasta: opt(o.pasta, name), cena: opt(o.cena, vCena),
     recap: opt(o.recap, (r) => text(r, 'resumo')), resumo: opt(o.resumo, (r) => text(r, 'resumo')), improv: opt(o.improv, vId),
     luz: opt(o.luz, (l) => porId(l, 'espaço na sessão', (n) => int(n, 'espaço na sessão', 0, 1000))),
     trato: opt(o.trato, (t) => { const x = obj(t, 'relação'); return drop({ grupo: opt(x.grupo, degrau), pj: opt(x.pj, (l) => porId(l, 'relação', degrau)) }) }),
     hooks: opt(o.hooks, (l) => list(l, 'ganchos', (h) => { const x = obj(h, 'gancho'); return drop({ text: text(x.text, 'gancho', 20_000), com: opt(x.com, vId), done: opt(x.done, bool) }) })),
-    log: opt(o.log, (l) => list(l, 'anotações', (a) => { const x = obj(a, 'anotação'); return drop({ at: num(x.at, 'hora'), text: text(x.text, 'anotação', 20_000), scene: opt(x.scene, vId), tipo: opt(x.tipo, (t) => (Object.hasOwn(NOTAS, String(t)) ? (t as TipoNota) : bad('anotação'))), pj: opt(x.pj, vId), de: opt(x.de, vId), era: opt(x.era, degrau) }) })),
+    log: opt(o.log, (l) => list(l, 'anotações', (a) => { const x = obj(a, 'anotação'); return drop({ at: num(x.at, 'hora'), text: text(x.text, 'anotação', 20_000), scene: opt(x.scene, vId), tipo: opt(x.tipo, (t) => (Object.hasOwn(NOTAS, String(t)) ? (t as TipoNota) : bad('anotação'))), pj: opt(x.pj, vId), de: opt(x.de, vId), era: opt(x.era, degrau), item: opt(x.item, vId) }) })),
     url: opt(o.url, (u) => (u === '' ? '' : text(u, 'endereço', 2000)))
   })
 }

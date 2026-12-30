@@ -12,7 +12,7 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** Nomes do mundo viram links sozinhos dentro dos textos */
 function linker(ents: Entity[], self?: string) {
   const map = new Map<string, string>()
-  for (const e of ents) if (['personagem', 'lugar', 'faccao', 'historia'].includes(e.kind) && e.id !== self && e.name.length > 3 && !map.has(e.name)) map.set(e.name, e.id)
+  for (const e of ents) if (['personagem', 'lugar', 'faccao', 'item', 'historia'].includes(e.kind) && e.id !== self && e.name.length > 3 && !map.has(e.name)) map.set(e.name, e.id)
   if (!map.size) return () => () => {}
   const re = new RegExp(`(?<![\\p{L}\\p{N}])(${[...map.keys()].sort((a, b) => b.length - a.length).map(esc).join('|')})(?![\\p{L}\\p{N}])`, 'gu')
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

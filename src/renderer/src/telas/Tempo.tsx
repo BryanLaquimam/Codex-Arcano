@@ -11,7 +11,7 @@ import { Area, Chip, Confirm, Modal, Pick, useSair } from '../pecas/pecas'
 
 const swap = <T,>(l: T[], i: number, v: T) => l.map((x, k) => (k === i ? v : x))
 const cut = <T,>(l: T[], i: number) => l.filter((_, k) => k !== i)
-const ONDE = ['personagem', 'lugar', 'faccao', 'historia', 'sessao'] as const
+const ONDE = ['personagem', 'lugar', 'faccao', 'item', 'historia', 'sessao'] as const
 export function Luazinha({ f, color, name }: { f: number; color: string; name: string }) {
   const k = Math.cos(f * 2 * Math.PI)
   const right = f < 0.5

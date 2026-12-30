@@ -8,7 +8,7 @@ import { Icone } from '../pecas/Icone'
 import { Area, Chip, Confirm, Pick } from '../pecas/pecas'
 import { Segredos } from './Segredos'
 
-const ONDE = ['personagem', 'lugar', 'faccao', 'historia', 'sessao'] as const
+const ONDE = ['personagem', 'lugar', 'faccao', 'item', 'historia', 'sessao'] as const
 export function Pistas({ onde }: { onde?: string }) {
   const s = useStore()
   const l = s.world.mysteries ?? []

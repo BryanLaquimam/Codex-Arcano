@@ -1,0 +1,23 @@
+/* Itens do mundo. Todas as classes começam com it- */
+.it-posse{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:20px;padding:12px 14px;background:var(--pan);border:1px solid var(--line);border-radius:var(--rad)}
+.it-posse .face{width:54px;height:54px;flex:none;border-radius:50%;object-fit:cover;font-size:22px}.it-posse>div{flex:1 1 170px;min-width:0}.it-posse small{display:block;color:var(--mu)}.it-posse b{font-size:18px;line-height:1.2;overflow-wrap:anywhere}.it-posse button.link{text-align:left}
+.it-acoes{display:flex;flex-wrap:wrap;gap:8px 12px}
+.it-trilha{list-style:none;padding:0;margin:0 0 12px}.it-trilha li{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0}.it-trilha li+li::before{content:"";position:absolute;left:16px;top:-9px;height:16px;border-left:2px solid var(--line)}
+.it-trilha .face{width:34px;height:34px;border-radius:50%;object-fit:cover;font-size:15px}.it-trilha b{overflow-wrap:anywhere}
+/* Um cartão por dono, que abre. Nunca a lista inteira de itens */
+.it-sec{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}.it-sec small{color:var(--mu);font-family:var(--bf)}
+.it-donos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:10px}
+.it-dono{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:3px 11px;align-items:center;padding:8px 12px 8px 8px;background:var(--pan);border:1px solid var(--line);border-radius:var(--rad);text-align:left;line-height:1.2}.it-dono:hover{border-color:var(--hi)}
+.it-dono>.face{grid-row:1/3;width:50px;height:50px;border-radius:50%;object-fit:cover;font-size:20px}.it-dono b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it-n{grid-row:1/3;grid-column:3;font-size:19px;color:var(--hi)}
+.it-pilha{display:flex;height:24px}.it-pilha .face{width:24px;height:24px;margin-right:4px;border-radius:5px;object-fit:cover;font-size:12px}
+.it-mais{margin-top:12px}
+.it-fila{display:flex;flex-wrap:wrap;gap:10px}.it-mini{display:flex;gap:9px;align-items:center;max-width:100%;padding:5px 12px 5px 5px;border:1px solid var(--line);border-radius:var(--rad);text-align:left;line-height:1.2;overflow-wrap:anywhere}.it-mini:hover{border-color:var(--hi)}.it-mini .face{width:42px;height:42px;flex:none;border-radius:calc(var(--rad)*.7);object-fit:cover;font-size:18px}
+.modal h3.it-g{margin:14px 0 8px;font-size:16px;color:var(--hi)}.modal .it-busca{width:100%;margin:10px 0 4px}
+.it-rola{max-height:56vh;overflow:auto;padding:2px}
+.it-escolha{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:8px}.it-escolha button{display:flex;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:var(--rad);text-align:left;line-height:1.2;overflow-wrap:anywhere}.it-escolha button:hover{border-color:var(--hi)}.it-escolha .face{width:40px;height:40px;flex:none;border-radius:50%;object-fit:cover;font-size:17px}.it-escolha small{display:block;color:var(--mu)}
+.it-guarda{margin-top:14px;padding:11px 13px;border:1px solid var(--line);border-radius:var(--rad)}.modal .it-guarda label{margin:0}.modal .it-guarda p{margin:4px 0 0 26px;color:var(--mu);font-size:14px}
+.it-anot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.it-leva{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:4px 14px;max-height:34vh;overflow:auto;margin-top:8px}.modal .it-leva label{margin:0;align-items:center}.it-leva .face{width:34px;height:34px;flex:none;border-radius:6px;object-fit:cover;font-size:15px}
+.modal .it-op{display:grid;gap:7px;margin-top:10px}.modal .it-op label{margin:0}
+.it-vai{max-height:30vh;overflow:auto;margin:8px 0 0;padding:11px 14px;background:var(--pan2);border-radius:var(--rad);overflow-wrap:anywhere}.it-vai p{margin:0}.it-vai p+p{margin-top:6px}.it-vai small{color:var(--mu)}
+@media(max-width:620px){.it-posse .btn{flex:1 1 auto}.it-trilha li{grid-template-columns:34px minmax(0,1fr) auto}.it-trilha .area{grid-column:2}.it-trilha .x{grid-row:1;grid-column:3}}

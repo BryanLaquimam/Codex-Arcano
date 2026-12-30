@@ -12,7 +12,7 @@ beforeEach(async () => {
   await writeFile(join(dir, 'sala.webp'), 'foto'); await writeFile(join(dir, 'segredo.webp'), 'segredo')
   c = novo()
 })
-const novo = () => new Conexao(join(dir, 'c.json'), { mapas: async () => (mundo ? { mundo, arquivo: { cenas: [] } as any, imagens: ['sala.webp'] } : null), extras: async () => (mundo ? '{"x":1}' : null), imagem: (_, n) => join(dir, n) }, undefined, [0])
+const novo = () => new Conexao(join(dir, 'c.json'), { mapas: async () => (mundo ? { mundo, arquivo: { cenas: [] } as any, imagens: ['sala.webp'] } : null), extras: async () => (mundo ? { mundo, texto: '{"x":1}', imagens: ['anel.webp'] } : null), imagem: (_, n) => join(dir, n) }, undefined, [0])
 afterEach(async () => { c.fechar(); vi.useRealTimers(); await rm(dir, { recursive: true }) })
 const pede = (path: string, o: { chave?: string; origem?: string | null; host?: string; method?: string; body?: unknown } = {}) => new Promise<{ s: number; t: string; h: any }>((ok, no) => {
   const porta = c.estado().porta!
@@ -39,6 +39,16 @@ it('só entrega com a chave, e a chave só guarda a soma', async () => {
   expect((await pede('/mapas', { chave, origem: 'http://127.0.0.1:30000' })).s).toBe(401)
   expect((await pede('/mapas', { chave, method: 'DELETE' })).s).toBe(405)
   await c.esquecer(); expect((await pede('/mapas', { chave })).s).toBe(401)
+})
+it('a foto de um item só sai depois da lista de itens, e uma lista não apaga a outra', async () => {
+  await writeFile(join(dir, 'anel.webp'), 'anel')
+  await c.ligar(true); const chave = await parear()
+  expect((await pede('/imagem/anel.webp', { chave })).s).toBe(404)
+  await pede('/extras', { chave }); await pede('/mapas', { chave })
+  expect((await pede('/imagem/anel.webp', { chave })).t).toBe('anel')
+  expect((await pede('/imagem/sala.webp', { chave })).t).toBe('foto')
+  expect((await pede('/imagem/segredo.webp', { chave })).s).toBe(404)
+  expect((await pede('/imagem/anel.webp')).s).toBe(401)
 })
 it('recusa site de fora, nome apontado para cá e pedido sem origem', async () => {
   await c.ligar(true)

@@ -6,7 +6,7 @@
 
 **O caderno do mestre de RPG, em forma de aplicativo.**
 
-Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas campanhas, num lugar só.
+Personagens, lugares, itens, histórias, sessões, mapas e músicas de todas as suas campanhas, num lugar só.
 
 [**Baixar para Windows ou Linux**](../../releases/latest) · [Guia de uso](docs/guia.md) · [Para quem programa](docs/tecnico.md)
 
@@ -29,6 +29,7 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Tempo e mistério.** Calendário inventado com luas e clima para cada dia, linha do tempo, relógio das ameaças e pistas com aviso.
 - **Tela dos jogadores.** Uma segunda janela para a TV, que só mostra o que você mandar.
 - **Conversa com o Foundry.** Leva o calendário e as fichas para o Foundry 14, por um módulo próprio. No D&D 5e, a barra de data também ganha o tema do mundo. O clima do dia pode animar a cena com chuva, neve ou folhas ao vento. No D&D 5e, ataques, danos e testes já vão montados.
+- **Itens do mundo.** Armas, relíquias e pistas que você criou, em pastas ou por quem está com cada uma. Passe um item de mão em mão, veja por onde ele passou e leve para o Foundry com a foto, sem os segredos.
 - **Personagens em álbuns.** Os jogadores ficam sempre à vista, e os outros em álbuns de retratos. O aplicativo sugere os álbuns pelas ligações que você já fez, e você confere antes.
 - **Mapas e notas em pastas.** Batalha, regras, segredos: cada pasta abre com o que é dela, e a busca acha em todas. Uma pasta de notas pode ter cadeado, para nada aparecer sem querer.
 - **Segredos em envelopes.** Tudo o que a mesa ainda não sabe, num envelope lacrado para cada personagem, lugar ou história. Contou para a mesa? O segredo sai do envelope, e dá para desfazer.

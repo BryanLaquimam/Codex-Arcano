@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { POUCOS, sessoesDe, sugerirAlbuns } from '@shared/albuns'
 import { eSessao, fold, pastaDoItem, pastasDe, porCadeado, sectionOf, temCadeado, type ComPasta, type Entity } from '@shared/modelo'
+import { donoDe } from '@shared/itens'
 import { useStore } from '../estado'
 import { CapaDeAlbum, ConferirAlbuns, Turma } from '../pecas/Albuns'
 import { CapaDeDisco, CapaDePasta, Disco, ordem } from '../pecas/Capas'
 import { Icone } from '../pecas/Icone'
+import { acharItens, comQuem, GradeDeItens } from '../pecas/Itens'
 import { LevarMapas } from '../pecas/LevarMapas'
 import { FALAS, Organizar, quantos, RenomearPasta } from '../pecas/Organizar'
 import { search, useTrancadas } from '../pecas/pecas'
@@ -28,7 +30,8 @@ export function PastasOuLista({ kind, pasta }: { kind: 'nota' | 'musica' | 'pers
   return lista ? <Lista kind={kind} troca={troca} /> : <Pastas kind={kind} pasta={pasta} troca={troca} />
 }
 
-export function Pastas({ kind, pasta, troca }: { kind: ComPasta; pasta?: string; troca?: ReactNode }) {
+/** antes: o que vem acima das pastas; acoes: botões a mais no topo */
+export function Pastas({ kind, pasta, troca, antes: acima, acoes }: { kind: ComPasta; pasta?: string; troca?: ReactNode; antes?: ReactNode; acoes?: ReactNode }) {
   const s = useStore()
   const f = FALAS[kind], sec = sectionOf(kind)
   const [q, setQ] = useState('')
@@ -105,7 +108,7 @@ export function Pastas({ kind, pasta, troca }: { kind: ComPasta; pasta?: string;
   const filtro = tags.includes(tag) ? tag : ''
   const capas = useMemo(() => (!filtro ? pastas : pastas.map((p) => ({ ...p, itens: p.itens.filter((e) => e.tags.includes(filtro)) })).filter((p) => p.itens.length)), [pastas, filtro])
   const procura = q.trim()
-  const [achados, aviso] = useTrancadas(useMemo(() => (procura ? search([...pjs, ...pastas.flatMap((p) => p.itens)], procura) : []), [pastas, pjs, procura]))
+  const [achados, aviso] = useTrancadas(useMemo(() => (!procura ? [] : kind === 'item' ? acharItens(pastas.flatMap((p) => p.itens), procura, s.get) : search([...pjs, ...pastas.flatMap((p) => p.itens)], procura)), [pastas, pjs, procura, kind, s.get]))
   const daqui = useMemo(() => (atual?.itens ?? []).filter((e) => !filtro || marcas(e).includes(filtro)).sort(ordem), [atual, filtro])
   const mostra = procura ? achados : daqui
   const guardar = (l: { id: string; pasta: string }[]) => { for (const x of l) s.change(x.id, { pasta: x.pasta }); setJanela(undefined); setFeito(l) }
@@ -121,10 +124,12 @@ export function Pastas({ kind, pasta, troca }: { kind: ComPasta; pasta?: string;
         {!dentro && troca}
         {total > 0 && <button className="btn" onClick={() => setJanela('mover')}><Icone n="pasta" />Organizar</button>}
         {kind === 'mapa' && total > 0 && !dentro && <button className="btn" onClick={() => setJanela('levar')}><Icone n="tocha" />Levar para o Foundry</button>}
+        {acoes}
         <button className="btn primary" onClick={() => s.start(kind, sec.add, dentro && atual.key ? { pasta: atual.nome } : {})}><Icone n="mais" />{sec.add}</button>
       </header>
       {dentro && !procura && cadeado(atual.key) && <p className="trancadas mute"><Icone n="segredo" />Esta pasta tem cadeado: ela só abre no segundo clique. É para ninguém ver sem querer, não é uma senha.</p>}
       {procura && aviso}
+      {!dentro && !procura && acima}
       {gente && !dentro && !procura && <>
         {pjs.length > 0 && <Turma l={pjs} resumo={brief} />}
         {total > 0 && <h2 className="a-titulo">{soltos ? 'Outros personagens' : 'Álbuns'}</h2>}
@@ -135,6 +140,7 @@ export function Pastas({ kind, pasta, troca }: { kind: ComPasta; pasta?: string;
         : !procura && !atual ? (kind === 'musica' ? <div className="discos">{capas.map((p) => <CapaDeDisco key={p.key} p={p} fechando={fechando === p.key} onOpen={(r) => abrir(p.key, r)} />)}</div> : gente ? <div className="albuns">{capas.map((p) => <CapaDeAlbum key={p.key} p={p} fechando={fechando === p.key} onOpen={(r) => abrir(p.key, r)} />)}</div> : <div className="pastas">{pastas.map((p) => <CapaDePasta key={p.key} kind={kind} p={p} trancada={trancada(p.key)} fechando={fechando === p.key} onOpen={(r) => abrir(p.key, r)} />)}</div>)
         : !mostra.length ? !aviso && <p className="mute">Nada encontrado. Tente outra palavra.</p>
         : kind === 'mapa' ? <div className="palco k-mapa"><div className="grade" ref={grade}>{mostra.map((e) => <Card key={e.id} e={e} onde={procura && !soltos ? pastaDoItem(e) || f.sem : undefined} />)}</div></div>
+        : kind === 'item' ? <GradeDeItens key={procura + '/' + filtro} l={mostra} grade={grade} onde={(e) => comQuem(donoDe(e.com, s.get))} />
         : gente ? <Galeria kind={kind} l={mostra} grade={grade} onde={procura ? (e) => (e.pj ? 'De um jogador' : pastaDoItem(e) || f.sem) : undefined} />
         : kind === 'musica' && atual && !procura ? <div className="tocando"><div className="toca" ref={toca} aria-hidden><Disco p={atual} /></div>{linhas()}</div>
         : linhas()}

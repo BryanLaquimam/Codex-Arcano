@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { sectionOf, type Kind, type Who } from '@shared/modelo'
 import { acharSegredos, escreverAonde, macosDe, POUCOS, sabe, segredosDe, type Segredo } from '@shared/segredos'
 import { useStore } from '../estado'
+import type { Nome } from '../icones'
 import { Icone } from '../pecas/Icone'
 import { Face, WhoKnows } from '../pecas/pecas'
 import { voar } from '../pecas/voar'
@@ -9,7 +10,7 @@ import { voar } from '../pecas/voar'
 const MODO = 'ver-em-lista-segredos', PAGINA = 100
 const segredos = (n: number) => `${n} ${n === 1 ? 'segredo' : 'segredos'}`
 
-function Lacrado({ id, nome, sub, icon, maco, fechando, onOpen }: { id: string; nome: string; sub: string; icon: Kind; maco?: boolean; fechando: boolean; onOpen: (r: DOMRect) => void }) {
+function Lacrado({ id, nome, sub, icon, maco, fechando, onOpen }: { id: string; nome: string; sub: string; icon: Nome; maco?: boolean; fechando: boolean; onOpen: (r: DOMRect) => void }) {
   return (
     <button className={'envelope' + (maco ? ' maco' : '') + (fechando ? ' fechando' : '')} data-envelope={id} onClick={(ev) => onOpen(ev.currentTarget.getBoundingClientRect())}>
       <span className="v-corpo" aria-hidden><span className="v-aba" /><span className="v-selo"><Icone n={icon} /></span></span>
