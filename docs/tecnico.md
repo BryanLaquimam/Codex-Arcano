@@ -80,6 +80,7 @@ Anotações livres.
 
 - `who` é `mesa` (todos sabem) ou uma lista de personagens dos jogadores. Lista vazia quer dizer que só o mestre sabe.
 - As ligações usam o `id`, então mudar o nome não quebra nada.
+- Item novo é um rascunho (`start`, em `estado.tsx`): fica só na memória até a pessoa salvar. Quem troca de tela, sai do mundo ou fecha a janela passa por `mayLeave`, que pergunta antes. `create` grava na hora e serve para importações.
 - As gravações entram numa fila. Cada arquivo é escrito ao lado e trocado no fim, para nunca ficar pela metade.
 - Um arquivo que o aplicativo não entende gera um aviso e nunca é apagado.
 

@@ -24,7 +24,9 @@
 4. No fim da página dele, use **Ligar a alguma coisa** para conectá-lo a um dos jogadores.
 5. Volte ao **Início** e clique em **Preparar a próxima sessão**.
 
-Não existe botão de salvar. No canto de cima aparece **Tudo salvo** quando está tudo gravado.
+Quando você cria algo novo, ele só entra no mundo depois de clicar em **Salvar**, no canto de cima (ou Ctrl+S). Se sair antes, o aplicativo pergunta se quer salvar. Se não escreveu nada, o item vazio some sozinho.
+
+Depois de salvo, não precisa mais do botão: cada mudança é gravada sozinha, e aparece **Tudo salvo** no canto.
 
 ## As seções
 

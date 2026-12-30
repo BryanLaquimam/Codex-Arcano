@@ -23,7 +23,7 @@ export function Lista({ kind }: { kind: Kind }) {
     return q.trim() ? search(base, q) : base.sort((a, b) => (kind === 'sessao' ? (b.number ?? 0) - (a.number ?? 0) : 0) || Number(!!b.pj) - Number(!!a.pj) || Number(!!b.image) - Number(!!a.image) || a.name.localeCompare(b.name, 'pt-BR'))
   }, [all, tag, q, kind])
   const star = shown.find((e) => e.id === hover) ?? shown[0]
-  const add = () => { const n = Math.max(0, ...all.map((e) => e.number ?? 0)) + 1; s.open(s.create(kind, kind === 'sessao' ? `Sessão ${n}` : sec.add, kind === 'sessao' ? { number: n } : {}).id) }
+  const add = () => { const n = Math.max(0, ...all.map((e) => e.number ?? 0)) + 1; s.start(kind, kind === 'sessao' ? `Sessão ${n}` : sec.add, kind === 'sessao' ? { number: n } : {}) }
   const rows = kind === 'nota' || kind === 'musica' || kind === 'sessao'
   return (
     <section className="lista">

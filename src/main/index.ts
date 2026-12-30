@@ -109,15 +109,24 @@ function createWindow(): void {
 
   // Antes de fechar, espera a tela gravar o que falta
   let closing = false
+  let late: NodeJS.Timeout | undefined
+  const answer = (go: boolean) => (ev: Electron.IpcMainEvent) => {
+    if (!win || ev.sender !== win.webContents) return
+    clearTimeout(late)
+    // Há um rascunho sem salvar: a janela fica, e a pessoa decide na tela
+    if (go) win.destroy()
+    else closing = false
+  }
+  for (const c of ['tela:gravou', 'tela:ficou']) ipcMain.removeAllListeners(c)
+  ipcMain.on('tela:gravou', answer(true))
+  ipcMain.on('tela:ficou', answer(false))
   win.on('close', (e) => {
     if (closing || !win) return
     e.preventDefault()
     closing = true
     writeFileSync(boundsFile(), JSON.stringify({ ...win.getNormalBounds(), max: win.isMaximized() }))
-    const end = () => win?.destroy()
-    ipcMain.once('tela:gravou', (ev) => { if (ev.sender === win?.webContents) end() })
+    late = setTimeout(() => win?.destroy(), 5000)
     win.webContents.send('app:fechando')
-    setTimeout(end, 5000)
   })
   win.on('closed', () => (win = null))
   if (DEV) void win.loadURL(DEV)

@@ -20,7 +20,9 @@ const api = {
   findUpdate: () => call<{ version: string; size: number } | null>('atualizacao:procurar'),
   installUpdate: () => call<void>('atualizacao:instalar'),
   onUpdate: (cb: (percent: number) => void) => { const f = (_: unknown, p: number) => cb(p); ipcRenderer.on('atualizacao:andamento', f); return () => { ipcRenderer.off('atualizacao:andamento', f) } },
-  onClosing: (cb: () => Promise<void>) => { ipcRenderer.on('app:fechando', () => void cb().finally(() => ipcRenderer.send('tela:gravou'))) }
+  /** A tela decide: grava e chama close(), ou devolve falso para ficar aberta (rascunho sem salvar) */
+  onClosing: (cb: () => Promise<false>) => { ipcRenderer.on('app:fechando', () => void cb().then(() => ipcRenderer.send('tela:ficou'), () => ipcRenderer.send('tela:gravou'))) },
+  close: () => ipcRenderer.send('tela:gravou')
 }
 export type Api = typeof api
 contextBridge.exposeInMainWorld('api', api)

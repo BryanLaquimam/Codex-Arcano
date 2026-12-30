@@ -15,6 +15,12 @@ export interface Store {
   /** Muda na tela na hora e grava sozinho logo depois */
   change: (id: string, how: Partial<Entity> | ((e: Entity) => Partial<Entity>)) => void
   create: (kind: Kind, name: string, extra?: Partial<Entity>) => Entity
+  /** Abre um item novo que só entra no mundo quando a pessoa salva */
+  start: (kind: Kind, name: string, extra?: Partial<Entity>) => void
+  draft?: string
+  saveDraft: () => void
+  /** Pergunta aberta sobre o rascunho; a tela desenha dentro do tema */
+  asking?: { stay: () => void; drop: () => void; keep: () => void }
   move: (id: string, kind: Kind) => void
   remove: (id: string) => Promise<void>
   addImage: (name: string, file: File) => Promise<string | undefined>
@@ -37,6 +43,10 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
   const queue = useRef(new Map<string, Kind | undefined>())
   const timer = useRef<number>(0)
   const running = useRef<Promise<void>>(Promise.resolve())
+  const draft = useRef<{ id: string; dirty: boolean } | null>(null)
+  const [draftId, setDraftId] = useState<string>()
+  // O que a pessoa ia fazer quando o rascunho perguntou
+  const [asking, setAsking] = useState<(() => void) | null>(null)
 
   const flush = useCallback((): Promise<void> => {
     window.clearTimeout(timer.current)
@@ -63,18 +73,37 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
     timer.current = window.setTimeout(() => void flush(), 500)
   }, [flush])
   // Trocar de mundo ou fechar o app: pausa o relógio da sessão e grava o que falta antes
+  const dropDraft = useCallback((keep: boolean) => {
+    const d = draft.current
+    if (!d) return
+    draft.current = null
+    setDraftId(undefined)
+    if (keep) { queue.current.set(d.id, undefined); void flush() } else { live.current.delete(d.id); setEnts([...live.current.values()]); setTrail((t) => { const k = t.filter((r) => r.id !== d.id); return k.length ? k : [{ view: 'inicio' }] }) }
+  }, [flush])
+  /** Sair de um rascunho: vazio some sozinho; com alguma coisa escrita, pergunta */
+  const guard = useCallback((act: () => void) => {
+    if (draft.current?.dirty) { setAsking(() => act); return false }
+    dropDraft(false)
+    act()
+    return true
+  }, [dropDraft])
   const leave = useCallback(() => {
     for (const e of live.current.values()) if (e.play?.since) { live.current.set(e.id, { ...e, play: { ...e.play, elapsedMs: playedMs(e.play, Date.now()), since: undefined } }); queue.current.set(e.id, queue.current.get(e.id)) }
     return flush()
   }, [flush])
-  useEffect(() => { flushNow.current = leave; return () => { void flush(); flushNow.current = async () => {} } }, [flush, leave])
+  useEffect(() => {
+    flushNow.current = leave
+    mayLeave.current = guard
+    return () => { void flush(); flushNow.current = async () => {}; mayLeave.current = (act) => { act(); return true } }
+  }, [flush, leave, guard])
 
   const put = useCallback((e: Entity) => { live.current.set(e.id, e); setEnts([...live.current.values()]) }, [])
   const change = useCallback<Store['change']>((id, how) => {
     const e = live.current.get(id)
     if (!e) return
     put({ ...e, ...(typeof how === 'function' ? how(e) : how), updated: Date.now() })
-    later(id)
+    if (draft.current?.id === id) draft.current.dirty = true
+    else later(id)
   }, [put, later])
   const create = useCallback<Store['create']>((kind, name, extra) => {
     const e = { ...blank(kind, freeId(name, (id) => live.current.has(id)), name), ...extra }
@@ -86,10 +115,22 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
     const e = live.current.get(id)
     if (!e || e.kind === kind) return
     put({ ...blank(kind, id, e.name), ...e, kind, updated: Date.now() })
-    later(id, e.kind)
+    if (draft.current?.id !== id) later(id, e.kind)
   }, [put, later])
-  const go = useCallback((r: Route) => { setTrail((t) => [...t.slice(-60), r]); document.querySelector('.main')?.scrollTo(0, 0) }, [])
+  const jump = useCallback((r: Route) => { setTrail((t) => [...t.slice(-60), r]); document.querySelector('.main')?.scrollTo(0, 0) }, [])
+  const go = useCallback((r: Route) => { guard(() => jump(r)) }, [guard, jump])
+  const start = useCallback<Store['start']>((kind, name, extra) => {
+    guard(() => {
+      const e = { ...blank(kind, freeId(name, (id) => live.current.has(id)), name), ...extra }
+      put(e)
+      draft.current = { id: e.id, dirty: false }
+      setDraftId(e.id)
+      jump({ view: 'item', id: e.id })
+    })
+  }, [guard, jump, put])
+  const saveDraft = useCallback(() => { const e = live.current.get(draft.current?.id ?? ''); dropDraft(true); if (e) say(`${e.name} foi salvo`) }, [dropDraft, say])
   const remove = useCallback(async (id: string) => {
+    if (draft.current?.id === id) return dropDraft(false)
     await flush()
     const e = live.current.get(id)
     if (!e) return
@@ -106,7 +147,7 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
     }
     setEnts([...live.current.values()])
     setTrail((t) => { const k = t.filter((r) => r.id !== id); return k.length ? k : [{ view: 'inicio' }] })
-  }, [flush, later, world.id])
+  }, [flush, later, world.id, dropDraft])
   const addImage = useCallback<Store['addImage']>(async (name, file) => {
     try { return await window.api.addImage(world.id, name, new Uint8Array(await file.arrayBuffer())) } catch (e) { say(plain(e), true); return undefined }
   }, [world.id, say])
@@ -115,10 +156,26 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
     const map = new Map(ents.map((e) => [e.id, e]))
     return {
       world, setWorld, ents, get: (id) => (id ? map.get(id) : undefined), pjs: ents.filter((e) => e.pj && e.kind === 'personagem'), route: trail[trail.length - 1], go, open: (id) => go({ view: 'item', id }),
-      back: trail.length > 1 ? () => setTrail((t) => t.slice(0, -1)) : undefined, change, create, move, remove, addImage, say, status, retry: () => void flush()
+      back: trail.length > 1 ? () => { const id = draft.current?.id; guard(() => setTrail((t) => (t.length > 1 && (!id || t[t.length - 1].id === id) ? t.slice(0, -1) : t))) } : undefined, change, create, start, draft: draftId, saveDraft, asking: asking ? { stay: () => setAsking(null), drop: () => { setAsking(null); dropDraft(false); asking() }, keep: () => { setAsking(null); saveDraft(); asking() } } : undefined, move, remove, addImage, say, status, retry: () => void flush()
     }
-  }, [world, setWorld, ents, trail, status, go, change, create, move, remove, addImage, say, flush])
+  }, [world, setWorld, ents, trail, status, draftId, asking, dropDraft, guard, start, saveDraft, go, change, create, move, remove, addImage, say, flush])
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }
 /** Gravação pendente do mundo aberto (usada ao fechar a janela) */
 export const flushNow = { current: async () => {} }
+/** Antes de sair do mundo ou fechar: devolve falso se ficou perguntando do rascunho */
+export const mayLeave: { current: (act: () => void) => boolean } = { current: (act) => { act(); return true } }
+/** O mundo em si (nome, tema, calendário...) grava meio segundo depois da última mudança */
+let waiting: { w: World; bad: (e: unknown) => void } | null = null
+let clock = 0
+export function saveWorldNow(): Promise<void> {
+  window.clearTimeout(clock)
+  const p = waiting
+  waiting = null
+  return p ? window.api.saveWorld(p.w).catch(p.bad) : Promise.resolve()
+}
+export function saveWorldSoon(w: World, bad: (e: unknown) => void): void {
+  waiting = { w, bad }
+  window.clearTimeout(clock)
+  clock = window.setTimeout(() => void saveWorldNow(), 500)
+}

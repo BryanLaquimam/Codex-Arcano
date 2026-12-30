@@ -20,7 +20,7 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Liga tudo.** Conecte a taverneira ao capitão, o capitão ao crime, o crime ao vilão, e pule de um para o outro com um clique.
 - **Lembra quem sabe o quê.** Marque se um fato é da mesa toda, de um jogador ou só seu.
 - **Ajuda na hora do jogo.** O modo mesa mostra a cena, quem aparece nela, o relógio e os objetivos, com os segredos cobertos.
-- **Salva sozinho.** Não tem botão de salvar.
+- **Salva sozinho.** Você clica em Salvar só ao criar algo novo. Depois disso, cada mudança é gravada na hora.
 - **Funciona sem internet e sem conta.** Tudo fica no seu computador. A internet só é usada quando você abre uma música ou procura uma atualização.
 
 ## Instalar

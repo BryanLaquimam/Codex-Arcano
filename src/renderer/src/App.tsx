@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { sectionOf, SECTIONS, type Entity, type World } from '@shared/modelo'
-import { flushNow, img, plain, useStore, WorldStore } from './estado'
+import { flushNow, img, mayLeave, plain, saveWorldNow, saveWorldSoon, useStore, WorldStore } from './estado'
 import { Area, Face, ImageDrop, Modal, search } from './pecas/pecas'
 import { Icone } from './pecas/Icone'
 import type { Nome } from './icones'
@@ -19,24 +19,27 @@ export function App() {
   const [toasts, setToasts] = useState<{ id: number; msg: string; bad?: boolean }[]>([])
   const say = useCallback((msg: string, bad?: boolean) => { const id = Math.random(); setToasts((t) => [...t.slice(-3), { id, msg, bad }]); window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), bad ? 7000 : 2500) }, [])
   const reload = useCallback(async () => { try { const r = await window.api.worlds(); setWorlds(r.worlds); r.problems.forEach((p) => say(p, true)) } catch (e) { setWorlds([]); say(plain(e), true) } }, [say])
-  useEffect(() => { void reload(); window.api.onClosing(() => flushNow.current()) }, [reload])
+  useEffect(() => { void reload(); window.api.onClosing(() => new Promise((done) => { if (!mayLeave.current(() => { void flushNow.current().then(() => saveWorldNow()).then(() => window.api.close()) })) done(false) })) }, [reload])
   const open = async (w: World) => { try { const r = await window.api.openWorld(w.id); r.problems.forEach((p) => say(p, true)); remember(w); setCur({ world: w, ents: r.entities }) } catch (e) { say(plain(e), true) } }
-  const setWorld = useCallback((w: World) => { setCur((c) => (c ? { ...c, world: w } : c)); void window.api.saveWorld(w).catch((e) => say(plain(e), true)) }, [say])
+  const setWorld = useCallback((w: World) => { setCur((c) => (c ? { ...c, world: w } : c)); saveWorldSoon(w, (e) => say(`Não consegui salvar o mundo: ${plain(e)}`, true)) }, [say])
   return (
     <>
-      {cur ? <WorldStore key={cur.world.id} world={cur.world} setWorld={setWorld} initial={cur.ents} say={say}><Shell onLeave={async () => { await flushNow.current(); await reload(); setCur(null) }} /></WorldStore> : worlds && <Mundos worlds={worlds} reload={reload} onOpen={(w) => void open(w)} say={say} />}
+      {cur ? <WorldStore key={cur.world.id} world={cur.world} setWorld={setWorld} initial={cur.ents} say={say}><Shell onLeave={async () => { mayLeave.current(() => { void flushNow.current().then(() => saveWorldNow()).then(reload).then(() => setCur(null)) }) }} /></WorldStore> : worlds && <Mundos worlds={worlds} reload={reload} onOpen={(w) => void open(w)} say={say} />}
       <div className="toasts" role="status">{toasts.map((t) => <div key={t.id} className={t.bad ? 'bad' : ''}>{t.msg}</div>)}</div>
     </>
   )
 }
 
+function Rascunho({ name, stay, drop, keep }: { name: string; stay: () => void; drop: () => void; keep: () => void }) {
+  return <Modal title={`Salvar ${name}?`} onClose={stay}><p>Você ainda não salvou. Se sair sem salvar, o que escreveu aqui se perde.</p><footer><button className="btn" onClick={stay}>Continuar editando</button><button className="btn perigo" onClick={drop}><Icone n="excluir" />Não salvar</button><button className="btn primary" autoFocus onClick={keep}><Icone n="feito" />Salvar</button></footer></Modal>
+}
 function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
   const s = useStore()
   const { route: r, world } = s
   const [find, setFind] = useState(false)
   const [look, setLook] = useState(false)
   const [alive, setAlive] = useVivo()
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setFind(true) } if (e.altKey && e.key === 'ArrowLeft') s.back?.() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [s])
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setFind(true) } if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (s.draft) s.saveDraft() } if (e.altKey && e.key === 'ArrowLeft') s.back?.() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [s])
   const e = s.get(r.id)
   const kind = r.view === 'lista' ? r.kind : r.view === 'item' ? e?.kind : r.view === 'mesa' ? 'sessao' : undefined
   const count = useMemo(() => { const m: Record<string, number> = {}; s.ents.forEach((x) => (m[x.kind] = (m[x.kind] ?? 0) + 1)); return m }, [s.ents])
@@ -56,12 +59,13 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
       </aside>
       <Vivo on={alive} />
       <main className="main">
-        <div className="barra">{s.back ? <button className="btn small" onClick={s.back}><Icone n="voltar" />Voltar</button> : <span />}<span className={'salvo ' + s.status}>{s.status === 'erro' ? <button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button> : s.status === 'salvando' ? 'Salvando…' : 'Tudo salvo'}</span></div>
+        <div className="barra">{s.back ? <button className="btn small" onClick={s.back}><Icone n="voltar" />Voltar</button> : <span />}{s.draft && s.draft === r.id ? <span className="rascunho"><span>Ainda não salvo</span><button className="btn small" onClick={() => void s.remove(s.draft!)}><Icone n="fechar" />Descartar</button><button className="btn small primary" onClick={s.saveDraft}><Icone n="feito" />Salvar</button></span> : <span className={'salvo ' + s.status}>{s.status === 'erro' ? <button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button> : s.status === 'salvando' ? 'Salvando…' : 'Tudo salvo'}</span>}</div>
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
           {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && <Lista kind={r.kind} />}{r.view === 'lore' && <Lore />}
           {r.view === 'item' && (e ? <Item e={e} /> : <p className="mute">Isso não existe mais.</p>)}{r.view === 'mesa' && e && <Mesa e={e} />}
         </div>
       </main>
+      {s.asking && <Rascunho name={s.get(s.draft ?? '')?.name ?? ''} {...s.asking} />}
       {find && <Busca onClose={() => setFind(false)} />}
       {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label></Modal>}
     </div>
@@ -81,12 +85,12 @@ function Inicio() {
   const sess = s.ents.filter((e) => e.kind === 'sessao').sort((a, b) => (b.number ?? 0) - (a.number ?? 0))
   const next = sess.filter((e) => !e.done).at(-1)
   const recent = s.ents.filter((e) => ['personagem', 'lugar', 'faccao', 'historia'].includes(e.kind) && !e.pj).sort((a, b) => Number(!!b.image) - Number(!!a.image) || b.updated - a.updated).slice(0, 8)
-  const newSession = () => { const n = (sess[0]?.number ?? 0) + 1; s.open(s.create('sessao', `Sessão ${n}`, { number: n }).id) }
+  const newSession = () => { const n = (sess[0]?.number ?? 0) + 1; s.start('sessao', `Sessão ${n}`, { number: n }) }
   return (
     <section className="inicio">
       <div className="capa"><h1>{w.name}</h1><Area label="O mundo em uma frase" hint="O mundo em uma frase" value={w.tagline} onChange={(tagline) => s.setWorld({ ...w, tagline: tagline.slice(0, 500) })} /><div className="chips">{next ? <button className="btn primary big" onClick={() => s.open(next.id)}><Icone n="sessao" />Preparar {next.name}</button> : <button className="btn primary big" onClick={newSession}><Icone n="sessao" />Preparar a próxima sessão</button>}<button className="btn big" onClick={() => s.go({ view: 'lore' })}><Icone n="lore" />Ver o mapa da lore</button></div></div>
       {s.pjs.length > 0 && <><h2>Quem joga</h2><div className="grade pjs">{s.pjs.map((e) => <Card key={e.id} e={e} />)}</div></>}
-      {recent.length > 0 ? <><h2>Do mundo</h2><div className="grade">{recent.map((e) => <Card key={e.id} e={e} />)}</div></> : <div className="zero"><h2>Por onde começar?</h2><p>Crie alguém ou algum lugar. O resto se liga a partir daí.</p><div className="chips"><button className="btn primary" onClick={() => s.open(s.create('personagem', 'Novo personagem').id)}><Icone n="personagem" />Novo personagem</button><button className="btn" onClick={() => s.open(s.create('lugar', 'Novo lugar').id)}><Icone n="lugar" />Novo lugar</button></div></div>}
+      {recent.length > 0 ? <><h2>Do mundo</h2><div className="grade">{recent.map((e) => <Card key={e.id} e={e} />)}</div></> : <div className="zero"><h2>Por onde começar?</h2><p>Crie alguém ou algum lugar. O resto se liga a partir daí.</p><div className="chips"><button className="btn primary" onClick={() => s.start('personagem', 'Novo personagem')}><Icone n="personagem" />Novo personagem</button><button className="btn" onClick={() => s.start('lugar', 'Novo lugar')}><Icone n="lugar" />Novo lugar</button></div></div>}
     </section>
   )
 }
