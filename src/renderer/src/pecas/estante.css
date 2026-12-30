@@ -1,0 +1,40 @@
+/*
+  Estante do compêndio. As cores de cada tema ficam no fim deste arquivo, juntas:
+  --e-0 a --e-7 são as capas, --e-tx o nome na lombada e --e-fio o fio dourado; --e-fundo, --e-tabua e --e-quina são a madeira;
+  --e-papel, --e-tinta, --e-fraca, --e-linha e --e-viva são o livro aberto. Use cores sólidas: um painel translúcido deixaria a madeira aparecer pelo livro.
+*/
+.compendio .topo{column-gap:10px}
+.estantebarra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.estantebarra label{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:14px}.estantebarra .input{padding-block:5px}
+/* Cada fileira tem a mesma altura, então o desenho da tábua se repete debaixo de todas */
+.prateleira{--alto:236px;--tabua:16px;display:flex;flex-wrap:wrap;gap:0 4px;padding:0 18px;border-radius:var(--e-r,4px);background:repeating-linear-gradient(to bottom,var(--e-escuro) 0,var(--e-fundo) 34px,var(--e-fundo) calc(var(--alto) - var(--tabua)),var(--e-quina) calc(var(--alto) - var(--tabua)),var(--e-quina) calc(var(--alto) - var(--tabua) + 2px),var(--e-tabua) calc(var(--alto) - var(--tabua) + 2px),var(--e-tabua) calc(var(--alto) - 2px),var(--e-escuro) calc(var(--alto) - 2px),var(--e-escuro) var(--alto));box-shadow:inset 9px 0 0 var(--e-tabua),inset -9px 0 0 var(--e-tabua),inset 10px 0 0 var(--e-quina),inset -10px 0 0 var(--e-quina),0 6px 18px #0005}
+.prateleira.principal{--alto:272px}.principal .letreiro>span{font-size:calc(21px*var(--f));line-height:24px}
+.vaga{height:var(--alto);padding-bottom:var(--tabua);display:flex;align-items:flex-end}
+.tomo{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;height:calc((var(--alto) - var(--tabua) - 26px)*var(--a));padding:18px 5px 8px;overflow:hidden;border-radius:4px 4px 1px 1px;color:var(--e-tx);background:linear-gradient(90deg,#0006,#0000 22%,#fff2 38%,#0000 58%,#0005),linear-gradient(var(--e-fio),var(--e-fio)) 0 9px/100% 2px no-repeat,linear-gradient(var(--e-fio),var(--e-fio)) 0 calc(100% - 34px)/100% 1px no-repeat,var(--e);box-shadow:1px 0 3px #0006;transition:translate .2s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.tomo:is(:hover,:focus-visible){translate:0 -13px}.tomo:focus-visible{outline-offset:-3px;outline-color:var(--e-tx)}
+.tomo .letreiro{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center}.letreiro>span{writing-mode:vertical-rl;rotate:180deg;font:400 calc(18px*var(--f))/21px var(--hf);text-align:center;white-space:nowrap}.letreiro>span>span{display:block}
+.tomo small{color:inherit;font-size:13px;line-height:17px;font-variant-numeric:tabular-nums}
+/* O livro que está aberto deixa a sombra dele no lugar */
+.tomo[aria-expanded=true]{opacity:.32}
+.prateleira+h2{margin-top:26px}
+.codice{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);margin-top:22px;color:var(--tx);border:9px solid var(--e);border-radius:7px;box-shadow:0 10px 28px #0007;transform-origin:50% 0;background:linear-gradient(90deg,#0000 calc(100% - 30px),#0002) 0 0/clamp(220px,290px,290px) 100% no-repeat,var(--e-papel);--tx:var(--e-tinta);--mu:var(--e-fraca);--line:var(--e-linha);--hi:var(--e-viva);--bg:var(--e-papel);--pan:var(--e-papel);--pan2:var(--e-papel2);--l-bg:var(--e-papel);--l-bd:var(--e-linha);--l-on:var(--e-viva);--l-on-tx:var(--e-papel);--l-hover:var(--e-papel2);--i-a:var(--e-viva);--i-ac:var(--e-viva);--i-t:var(--e-tinta);--i-s:var(--e-viva)}
+.rosto{border-right:1px solid var(--line);padding:22px 20px 24px}.rosto>div{position:sticky;top:6px;transform-origin:100% 160px;display:grid;gap:4px;justify-items:start}.rosto .btn{margin-bottom:10px}.compendio .rosto h2{margin:0;font-size:29px;overflow-wrap:anywhere;color:var(--tx)}.rosto label{display:grid;gap:3px;width:100%;margin-top:12px;color:var(--mu);font-size:14px}.rosto label .input{width:100%}
+.sumario{display:grid;width:100%;margin-top:14px;max-height:max(220px,100vh - 400px);overflow:auto;scrollbar-width:thin}.sumario>b{font-size:14px;font-weight:400;padding-bottom:3px}.sumario button{display:flex;align-items:baseline;gap:6px;padding:3px 4px;border-radius:3px;min-width:0}.sumario button>span{overflow-wrap:anywhere}.sumario i{flex:1;min-width:14px;border-bottom:2px dotted var(--line)}.sumario button:hover{background:var(--pan2)}.sumario button:focus-visible{outline-offset:-2px}.sumario [aria-pressed=true]{color:var(--hi);font-weight:700}
+.codice .fichas{min-width:0;padding:18px 20px 26px}.codice .linhas{gap:0;justify-items:stretch}.codice .linhas>.btn{justify-self:center;margin-top:14px}
+[data-theme] .codice .linha{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;box-shadow:none}[data-theme] .codice .linha:hover{background:var(--pan2);translate:none}.codice .corpo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;padding:8px 6px}.codice .corpo>span{grid-area:2/1/3/3}.codice .corpo .mute{max-width:none}.codice .corpo:focus-visible{outline-offset:-2px}
+.decat{padding:0 9px;border:1px solid var(--line);border-radius:99px;font-size:13px}.achou{margin-bottom:10px}
+@media(max-width:1120px){.codice{grid-template-columns:minmax(0,1fr);background:var(--e-papel)}.rosto{border-right:0;border-bottom:1px solid var(--line);padding:16px 18px}.rosto>div{position:static}.sumario{max-height:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 18px}.sumario>b{grid-column:1/-1}}
+@media(max-width:700px){.prateleira,.prateleira.principal{--alto:206px;padding-inline:14px;gap:0 3px}.codice{border-width:6px}.codice .fichas{padding:10px 10px 18px}.prateleira .letreiro>span{font-size:calc(16px*var(--f));line-height:21px}}
+/* Altura estimada das linhas fora da tela, sem contar a margem de dentro: quanto mais perto da real, menos a rolagem se mexe */
+section.compendio .linha{contain-intrinsic-size:auto 25px}section.compendio .codice .linha{contain-intrinsic-size:auto 61px}
+
+/* Livro de fantasia: nogueira, couro e folha de ouro */
+[data-theme='livro']{--e-0:#7c231d;--e-1:#2f4a3a;--e-2:#2c3e5c;--e-3:#6d3d22;--e-4:#4c2c4d;--e-5:#7a5418;--e-6:#1f4a50;--e-7:#4a2a19;--e-tx:#f8edd2;--e-fio:#c99a3e;--e-fundo:#4a2c1a;--e-escuro:#2a170d;--e-tabua:#7d4f2c;--e-quina:#b07c48;--e-papel:#f8f0da;--e-papel2:#eadbb6;--e-tinta:#33241a;--e-fraca:#6b5138;--e-linha:#c4a873;--e-viva:#7c231d}
+/* Menu de videogame: estante de vidro acesa, cores de fase */
+[data-theme='jogo']{--e-0:#1b56b8;--e-1:#0b7285;--e-2:#5b35b5;--e-3:#a02468;--e-4:#17724f;--e-5:#9a4a12;--e-6:#30489c;--e-7:#7d2a9c;--e-tx:#ffffff;--e-fio:#6df3e5;--e-fundo:#0a1a50;--e-escuro:#050d30;--e-tabua:#23479f;--e-quina:#6df3e5;--e-r:2px;--e-papel:#0e2160;--e-papel2:#1b3787;--e-tinta:#eff4ff;--e-fraca:#afc4f5;--e-linha:#3458b4;--e-viva:#6df3e5}
+[data-theme='jogo'] .tomo{border-radius:1px}[data-theme='jogo'] .tomo .letreiro{font-style:italic}[data-theme='jogo'] .letreiro>span{font-weight:600;letter-spacing:-.04em}[data-theme='jogo'] .tomo:is(:hover,:focus-visible){box-shadow:0 0 20px #5ff0e299}[data-theme='jogo'] .codice{border-radius:2px;box-shadow:0 0 0 1px var(--hi),0 0 26px #46a9ff55}
+/* Céu do viajante: madeira azul da noite e papel creme */
+[data-theme='viajante']{--e-0:#8a4a4a;--e-1:#3f6a6b;--e-2:#5f5480;--e-3:#8a6426;--e-4:#3d5f8f;--e-5:#7a4968;--e-6:#4f6b45;--e-7:#4a5170;--e-tx:#fff8e8;--e-fio:#ecd09a;--e-fundo:#1f2841;--e-escuro:#131a2e;--e-tabua:#4b4a5e;--e-quina:#d3bc8e;--e-r:10px;--e-papel:#ece5d8;--e-papel2:#ddd2bd;--e-tinta:#333a4d;--e-fraca:#5c6273;--e-linha:#c4b48f;--e-viva:#7d5a1c}
+[data-theme='viajante'] .codice .btn{background:var(--pan);border-color:#a98d56;color:var(--tx)}
+/* Arte em destaque: ébano e a cor do mundo no fio. As páginas são sólidas, sem o vidro dos painéis. Tema novo começa com estas */
+[data-theme='arte'],:where([data-theme]){--e-0:#7a3b2e;--e-1:#2f5a55;--e-2:#3b4a72;--e-3:#705321;--e-4:#5a3a5c;--e-5:#3f5c38;--e-6:#7a4632;--e-7:#44505a;--e-tx:#f6f1e6;--e-fio:var(--hi);--e-fundo:#191310;--e-escuro:#0c0908;--e-tabua:#3a2a20;--e-quina:#6a4e39;--e-papel:#e6dfd0;--e-papel2:#d6ccb8;--e-tinta:#26221c;--e-fraca:#5b5347;--e-linha:#bdb09a;--e-viva:#73420f}
+[data-theme='arte'] .codice .icone .tr{--i-t:var(--e-papel)}

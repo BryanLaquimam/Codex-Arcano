@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { blank, fold, freeId, pastaDoItem, playedMs, type Entity, type Kind, type World } from '@shared/modelo'
 
-export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore' | 'compendio' | 'ficha' | 'livro' | 'geradores' | 'relacoes' | 'calendario' | 'pistas' | 'entregas' | 'cena'; kind?: Kind; id?: string; page?: number; /** Pasta aberta nos mapas, nas notas ou na trilha */ pasta?: string }
+export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore' | 'compendio' | 'ficha' | 'livro' | 'geradores' | 'relacoes' | 'calendario' | 'pistas' | 'entregas' | 'cena'; kind?: Kind; id?: string; page?: number; /** Pasta aberta nos mapas, nas notas ou na trilha, ou livro aberto na estante do compêndio */ pasta?: string }
 export interface Store {
   world: World
   setWorld: (w: World) => void

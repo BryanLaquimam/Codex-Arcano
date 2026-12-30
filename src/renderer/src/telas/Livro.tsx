@@ -63,7 +63,7 @@ function Leitor({ b, start }: { b: TLivro; start?: number }) {
     const rows = sel.split('\n').map((x) => x.trim()).filter(Boolean)
     const ls = rows.map((t): Linha => page.find((l) => l[0] === t) ?? [t, 0, '', 0])
     const r = campos(ls.slice(1))
-    const f: Ficha = { ...blankFicha(c.filtro.current.cat || c.acervo.cats[0]?.id || '', '', rows[0].slice(0, 200)), fields: r.fields, text: juntar(r.rest, palavras([page])), source: b.name, book: b.id, page: n }
+    const f: Ficha = { ...blankFicha(c.catAtual.current || c.acervo.cats[0]?.id || '', '', rows[0].slice(0, 200)), fields: r.fields, text: juntar(r.rest, palavras([page])), source: b.name, book: b.id, page: n }
     if (c.acervo.cats.length) setFicha({ f, line })
     else setCats({ f, line })
   }

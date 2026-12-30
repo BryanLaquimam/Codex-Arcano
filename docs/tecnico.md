@@ -29,6 +29,7 @@ src/
   main/biblioteca.ts    grava e lê os mundos no disco
   shared/tempo.ts       datas do calendário inventado, ameaças e pistas
   shared/compendio.ts   fichas, categorias e busca
+  shared/estante.ts     como as fichas viram livros: agrupamento, famílias e filtros
   shared/foundry.ts     monta o arquivo que o módulo do Foundry lê
   shared/cena.ts        o mapa preparado: grade, paredes, luzes, pastas e o que vai no arquivo
   shared/sugerir.ts     palpite de paredes e luzes a partir da pintura
@@ -111,6 +112,18 @@ Fica em `<mundo>/compendio/`: `compendio.json` (categorias, livros e créditos),
 - `shared/livro.ts` junta o texto do PDF em linhas com tamanho e letra. `parecidas` usa a linha do título de um exemplo para achar as outras.
 - O PDF é desenhado pelo `pdfjs-dist`. As tabelas de letras vão para `out/renderer/pdf` na montagem e chegam pelo canal `pdf:dado`. O WebAssembly fica desligado por causa da CSP.
 - A tela só lê o compêndio quando alguém abre uma página que precisa dele.
+
+### A estante
+
+`shared/estante.ts` decide os livros e não conhece nenhum sistema de regras; `telas/Compendio.tsx` junta as partes e `pecas/Estante.tsx` desenha. Nada disso é gravado nas fichas.
+
+- **Campo:** `eixos` aceita os campos da categoria com 2 a 40 respostas diferentes, respondidos por pelo menos metade das fichas. `eixoInicial` pega o primeiro que dá de 3 a 20 livros com 4 fichas ou mais em média. Sem campo bom, ou com menos de 12 fichas (`POUCAS`), a categoria abre direto.
+- **Famílias:** em `Weapon, martial Longsword`, o que vem antes da vírgula é a família. Se as partes de trás também aparecem na frente, como em `Cleric, Druid`, é uma lista e fica inteira. O que está entre parênteses sai.
+- **Nomes em português:** as tabelas do começo do arquivo traduzem palavras comuns do material público, só na tela, e juntam as que são a mesma coisa, como `Light armor` e `Shield`. Palavra desconhecida aparece como foi escrita.
+- **Lugar:** o campo `pasta` da rota guarda categoria, campo e grupo (`escreverOnde` e `lerOnde`), por isso Voltar funciona sem nada especial. `lugares`, em `acervo.tsx`, lembra a busca, os filtros, a rolagem e a ficha clicada de cada lugar, até trocar de mundo.
+- **Rolagem:** as linhas usam `content-visibility`, então as de fora da tela têm altura estimada. Ao voltar, a tela acerta a posição por alguns quadros.
+- **Preferências:** `compendio-modo` e `compendio-agrupar` ficam no `localStorage`, neste computador.
+- **Visual:** `pecas/estante.css` tem tudo, com as cores dos quatro temas no fim. As animações usam só `translate`, `scale`, `transform` e `opacity`.
 
 ## Tela dos jogadores
 
@@ -229,7 +242,7 @@ A barra de cima (`pecas/Janela.tsx`) é desenhada pelo aplicativo, com as cores 
 
 As letras (`--hf` nos títulos, `--bf` no texto) são livres, com licença OFL, e vão dentro do aplicativo. Para usar outra, instale o pacote `@fontsource/...`, acrescente em `temas/fontes.css` e junte a licença em `public/licencas-das-fontes.txt`.
 
-O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento. As pastas aceitam `--p-tras`, `--p-frente`, `--p-tx`, `--p-r` e `--p-b`; use cores sólidas. Os discos aceitam `--d-l` (claridade), `--d-c` (força da cor) e `--d-r` (cantos); a cor de cada capa sai do nome do clima.
+O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento. As pastas aceitam `--p-tras`, `--p-frente`, `--p-tx`, `--p-r` e `--p-b`; use cores sólidas. Os discos aceitam `--d-l` (claridade), `--d-c` (força da cor) e `--d-r` (cantos); a cor de cada capa sai do nome do clima. A estante do compêndio usa as cores `--e-*`, no fim de `pecas/estante.css`; sem um bloco próprio, o tema novo fica com as do Arte.
 
 ## Ícones
 

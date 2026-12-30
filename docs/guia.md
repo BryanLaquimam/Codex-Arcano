@@ -174,6 +174,21 @@ Escreva uma carta, um bilhete, um cartaz ou uma página de jornal. Dá para most
 
 Você também pode escrever as fichas. Em **Categorias**, mude os nomes e os campos para combinar com o seu sistema.
 
+**A estante:** cada categoria é um livro, com a quantidade de fichas na lombada. Os PDFs ficam numa prateleira só deles.
+
+1. Clique numa categoria. A prateleira mostra os grupos dela: magias por nível, criaturas por tipo, itens por família, como armas, poções e anéis.
+2. Clique num grupo. O livro sai da prateleira e abre: à esquerda o sumário, que filtra, e à direita as fichas.
+3. **Guardar livro** ou **Voltar** devolve o livro. Mais um Voltar e você está de novo na estante.
+
+- **Agrupar por** troca o jeito de arrumar a categoria. O aplicativo lembra a escolha.
+- Os grupos vêm dos campos das suas fichas, então servem para qualquer sistema. Categoria com menos de 12 fichas, ou sem um campo que se repita, abre direto.
+- **A busca** procura em todas as categorias e diz de qual é cada ficha.
+- **Ver em lista** troca a estante por uma lista simples. O aplicativo também lembra.
+- Quem abre uma ficha e volta cai no mesmo ponto da página.
+- No teclado, as setas andam entre os livros e Enter abre.
+
+Alguns nomes de grupos do material em inglês aparecem em português, como Dragões e Raro. Isso é só na tela: as fichas não mudam.
+
 **Transformar um livro em fichas:** abra o PDF, selecione um texto do título até o fim e clique em **Criar ficha com o texto**. Confira e salve. O aplicativo procura no livro as outras partes com o título na mesma letra e mostra uma lista. Desmarque o que não serve e guarde o resto.
 
 O texto fica igual ao do livro, na língua dele. O aplicativo não traduz nem completa nada. Se o PDF for só foto das páginas, dá para folhear, mas não para procurar.
