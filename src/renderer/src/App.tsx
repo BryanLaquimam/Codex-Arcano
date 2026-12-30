@@ -16,7 +16,7 @@ import { flushNow, formAberto, img, mayLeave, plain, saveWorldNow, saveWorldSoon
 import { Area, Face, ImageDrop, Modal, search } from './pecas/pecas'
 import { Icone } from './pecas/Icone'
 import type { Nome } from './icones'
-import { Janela } from './pecas/Janela'
+import { Janela, Salvo } from './pecas/Janela'
 import { useVivo, Vivo } from './pecas/Vivo'
 import { Mundos, remember, ThemePick } from './telas/Mundos'
 import { colorVars } from './temas/cor'
@@ -62,7 +62,7 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
   const cover = world.cover ? `url("${img(world.id, world.cover)}")` : 'none'
   const nav = (label: string, icon: Nome, on: boolean, act: () => void, n?: number) => <button key={label} aria-current={on ? 'page' : undefined} onClick={act}><span className="ico" aria-hidden><Icone n={icon} /></span><span className="txt">{label}</span><i aria-hidden /><small>{n ?? ''}</small></button>
   return (
-    <Janela theme={themeOf(world.theme)} style={colorVars(world.color)}>
+    <Janela theme={themeOf(world.theme)} style={colorVars(world.color)} tools={<>{s.back ? <button className="btn small" onClick={s.back}><Icone n="voltar" />Voltar</button> : null}{s.draft && s.draft === r.id ? <span className="rascunho"><span>Ainda não salvo</span><button className="btn small" onClick={() => void s.remove(s.draft!)}><Icone n="fechar" />Descartar</button><button className="btn small primary" onClick={s.saveDraft}><Icone n="feito" />Salvar</button></span> : s.status === 'erro' ? <span className="rascunho"><button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button></span> : null}</>}>
     <div className={`app v-${r.view}${world.cover ? '' : ' semfoto'}${alive ? '' : ' parado'}`} data-theme={themeOf(world.theme)} style={{ ...colorVars(world.color), '--capa': cover } as React.CSSProperties}>
       <aside className="nav">
         <button className="marca" onClick={() => s.go({ view: 'inicio' })}>{world.name}</button>
@@ -81,12 +81,12 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
       </aside>
       <Vivo on={alive} />
       <main className="main">
-        <div className="barra">{s.back ? <button className="btn small" onClick={s.back}><Icone n="voltar" />Voltar</button> : <span />}{s.draft && s.draft === r.id ? <span className="rascunho"><span>Ainda não salvo</span><button className="btn small" onClick={() => void s.remove(s.draft!)}><Icone n="fechar" />Descartar</button><button className="btn small primary" onClick={s.saveDraft}><Icone n="feito" />Salvar</button></span> : <span className={'salvo ' + s.status}>{s.status === 'erro' ? <button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button> : s.status === 'salvando' ? 'Salvando…' : 'Tudo salvo'}</span>}</div>
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
           {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && <Lista kind={r.kind} />}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas />}{r.view === 'entregas' && <Entregas />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
           {r.view === 'item' && (e ? <Item e={e} /> : <p className="mute">Isso não existe mais.</p>)}{r.view === 'mesa' && e && <Mesa e={e} />}
         </div>
       </main>
+      <Salvo status={s.status} />
       {s.asking && <Rascunho name={s.get(s.draft ?? '')?.name ?? ''} {...s.asking} />}
       {note && <Anotar onClose={() => setNote(false)} />}
       {pack && <SalvarMundo onClose={() => setPack(false)} />}

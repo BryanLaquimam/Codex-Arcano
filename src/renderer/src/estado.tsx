@@ -176,7 +176,7 @@ export function saveWorldNow(): Promise<void> {
   window.clearTimeout(clock)
   const p = waiting
   waiting = null
-  return p ? window.api.saveWorld(p.w).catch(p.bad) : Promise.resolve()
+  return p ? window.api.saveWorld(p.w).then(() => { window.dispatchEvent(new Event('mundo-salvo')) }, p.bad) : Promise.resolve()
 }
 export function saveWorldSoon(w: World, bad: (e: unknown) => void): void {
   waiting = { w, bad }
