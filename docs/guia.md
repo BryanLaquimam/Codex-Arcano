@@ -21,6 +21,7 @@
 - [Preparar um mapa para o Foundry](#preparar-um-mapa-para-o-foundry)
 - [Mapa da lore](#mapa-da-lore)
 - [Mapas](#mapas)
+- [Notas](#notas)
 - [Trilha sonora](#trilha-sonora)
 - [Mudar a aparência](#mudar-a-aparência)
 - [Backup e outro computador](#backup-e-outro-computador)
@@ -87,7 +88,7 @@ Colocou na seção errada? No fim da página, troque em **Seção**. As ligaçõ
 
 - **Editar:** clique em cima do texto e escreva.
 - **Imagem:** clique nela para ver grande. Role para aproximar, arraste para andar, e Esc fecha. Para mudar, use **Trocar imagem** ou arraste um arquivo para cima dela. Aceita PNG, JPG, WEBP, GIF e AVIF, até 60 MB.
-- **Etiquetas:** escreva e aperte Enter. Elas viram filtros na lista. Nos mapas, a primeira também é a [pasta](#mapas).
+- **Etiquetas:** escreva e aperte Enter. Elas viram filtros na lista. Nos mapas e nas notas, a primeira também é a [pasta](#mapas). Na trilha, ela é o [clima](#trilha-sonora).
 - **Outro campo:** precisa de "Classe" ou "Dívidas"? Escreva o nome e clique em **Adicionar campo**.
 - **Ligações:** aparecem nas duas páginas. Escreva o motivo, porque ele aparece no mapa da lore.
 - **Anotações:** texto livre, com negrito, títulos e listas. Nomes que já existem no mundo viram links sozinhos.
@@ -309,9 +310,33 @@ Em **Deixar secreto**, o marcador fica só para você. O botão **Esconder segre
 
 Para jogar em cima do mapa, veja [Preparar um mapa para o Foundry](#preparar-um-mapa-para-o-foundry).
 
+## Notas
+
+<img src="fotos/notas.webp" width="760" alt="Notas em pastas, com uma pasta de segredos trancada">
+
+As notas ficam em pastas que funcionam como as dos [mapas](#mapas): entrar, voltar, **Organizar**, **Renomear** e a busca em todas. Criar uma nota com a pasta aberta já guarda ela ali. Enquanto nenhuma nota tem etiqueta ou pasta, a tela é uma lista simples. Para começar a primeira pasta, abra uma nota e escreva em **Pasta**.
+
+**Ver em lista** mostra tudo numa lista só. O aplicativo lembra essa escolha neste computador.
+
+**Cadeado:** entre numa pasta e clique em **Colocar cadeado**. Ela passa a abrir só no segundo clique e tranca de novo quando você sai. Serve para ninguém ver sem querer enquanto você mostra a tela.
+
+- O cadeado **não é uma senha**: qualquer pessoa no seu computador abre a pasta com dois cliques, e os arquivos continuam legíveis.
+- A busca, a lista simples e as janelas de escolher dizem quantas notas estão trancadas. Elas só aparecem se você clicar em **Mostrar mesmo assim**.
+- O nome da pasta continua à vista. Uma nota trancada que você ligou a outra página também aparece nas ligações dela.
+
 ## Trilha sonora
 
+<img src="fotos/discos.webp" width="760" alt="Um disco da trilha sonora fora da capa, com as músicas do clima ao lado">
+
 Cole o link da música, do YouTube, do Spotify ou de outro site que comece com `https://`. O botão de tocar abre no seu navegador.
+
+As músicas ficam em **discos**, um para cada clima. Clique numa capa para ver as músicas dela e em **Trilha sonora**, ao lado do nome, para guardar o disco.
+
+- **De onde vem o clima:** é a primeira etiqueta da música, até você escrever outro em **Clima**, na página dela. Para mudar várias, use **Organizar**.
+- **Sessões viram filtro:** uma etiqueta como "Sessão 01" não cria disco. Ela aparece em cima, para mostrar só as músicas daquela sessão.
+- **Ver em lista:** mostra todas as músicas de uma vez. O aplicativo lembra essa escolha neste computador.
+
+Enquanto nenhuma música tem clima, a tela é uma lista simples.
 
 ## Mudar a aparência
 

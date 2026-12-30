@@ -64,7 +64,7 @@ export function vWorld(v: unknown): World {
   return drop({
     ...vWorldNew(o), id: vId(o.id), created: num(o.created, 'data'),
     calendar: opt(o.calendar, vCalendar), events: opt(o.events, (l) => list(l, 'acontecimentos', evento)), threats: opt(o.threats, (l) => list(l, 'ameaças', ameaca)),
-    mysteries: opt(o.mysteries, (l) => list(l, 'mistérios', misterio)), handouts: opt(o.handouts, (l) => list(l, 'cartas', entrega)),
+    mysteries: opt(o.mysteries, (l) => list(l, 'mistérios', misterio)), handouts: opt(o.handouts, (l) => list(l, 'cartas', entrega)), locks: opt(o.locks, (l) => list(l, 'cadeados', name)),
     board: opt(o.board, (b) => Object.fromEntries(list(Object.entries(obj(b, 'quadro')), 'quadro', (e) => { const [k, p] = e as [string, unknown]; return [vId(k), Array.isArray(p) && p.length === 2 ? [num(p[0], 'quadro'), num(p[1], 'quadro')] : bad('quadro')] as [string, [number, number]] })))
   })
 }

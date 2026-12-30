@@ -16,7 +16,7 @@ import { Anotar } from './pecas/Anotar'
 import { TelaDosJogadores } from './mostrar'
 import { Livro } from './telas/Livro'
 import { flushNow, formAberto, img, mayLeave, plain, saveWorldNow, saveWorldSoon, useStore, WorldStore } from './estado'
-import { Area, Face, ImageDrop, Modal, search } from './pecas/pecas'
+import { Area, Face, ImageDrop, Modal, search, useTrancadas } from './pecas/pecas'
 import { Icone } from './pecas/Icone'
 import type { Nome } from './icones'
 import { Janela, Salvo } from './pecas/Janela'
@@ -24,7 +24,7 @@ import { useVivo, Vivo } from './pecas/Vivo'
 import { Mundos, remember, ThemePick } from './telas/Mundos'
 import { colorVars } from './temas/cor'
 import { Card, Lista } from './telas/Lista'
-import { Mapas } from './telas/Mapas'
+import { Pastas, PastasOuLista } from './telas/Pastas'
 import { Item } from './telas/Item'
 import { Mesa } from './telas/Mesa'
 import { Lore } from './telas/Lore'
@@ -113,7 +113,7 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
       <Vivo on={alive} />
       <main className="main">
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
-          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && (r.kind === 'mapa' ? <Mapas pasta={r.pasta} /> : <Lista kind={r.kind} />)}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas />}{r.view === 'entregas' && <Entregas />}{r.view === 'cena' && r.id && <Cena key={r.id} id={r.id} />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
+          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && (r.kind === 'mapa' ? <Pastas kind="mapa" pasta={r.pasta} /> : r.kind === 'nota' || r.kind === 'musica' ? <PastasOuLista kind={r.kind} pasta={r.pasta} /> : <Lista kind={r.kind} />)}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas />}{r.view === 'entregas' && <Entregas />}{r.view === 'cena' && r.id && <Cena key={r.id} id={r.id} />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
           {r.view === 'item' && (e ? <Item e={e} /> : <p className="mute">Isso não existe mais.</p>)}{r.view === 'mesa' && e && <Mesa e={e} />}
         </div>
       </main>
@@ -133,12 +133,13 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
 function Busca({ onClose }: { onClose: () => void }) {
   const s = useStore()
   const [q, setQ] = useState('')
-  const found = useMemo(() => (q.trim() ? search(s.ents, q).slice(0, 40) : []), [q, s.ents])
+  const [todos, aviso] = useTrancadas(useMemo(() => (q.trim() ? search(s.ents, q) : []), [q, s.ents]))
+  const found = todos.slice(0, 40)
   const c = useComp()
   useEffect(() => c.load(), [c])
   const fichas = useMemo(() => (q.trim().length > 1 ? acharFichas(c.fichas, q).slice(0, 25) : []), [q, c.fichas])
   const go = (e: Entity) => { onClose(); s.open(e.id) }
-  return <Modal title="Procurar no mundo" onClose={onClose}><input className="input" autoFocus placeholder="Nome ou qualquer palavra" aria-label="Procurar" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && found[0] && go(found[0])} /><div className="opts">{found.map((e) => <button key={e.id} onClick={() => go(e)}><Face e={e} /><span>{e.name}<small>{sectionOf(e.kind).one}</small></span></button>)}{fichas.map((f) => <button key={f.cat + '/' + f.id} onClick={() => { onClose(); s.go({ view: 'ficha', id: f.cat + '/' + f.id }) }}><span className="face vazio" aria-hidden><Icone n="compendio" /></span><span>{f.name}<small>{c.acervo.cats.find((x) => x.id === f.cat)?.one} · {f.source}</small></span></button>)}{q.trim() && !found.length && !fichas.length && <p className="mute">Nada encontrado.</p>}</div></Modal>
+  return <Modal title="Procurar no mundo" onClose={onClose}><input className="input" autoFocus placeholder="Nome ou qualquer palavra" aria-label="Procurar" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && found[0] && go(found[0])} /><div className="opts">{aviso}{found.map((e) => <button key={e.id} onClick={() => go(e)}><Face e={e} /><span>{e.name}<small>{sectionOf(e.kind).one}</small></span></button>)}{fichas.map((f) => <button key={f.cat + '/' + f.id} onClick={() => { onClose(); s.go({ view: 'ficha', id: f.cat + '/' + f.id }) }}><span className="face vazio" aria-hidden><Icone n="compendio" /></span><span>{f.name}<small>{c.acervo.cats.find((x) => x.id === f.cat)?.one} · {f.source}</small></span></button>)}{q.trim() && !found.length && !fichas.length && !aviso && <p className="mute">Nada encontrado.</p>}</div></Modal>
 }
 function Inicio() {
   const s = useStore()

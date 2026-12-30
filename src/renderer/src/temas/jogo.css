@@ -25,3 +25,5 @@
 [data-theme='jogo'] :is(select option,.sugestoes li){font-style:italic;transition:transform .14s,background-color .12s}[data-theme='jogo'] :is(select option:is(:hover,:focus-visible,:checked),.sugestoes li:is(:hover,[data-at],[aria-selected=true])){transform:translateX(6px);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 /* Pasta: painel inclinado que acende */
 [data-theme='jogo'] .pasta{--p-tras:#17307c;--p-frente:#0e2160;--p-tx:#eff4ff;--p-r:2px;transform:skewX(-4deg)}[data-theme='jogo'] .pasta .frente{border:1px solid #3c62c4;border-left:5px solid var(--hi);font-style:italic}[data-theme='jogo'] .pasta:is(:hover,:focus-visible) .frente{border-color:var(--hi);box-shadow:0 0 22px #5ff0e277}
+/* Disco: capa de borda acesa, sem inclinar, para o vinil continuar redondo */
+[data-theme='jogo']{--d-l:.38;--d-c:.13;--d-r:2px}[data-theme='jogo'] .d-capa{border:1px solid #3c62c4;border-left:5px solid var(--hi);font-style:italic}[data-theme='jogo'] .disco:is(:hover,:focus-visible) .d-capa{border-color:var(--hi);box-shadow:0 0 22px #5ff0e277}

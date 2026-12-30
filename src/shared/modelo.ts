@@ -46,7 +46,7 @@ export interface Entity {
   recap?: string
   /** Mapa */
   pins?: Pin[]
-  /** Em que pasta da tela de mapas ele fica. Sem isso vale a primeira etiqueta; vazio é "Sem pasta" */
+  /** Mapa, nota ou música: em que pasta (ou clima) fica. Sem isso vale a primeira etiqueta; vazio é "Sem pasta" */
   pasta?: string
   /** Mapa preparado para o Foundry: grade, paredes e luzes */
   cena?: Cena
@@ -70,6 +70,8 @@ export interface World {
   threats?: Ameaca[]
   mysteries?: Misterio[]
   handouts?: Entrega[]
+  /** Pastas de notas com cadeado, pelo nome sem acento nem maiúscula */
+  locks?: string[]
 }
 
 export interface Section { kind: Kind; label: string; one: string; add: string; icon: Kind; fields: { label: string; hint: string }[] }
@@ -145,19 +147,35 @@ export function fromFile(text: string): Entity {
   }
 }
 
-export const pastaDoMapa = (e: Entity) => (e.pasta ?? e.tags[0] ?? '').trim()
-export interface PastaDeMapas { key: string; nome: string; itens: Entity[] }
-/** Os mapas separados em pastas, em ordem. Acento e maiúscula não criam pasta nova, e "Sem pasta" (key vazia) fica no fim. */
-export function pastasDeMapas(ents: Entity[]): PastaDeMapas[] {
-  const m = new Map<string, PastaDeMapas>()
+/** As seções que se organizam em pastas. Na trilha, a pasta é o clima e aparece como disco. */
+export type ComPasta = 'mapa' | 'musica' | 'nota'
+export const temPasta = (k: Kind): k is ComPasta => k === 'mapa' || k === 'musica' || k === 'nota'
+export const eSessao = (etiqueta: string) => /^sessao\b/.test(fold(etiqueta.trim()))
+/** A escolhida pela pessoa ou, sem escolha, a primeira etiqueta. Na trilha, "Sessão 01" diz quando tocar e não que clima tem: não conta. */
+export const pastaDoItem = (e: Entity) => (e.pasta ?? (e.kind === 'musica' ? e.tags.find((t) => !eSessao(t)) : e.tags[0]) ?? '').trim()
+export interface Pasta { key: string; nome: string; itens: Entity[] }
+/** Os itens de uma seção separados em pastas, em ordem. Acento e maiúscula não criam pasta nova, e os sem pasta (key vazia) ficam no fim. */
+export function pastasDe(ents: Entity[], kind: ComPasta): Pasta[] {
+  const m = new Map<string, Pasta>()
   for (const e of ents) {
-    if (e.kind !== 'mapa') continue
-    const nome = pastaDoMapa(e), key = fold(nome), p = m.get(key)
+    if (e.kind !== kind) continue
+    const nome = pastaDoItem(e), key = fold(nome), p = m.get(key)
     if (p) p.itens.push(e)
-    else m.set(key, { key, nome: nome || 'Sem pasta', itens: [e] })
+    else m.set(key, { key, nome: nome || (kind === 'musica' ? 'Sem clima' : 'Sem pasta'), itens: [e] })
   }
   return [...m.values()].sort((a, b) => Number(!a.key) - Number(!b.key) || a.nome.localeCompare(b.nome, 'pt-BR'))
 }
+
+/** Cadeado nas pastas de notas: só discrição, para nada aparecer sem querer. O arquivo continua legível. */
+export const temCadeado = (w: Pick<World, 'locks'>, key: string) => !!key && !!w.locks?.includes(key)
+export const comCadeado = (w: Pick<World, 'locks'>, e: Entity) => e.kind === 'nota' && temCadeado(w, fold(pastaDoItem(e)))
+export function porCadeado(locks: string[] | undefined, key: string, on: boolean): string[] | undefined {
+  const l = (locks ?? []).filter((x) => x !== key)
+  if (on && key) l.push(key)
+  return l.length ? l : undefined
+}
+/** Ao mudar o nome da pasta, o cadeado vai junto. Se ela se junta a outra, basta uma das duas ter. */
+export const levarCadeado = (w: Pick<World, 'locks'>, de: string, para: string) => (de !== para && temCadeado(w, de) ? porCadeado(porCadeado(w.locks, de, false), para, true) : w.locks)
 
 /** Troca de quem sabe: liga ou desliga um PJ; com todos ligados vira "mesa toda" */
 export function toggleWho(w: Who, pj: string, all: string[]): Who {

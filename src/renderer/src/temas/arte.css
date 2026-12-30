@@ -17,3 +17,4 @@
 [data-theme='arte'] :is(select option:checked,.sugestoes li[aria-selected=true]){box-shadow:inset 3px 0 var(--btn)}
 /* A pasta dos sem pasta é sólida: o vidro deixaria os mapas aparecerem pela frente */
 [data-theme='arte'] .pasta.solta{--p-t:#2f383d;--p-frente:#20272b}
+[data-theme='arte'] .disco:is(:hover,:focus-visible) .d-capa{box-shadow:0 0 0 2px var(--hi),0 14px 30px #0009}

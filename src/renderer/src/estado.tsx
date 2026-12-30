@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { blank, freeId, playedMs, type Entity, type Kind, type World } from '@shared/modelo'
+import { blank, fold, freeId, pastaDoItem, playedMs, type Entity, type Kind, type World } from '@shared/modelo'
 
-export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore' | 'compendio' | 'ficha' | 'livro' | 'geradores' | 'relacoes' | 'calendario' | 'pistas' | 'entregas' | 'cena'; kind?: Kind; id?: string; page?: number; /** Pasta aberta na tela de mapas */ pasta?: string }
+export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore' | 'compendio' | 'ficha' | 'livro' | 'geradores' | 'relacoes' | 'calendario' | 'pistas' | 'entregas' | 'cena'; kind?: Kind; id?: string; page?: number; /** Pasta aberta nos mapas, nas notas ou na trilha */ pasta?: string }
 export interface Store {
   world: World
   setWorld: (w: World) => void
@@ -12,6 +12,9 @@ export interface Store {
   go: (r: Route) => void
   open: (id: string) => void
   back?: () => void
+  /** A pasta com cadeado que está aberta agora. Tranca de novo quando a pessoa sai dela. */
+  livre?: string
+  destrancar: (pasta: string) => void
   /** Muda na tela na hora e grava sozinho logo depois */
   change: (id: string, how: Partial<Entity> | ((e: Entity) => Partial<Entity>)) => void
   create: (kind: Kind, name: string, extra?: Partial<Entity>) => Entity
@@ -159,13 +162,21 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
     try { return await window.api.addImage(world.id, name, new Uint8Array(await file.arrayBuffer())) } catch (e) { say(plain(e), true); return undefined }
   }, [world.id, say])
 
+  const [livre, destrancar] = useState<string>()
+  const rota = trail[trail.length - 1]
+  useEffect(() => {
+    if (livre === undefined) return
+    const e = rota.view === 'item' ? live.current.get(rota.id ?? '') : undefined
+    if (!(rota.view === 'lista' && rota.kind === 'nota' && rota.pasta === livre) && !(e?.kind === 'nota' && fold(pastaDoItem(e)) === livre)) destrancar(undefined)
+  }, [rota, livre])
+
   const store = useMemo<Store>(() => {
     const map = new Map(ents.map((e) => [e.id, e]))
     return {
-      world, setWorld, ents, get: (id) => (id ? map.get(id) : undefined), pjs: ents.filter((e) => e.pj && e.kind === 'personagem'), route: trail[trail.length - 1], go, open: (id) => go({ view: 'item', id }),
+      world, setWorld, ents, get: (id) => (id ? map.get(id) : undefined), pjs: ents.filter((e) => e.pj && e.kind === 'personagem'), route: trail[trail.length - 1], livre, destrancar, go, open: (id) => go({ view: 'item', id }),
       back: trail.length > 1 ? () => { const id = draft.current?.id; guard(() => setTrail((t) => (t.length > 1 && (!id || t[t.length - 1].id === id) ? t.slice(0, -1) : t))) } : undefined, flush: async () => { await saveWorldNow(); await flush(); if (queue.current.size) throw new Error('Ainda há mudanças que não consegui salvar') }, change, create, start, draft: draftId, saveDraft, asking: asking ? { stay: () => setAsking(null), drop: () => { setAsking(null); dropDraft(false); asking() }, keep: () => { setAsking(null); saveDraft(); asking() } } : undefined, move, remove, addImage, say, status, retry: () => void flush()
     }
-  }, [world, setWorld, ents, trail, status, draftId, asking, dropDraft, guard, start, saveDraft, go, change, create, move, remove, addImage, say, flush])
+  }, [world, setWorld, ents, trail, livre, status, draftId, asking, dropDraft, guard, start, saveDraft, go, change, create, move, remove, addImage, say, flush])
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }
 /** Gravação pendente do mundo aberto (usada ao fechar a janela) */

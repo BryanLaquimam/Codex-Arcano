@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { fold, sectionOf, toggleWho, type Entity, type Kind, type Who } from '@shared/modelo'
+import { comCadeado, fold, pastaDoItem, sectionOf, toggleWho, type Entity, type Kind, type Who } from '@shared/modelo'
 import { formAberto, useStore } from '../estado'
 import { Foto } from './Foto'
 import { Icone } from './Icone'
@@ -46,6 +46,20 @@ export const search = (all: Entity[], q: string) => {
   const rank = (e: Entity) => { const n = fold(e.name); return n.startsWith(f) ? 0 : n.includes(f) ? 1 : fold(e.subtitle + ' ' + e.tags.join(' ')).includes(f) ? 2 : fold(e.fields.map((x) => x.value).join(' ') + e.facts.map((x) => x.text).join(' ') + e.body + (e.scenes ?? []).map((x) => x.title + x.notes).join(' ')).includes(f) ? 3 : 9 }
   return all.map((e) => [rank(e), e] as const).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, 'pt-BR')).map(([, e]) => e)
 }
+/** Tira da lista as notas de pasta trancada e devolve o aviso que diz quantas são. Só aparecem se a pessoa pedir. */
+export function useTrancadas(l: Entity[]): [Entity[], ReactNode] {
+  const s = useStore()
+  const [ver, setVer] = useState(false)
+  const presa = (e: Entity) => comCadeado(s.world, e) && fold(pastaDoItem(e)) !== s.livre
+  const { locks } = s.world
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const soltas = useMemo(() => (locks?.length ? l.filter((e) => !presa(e)) : l), [l, locks, s.livre])
+  const n = l.length - soltas.length
+  // Limpou a busca: a próxima volta a avisar
+  useEffect(() => { if (!n) setVer(false) }, [n])
+  if (!n || ver) return [l, null]
+  return [soltas, <p className="trancadas mute"><Icone n="segredo" /><span>{n === 1 ? '1 nota está' : `${n} notas estão`} em pasta com cadeado.</span><button className="link" onClick={() => setVer(true)}>Mostrar mesmo assim</button></p>]
+}
 /** Escolher alguma coisa do mundo pelo nome, ou criar na hora */
 export function Pick({ label, kinds, skip = [], create, onPick }: { label: string; kinds?: Kind[]; skip?: string[]; create?: Kind; onPick: (e: Entity) => void }) {
   const s = useStore()
@@ -58,7 +72,8 @@ export function Pick({ label, kinds, skip = [], create, onPick }: { label: strin
     window.addEventListener('pointerdown', out)
     return () => window.removeEventListener('pointerdown', out)
   }, [open])
-  const found = useMemo(() => (open ? search(s.ents.filter((e) => (!kinds || kinds.includes(e.kind)) && !skip.includes(e.id)), q).slice(0, 30) : []), [open, q, s.ents, kinds, skip])
+  const [todos, aviso] = useTrancadas(useMemo(() => (open ? search(s.ents.filter((e) => (!kinds || kinds.includes(e.kind)) && !skip.includes(e.id)), q) : []), [open, q, s.ents, kinds, skip]))
+  const found = todos.slice(0, 30)
   const done = (e: Entity) => { onPick(e); setOpen(false); setQ('') }
   const fresh = create && q.trim() && !found.some((e) => fold(e.name) === fold(q.trim()))
   return (
@@ -68,9 +83,10 @@ export function Pick({ label, kinds, skip = [], create, onPick }: { label: strin
         <div className="pop" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false) } if (e.key === 'Enter' && found[0]) { e.preventDefault(); done(found[0]) } }}>
           <input className="input" autoFocus placeholder="Procurar…" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="opts">
+            {(q.trim() || !found.length) && aviso}
             {found.map((e) => <button key={e.id} onClick={() => done(e)}><Face e={e} /><span>{e.name}<small>{sectionOf(e.kind).one}</small></span></button>)}
             {fresh && <button onClick={() => done(s.create(create, q.trim()))}><span>Criar "{q.trim()}"<small>{sectionOf(create).one}</small></span></button>}
-            {!found.length && !fresh && <p className="mute">Nada com esse nome.</p>}
+            {!found.length && !fresh && !aviso && <p className="mute">Nada com esse nome.</p>}
           </div>
         </div>
       )}
