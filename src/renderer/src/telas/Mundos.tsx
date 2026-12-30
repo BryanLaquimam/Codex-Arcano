@@ -5,6 +5,7 @@ import { img, plain } from '../estado'
 import { Atualizar } from '../pecas/Atualizar'
 import { Confirm, Modal } from '../pecas/pecas'
 import { Icone } from '../pecas/Icone'
+import { TrazerPasta } from '../pecas/Pasta'
 import { Janela } from '../pecas/Janela'
 import { useVivo, Vivo } from '../pecas/Vivo'
 import { themeOf, THEMES } from '../temas'
@@ -31,6 +32,7 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
   const [cover, setCover] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [look, setLook] = useState(false)
+  const [folder, setFolder] = useState(false)
   const [alive, setAlive] = useVivo()
   const [fixed, setFixed] = useState(() => localStorage.getItem(LOBBY) ?? '')
   const fix = (t: string) => { localStorage.setItem(LOBBY, t); setFixed(t) }
@@ -56,7 +58,7 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
     <div className={`app lobby${alive ? '' : ' parado'}`} data-theme={theme} style={{ ...colorVars(last?.color ?? '#d9a441'), '--capa': last?.cover ? `url("${img(last.id, last.cover)}")` : 'none' } as CSSProperties}>
     <Vivo on={alive} />
     <main className="main mundos">
-      <header><div className="logo"><img src={logo} alt="" /><h1>{worlds.length ? 'Seus mundos' : 'Codex Arcano'}</h1></div><div className="chips"><button className="btn" onClick={() => setLook(true)}><Icone n="aparencia" />Aparência</button><button className="btn" disabled={busy} onClick={() => void bring()}><Icone n="pasta" />Trazer mundo</button>{worlds.length > 0 && <button className="btn primary" onClick={() => setMaking(true)}><Icone n="mais" />Criar mundo</button>}</div></header>
+      <header><div className="logo"><img src={logo} alt="" /><h1>{worlds.length ? 'Seus mundos' : 'Codex Arcano'}</h1></div><div className="chips"><button className="btn" onClick={() => setLook(true)}><Icone n="aparencia" />Aparência</button><button className="btn" disabled={busy} onClick={() => void bring()}><Icone n="pasta" />Trazer mundo</button><button className="btn" onClick={() => setFolder(true)}><Icone n="pasta" />Trazer uma pasta</button>{worlds.length > 0 && <button className="btn primary" onClick={() => setMaking(true)}><Icone n="mais" />Criar mundo</button>}</div></header>
       {worlds.length === 0 ? (
         <div className="zero"><h2>Todo mundo começa com um nome.</h2><p>Crie o primeiro e vá colocando gente, lugares e histórias dentro dele. Fica tudo guardado só neste computador.</p><button className="btn primary big" onClick={() => setMaking(true)}>Criar meu primeiro mundo</button></div>
       ) : (
@@ -70,6 +72,7 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
         </div>
       )}
       <Atualizar />
+      {folder && <TrazerPasta worlds={worlds} say={say} onClose={() => setFolder(false)} onDone={(n) => { setFolder(false); void reload(); onOpen(n) }} />}
       {making && (
         <Modal title="Criar mundo" onClose={() => setMaking(false)} wide>
           <form onSubmit={(e) => { e.preventDefault(); if (w.name.trim() && !busy) void make() }}>

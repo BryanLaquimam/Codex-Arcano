@@ -2,6 +2,7 @@ import type { Categoria, Ficha, Livro } from './compendio'
 import type { Linha, Paginas } from './livro'
 import type { Mostra } from './mostrar'
 import { PAPEIS, type Ameaca, type Calendario, type Data, type Entrega, type Evento, type Misterio, type Papel } from './tempo'
+import type { Decisao } from './pasta'
 import { isKind, LACOS, SECTIONS, type Laco, type Entity, type World } from './modelo'
 
 /**
@@ -122,4 +123,6 @@ export function imageExt(b: Uint8Array): string | null {
   if (s(4, 4) === 'ftyp' && /avi[fs]/.test(s(8, 4))) return 'avif'
   return null
 }
+/** O que a pessoa conferiu da pasta: só números da lista que o sistema mesmo fez */
+export const vDecisoes = (v: unknown): Decisao[] => list(v, 'lista', (x) => { const o = obj(x, 'arquivo'); return drop({ i: int(o.i, 'arquivo', 0, 5000), name: name(o.name).trim() || 'Sem nome', kind: opt(o.kind, vKind), de: opt(o.de, (d) => int(d, 'arquivo', 0, 5000)) }) })
 export const ALL_KINDS = SECTIONS.map((s) => s.kind)

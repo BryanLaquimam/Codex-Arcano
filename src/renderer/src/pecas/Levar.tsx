@@ -55,21 +55,21 @@ export function SalvarMundo({ onClose }: { onClose: () => void }) {
   const s = useStore()
   const c = useComp()
   useEffect(() => c.load(), [c])
-  const [who, setWho] = useState<'tudo' | 'jogadores'>('tudo')
+  const [who, setWho] = useState<'tudo' | 'jogadores' | 'comum'>('tudo')
   const [pdf, setPdf] = useState(false)
   const l = useMemo(() => s.ents.filter((e) => podeIr(e) && e.id !== s.draft), [s.ents, s.draft])
   const [ids, setIds] = useState(() => new Set(l.filter(conhecido).map((e) => e.id)))
   const [busy, setBusy] = useState(false)
   const save = async () => {
     setBusy(true)
-    try { await s.flush(); if (await window.api.saveWorldFile(s.world.id, who === 'tudo' ? { livros: pdf } : { jogadores: [...ids] })) { s.say('Mundo salvo em um arquivo'); onClose() } else setBusy(false) } catch (e) { s.say(plain(e), true); setBusy(false) }
+    try { await s.flush(); if (who === 'comum') { if (await window.api.savePlain(s.world.id, pdf)) { s.say('Pasta criada'); onClose() } else setBusy(false) } else if (await window.api.saveWorldFile(s.world.id, who === 'tudo' ? { livros: pdf } : { jogadores: [...ids] })) { s.say('Mundo salvo em um arquivo'); onClose() } else setBusy(false) } catch (e) { s.say(plain(e), true); setBusy(false) }
   }
   return (
-    <Modal title="Salvar o mundo em um arquivo" wide onClose={() => !busy && onClose()}>
-      <div className="filtros"><button aria-pressed={who === 'tudo'} onClick={() => setWho('tudo')}>Tudo, com segredos</button><button aria-pressed={who === 'jogadores'} onClick={() => setWho('jogadores')}>Só o que os jogadores sabem</button></div>
-      {who === 'tudo' ? <><p>Para guardar uma cópia ou abrir em outro computador. Leva tudo: segredos, sessões, imagens e o compêndio.</p>{c.acervo.books.length > 0 && <label className="check"><input type="checkbox" checked={pdf} onChange={(e) => setPdf(e.target.checked)} /> Levar os livros em PDF <small className="mute">(só para você, não passe adiante)</small></label>}</>
+    <Modal title="Levar o mundo" wide onClose={() => !busy && onClose()}>
+      <div className="filtros"><button aria-pressed={who === 'tudo'} onClick={() => setWho('tudo')}>Tudo, com segredos</button><button aria-pressed={who === 'jogadores'} onClick={() => setWho('jogadores')}>Só o que os jogadores sabem</button><button aria-pressed={who === 'comum'} onClick={() => setWho('comum')}>Pasta comum</button></div>
+      {who !== 'jogadores' ? <><p>{who === 'tudo' ? 'Um arquivo só, para guardar uma cópia ou abrir em outro computador com o Codex Arcano. Leva tudo: segredos, sessões, imagens e o compêndio.' : 'Uma pasta com os textos e as imagens separados por seção, para abrir no Obsidian, no Bloco de Notas ou onde quiser. Vai tudo, com segredos. Para guardar uma cópia fiel do mundo, use a primeira opção.'}</p>{c.acervo.books.length > 0 && <label className="check"><input type="checkbox" checked={pdf} onChange={(e) => setPdf(e.target.checked)} /> Levar os livros em PDF <small className="mute">(só para você, não passe adiante)</small></label>}</>
         : <><p>Escolha quem e o que os jogadores já conhecem. De cada um vão o nome, a imagem, a aparência e o que está marcado como <b>A mesa sabe</b>. Textos livres, notas, sessões, pistas, ameaças e cartas não vão.</p><div className="escolhe">{l.map((e) => <label className="check" key={e.id}><input type="checkbox" checked={ids.has(e.id)} onChange={(x) => { const n = new Set(ids); if (x.target.checked) n.add(e.id); else n.delete(e.id); setIds(n) }} /> {e.name} <small className="mute">{sectionOf(e.kind).one}</small></label>)}</div></>}
-      <footer><button className="btn" disabled={busy} onClick={onClose}>Cancelar</button><button className="btn primary" disabled={busy} onClick={() => void save()}><Icone n="feito" />{busy ? 'Salvando…' : 'Salvar arquivo'}</button></footer>
+      <footer><button className="btn" disabled={busy} onClick={onClose}>Cancelar</button><button className="btn primary" disabled={busy} onClick={() => void save()}><Icone n="feito" />{busy ? 'Salvando…' : who === 'comum' ? 'Escolher onde criar' : 'Salvar arquivo'}</button></footer>
     </Modal>
   )
 }

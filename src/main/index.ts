@@ -10,7 +10,9 @@ import { Biblioteca } from './biblioteca'
 import { guardarMundo, trazerMundo } from './pacote'
 import type { Mostra } from '@shared/mostrar'
 import { SRD, SRD_KINDS, type SrdId, type SrdKind } from '@shared/importar'
-import { imageExt, vBook, vCats, vEntity, vMostra, vFicha, vFichas, vIds, vPages, vId, vImage, vKind, vUrl, vWorld, vWorldNew } from '@shared/validar'
+import { imageExt, vBook, vCats, vEntity, vMostra, vFicha, vFichas, vIds, vPages, vId, vImage, vKind, vUrl, vWorld, vWorldNew, vDecisoes } from '@shared/validar'
+import { pastaComum } from './comum'
+import { caminho, olharPasta, trazerPasta, type Pasta } from './pasta'
 
 // Sem servidor e sem porta aberta: a tela só fala com o sistema por estes canais, dentro deste processo.
 protocol.registerSchemesAsPrivileged([{ scheme: 'mundo', privileges: { standard: true, secure: true } }])
@@ -27,6 +29,8 @@ let win: BrowserWindow | null = null
 let lib: Biblioteca
 let comp: Compendio
 const MAX_PDF = 400 * 1024 * 1024
+let pasta: Pasta | null = null
+const aberta = (): Pasta => { if (!pasta) throw new Error('Escolha a pasta de novo'); return pasta }
 
 /** Só a nossa página, na janela principal, pode pedir alguma coisa */
 const trusted = (url: string) => (DEV ? new URL(url).origin === new URL(DEV).origin : url.split(/[?#]/)[0] === PAGE)
@@ -167,6 +171,27 @@ function routes(): void {
   handle('mundos:trazer', async () => {
     const r = await dialog.showOpenDialog(win!, { title: 'Trazer um mundo', properties: ['openFile'], filters: [{ name: 'Mundo do Codex Arcano', extensions: ['codex'] }] })
     return r.canceled || !r.filePaths[0] ? null : trazerMundo(lib, r.filePaths[0])
+  })
+  // Uma pasta qualquer: o caminho fica só deste lado, e a tela decide pela lista
+  handle('pasta:escolher', async () => {
+    const r = await dialog.showOpenDialog(win!, { title: 'Escolher a pasta da campanha', properties: ['openDirectory'] })
+    if (r.canceled || !r.filePaths[0]) return null
+    pasta = await olharPasta(r.filePaths[0], lib.root, MAX_IMAGE, MAX_PDF)
+    return { nome: pasta.nome, achados: pasta.achados }
+  })
+  handle('pasta:ver', (i) => fs.readFile(caminho(aberta(), i, 'imagem')))
+  handle('pasta:livro', (i) => fs.readFile(caminho(aberta(), i, 'livro')))
+  handle('pasta:trazer', (l, d) => {
+    const o = (d ?? {}) as { id?: unknown; novo?: unknown }
+    return trazerPasta(lib, aberta(), vDecisoes(l), o.id === undefined ? { novo: vWorldNew(o.novo) } : { id: vId(o.id) })
+  })
+  handle('pasta:largar', () => { pasta = null })
+  handle('mundos:comum', async (w, livros) => {
+    const id = vId(w)
+    const r = await dialog.showOpenDialog(win!, { title: 'Onde criar a pasta', buttonLabel: 'Criar aqui', properties: ['openDirectory', 'createDirectory'] })
+    if (r.canceled || !r.filePaths[0]) return false
+    shell.showItemInFolder(await pastaComum(lib, comp, id, r.filePaths[0], livros === true))
+    return true
   })
   handle('jogadores:abrir', (m) => players(vMostra(m)))
   handle('jogadores:fechar', () => jog?.close())

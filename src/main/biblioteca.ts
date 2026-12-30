@@ -1,4 +1,4 @@
-import { promises as fs, existsSync } from 'fs'
+import { constants, promises as fs, existsSync } from 'fs'
 import { basename, extname, join } from 'path'
 import { freeId, fromFile, isKind, SECTIONS, toFile, type Entity, type Kind, type World } from '@shared/modelo'
 
@@ -71,6 +71,16 @@ export class Biblioteca {
     await this.saveWorld(world)
     return world
   }
+  /** Guarda o lugar de um mundo que ainda está sendo montado: sem mundo.json ele não aparece na lista */
+  reserve(name: string): Promise<string> {
+    return this.turn(async () => { const id = freeId(name, (x) => existsSync(join(this.root, x))); await fs.mkdir(join(this.root, id), { recursive: true }); return id })
+  }
+  /** Todos os nomes de arquivo já usados no mundo, até os que não abrem */
+  async ids(world: string): Promise<Set<string>> {
+    const out = new Set<string>()
+    for (const { kind } of SECTIONS) for (const n of await fs.readdir(join(this.dir(world), kind)).catch(() => [])) out.add(n.replace(/\.md$/, ''))
+    return out
+  }
   saveWorld(w: World): Promise<void> {
     const path = join(this.dir(w.id), 'mundo.json')
     return this.turn(() => this.put(path, JSON.stringify(w, null, 2)))
@@ -125,6 +135,12 @@ export class Biblioteca {
   async addImage(world: string, name: string, ext: string, data: Uint8Array): Promise<string> {
     const n = await this.freeImage(world, name, ext.toLowerCase())
     await fs.writeFile(this.image(world, n), data, { flag: 'wx' })
+    return n
+  }
+  /** Cópia de uma imagem de fora, com a extensão que o conteúdo diz. Nunca por cima de outra. */
+  async bringImage(world: string, from: string, name: string, ext: string): Promise<string> {
+    const n = await this.freeImage(world, name, ext)
+    await fs.copyFile(from, this.image(world, n), constants.COPYFILE_EXCL)
     return n
   }
   async copyImage(world: string, from: string, name: string): Promise<string> {

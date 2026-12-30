@@ -3,6 +3,7 @@ import type { Acervo, Categoria, Ficha, Livro } from '../shared/compendio'
 import type { SrdId, SrdKind } from '../shared/importar'
 import type { Mostra } from '../shared/mostrar'
 import type { Paginas } from '../shared/livro'
+import type { Achado, Decisao } from '../shared/pasta'
 import type { Entity, Kind, World } from '../shared/modelo'
 
 type Soma = { added: number; repeated: number }
@@ -37,7 +38,15 @@ const api = {
   /** Devolvem false quando a pessoa desiste de escolher o lugar */
   saveText: (name: string, text: string) => call<boolean>('arquivo:texto', name, text),
   saveWorldFile: (w: string, o: { jogadores?: string[]; livros?: boolean }) => call<boolean>('mundos:arquivo', w, o),
+  /** Pasta com textos e imagens comuns, para abrir em qualquer programa */
+  savePlain: (w: string, livros: boolean) => call<boolean>('mundos:comum', w, livros),
   bringWorld: () => call<World | null>('mundos:trazer'),
+  /** A pasta escolhida fica guardada do outro lado; daqui só saem números da lista */
+  pickFolder: () => call<{ nome: string; achados: Achado[] } | null>('pasta:escolher'),
+  folderImage: (i: number) => call<Uint8Array<ArrayBuffer>>('pasta:ver', i),
+  folderBook: (i: number) => call<Uint8Array<ArrayBuffer>>('pasta:livro', i),
+  bringFolder: (l: Decisao[], to: { id: string } | { novo: Omit<World, 'id' | 'created'> }) => call<{ world: World; count: number; faltou: string[] }>('pasta:trazer', l, to),
+  dropFolder: () => call<void>('pasta:largar'),
   showPlayers: (m: Mostra) => call<void>('jogadores:abrir', m),
   closePlayers: () => call<void>('jogadores:fechar'),
   onPlayers: (cb: (open: boolean) => void) => { ipcRenderer.on('jogadores:aberta', (_, on: boolean) => cb(on)) },

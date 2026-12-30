@@ -9,6 +9,7 @@ import { Calendar } from './telas/Tempo'
 import { Entregas } from './telas/Entregas'
 import { Pistas } from './telas/Pistas'
 import { SalvarMundo } from './pecas/Levar'
+import { TrazerPasta } from './pecas/Pasta'
 import { Anotar } from './pecas/Anotar'
 import { TelaDosJogadores } from './mostrar'
 import { Livro } from './telas/Livro'
@@ -28,16 +29,16 @@ import { themeOf } from './temas'
 
 export function App() {
   const [worlds, setWorlds] = useState<World[] | null>(null)
-  const [cur, setCur] = useState<{ world: World; ents: Entity[] } | null>(null)
+  const [cur, setCur] = useState<{ world: World; ents: Entity[]; vez: number } | null>(null)
   const [toasts, setToasts] = useState<{ id: number; msg: string; bad?: boolean }[]>([])
   const say = useCallback((msg: string, bad?: boolean) => { const id = Math.random(); setToasts((t) => [...t.slice(-3), { id, msg, bad }]); window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), bad ? 7000 : 2500) }, [])
   const reload = useCallback(async () => { try { const r = await window.api.worlds(); setWorlds(r.worlds); r.problems.forEach((p) => say(p, true)) } catch (e) { setWorlds([]); say(plain(e), true) } }, [say])
   useEffect(() => { void reload(); window.api.onClosing(() => new Promise((done) => { if (formAberto.current) { say('Salve ou cancele a ficha aberta antes de fechar.', true); done(false) } else if (!mayLeave.current(() => { void flushNow.current().then(() => saveWorldNow()).then(() => window.api.close()) })) done(false) })) }, [reload, say])
-  const open = async (w: World) => { try { const r = await window.api.openWorld(w.id); r.problems.forEach((p) => say(p, true)); remember(w); setCur({ world: w, ents: r.entities }) } catch (e) { say(plain(e), true) } }
+  const open = async (w: World) => { try { const r = await window.api.openWorld(w.id); r.problems.forEach((p) => say(p, true)); remember(w); setCur({ world: w, ents: r.entities, vez: Date.now() }) } catch (e) { say(plain(e), true) } }
   const setWorld = useCallback((w: World) => { setCur((c) => (c ? { ...c, world: w } : c)); saveWorldSoon(w, (e) => say(`Não consegui salvar o mundo: ${plain(e)}`, true)) }, [say])
   return (
     <>
-      {cur ? <WorldStore key={cur.world.id} world={cur.world} setWorld={setWorld} initial={cur.ents} say={say}><CompStore><Shell onLeave={async () => { mayLeave.current(() => { void flushNow.current().then(() => saveWorldNow()).then(reload).then(() => setCur(null)) }) }} /></CompStore></WorldStore> : worlds && <Mundos worlds={worlds} reload={reload} onOpen={(w) => void open(w)} say={say} />}
+      {cur ? <WorldStore key={cur.world.id + cur.vez} world={cur.world} setWorld={setWorld} initial={cur.ents} say={say}><CompStore><Shell onReload={(w) => void open(w)} onLeave={async () => { mayLeave.current(() => { void flushNow.current().then(() => saveWorldNow()).then(reload).then(() => setCur(null)) }) }} /></CompStore></WorldStore> : worlds && <Mundos worlds={worlds} reload={reload} onOpen={(w) => void open(w)} say={say} />}
       <div className="toasts" role="status">{toasts.map((t) => <div key={t.id} className={t.bad ? 'bad' : ''}>{t.msg}</div>)}</div>
     </>
   )
@@ -58,13 +59,14 @@ const MENU: { id: string; label: string; icon: Nome; items: Secao[] }[] = [
   { id: 'mesa', label: 'Mesa', icon: 'espadas', items: ['sessao', 'nota', 'entregas', 'musica'] },
   { id: 'consulta', label: 'Consulta', icon: 'procurar', items: ['compendio', 'geradores'] }
 ]
-function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
+function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: (w: World) => void }) {
   const s = useStore()
   const { route: r, world } = s
   const [find, setFind] = useState(false)
   const [note, setNote] = useState(false)
   const [tv, setTv] = useState(false)
   const [pack, setPack] = useState(false)
+  const [folder, setFolder] = useState(false)
   const [look, setLook] = useState(false)
   const [alive, setAlive] = useVivo()
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setFind(true) } if (e.ctrlKey && e.key.toLowerCase() === 'j') { e.preventDefault(); if (!document.querySelector('dialog[open]')) setNote(true) } if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (s.draft) s.saveDraft() } if (e.altKey && e.key === 'ArrowLeft') s.back?.() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [s])
@@ -113,10 +115,11 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
       <Salvo status={s.status} />
       {s.asking && <Rascunho name={s.get(s.draft ?? '')?.name ?? ''} {...s.asking} />}
       {note && <Anotar onClose={() => setNote(false)} />}
+      {folder && <TrazerPasta here={world} worlds={[]} say={s.say} onClose={() => setFolder(false)} onDone={onReload} />}
       {pack && <SalvarMundo onClose={() => setPack(false)} />}
       {tv && <TelaDosJogadores onClose={() => setTv(false)} />}
       {find && <Busca onClose={() => setFind(false)} />}
-      {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><button className="btn" onClick={() => { setLook(false); setPack(true) }}><Icone n="pasta" />Salvar o mundo em um arquivo</button><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label></Modal>}
+      {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><div className="chips"><button className="btn" onClick={() => { setLook(false); setPack(true) }}><Icone n="feito" />Levar o mundo</button><button className="btn" onClick={() => { setLook(false); mayLeave.current(() => { void s.flush().then(() => setFolder(true)).catch((e) => s.say(plain(e), true)) }) }}><Icone n="pasta" />Trazer uma pasta</button></div><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label></Modal>}
     </div>
     </Janela>
   )
