@@ -42,7 +42,7 @@ kbd{font:12px var(--bf);border:1px solid var(--line);border-radius:4px;padding:0
 .input{width:100%;background:var(--pan2);border:1px solid var(--line);border-radius:var(--rad);padding:8px 12px}
 .input:focus{outline:2px solid var(--hi);outline-offset:-1px}
 .input.mini{width:76px;padding:4px 8px}.input.long{min-height:50vh;field-sizing:content;line-height:1.6;resize:vertical}.input.cor{height:42px;padding:4px}
-select.input{width:auto}select option{background:#fff;color:#222}
+select.input{width:auto}
 [data-theme]{color-scheme:dark;scrollbar-color:color-mix(in srgb,var(--mu) 60%,transparent) transparent}
 [data-theme='livro']{color-scheme:light}
 .logo{display:flex;align-items:center;gap:18px}.logo img{width:62px}
@@ -272,3 +272,18 @@ select.input{width:auto}select option{background:#fff;color:#222}
 .arvore{display:grid;gap:12px;margin-top:12px;max-height:50vh;overflow:auto}.arvore ul{list-style:none;margin:6px 0 0;padding-left:26px;display:grid;gap:6px}.arvore li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between}.arvore li>.avisos{flex-basis:100%}.arvore .face{width:52px;height:34px;border-radius:4px;flex:none}.arvore .check{display:flex;gap:8px;align-items:center;margin:0}
 @media(max-width:1000px){.cena .mesadecena{grid-template-columns:1fr}.ajustes{max-height:none}}
 .conexao{padding:12px 14px;margin-bottom:14px;border:1px solid var(--line);border-radius:var(--rad)}.conexao p{margin:8px 0 0}.conexao .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.conexao .check{margin:0}.conexao .codigo{font:600 34px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--hi);user-select:text}
+/* Listas de escolher: o próprio navegador cuida de teclado, foco e posição; o tema muda só estas variáveis (--l-*) */
+:where([data-theme]){--l-bg:var(--pan);--l-bd:var(--line);--l-rad:var(--rad);--l-on:var(--btn);--l-on-tx:var(--btn-tx);--l-hover:color-mix(in srgb,var(--hi) 20%,transparent);--l-item:6px;--l-sinal:"";--l-sombra:0 14px 34px #0007}
+select,::picker(select){appearance:base-select}
+select.input{display:inline-flex;align-items:center;gap:10px;cursor:pointer;white-space:nowrap;overflow:hidden;transition:border-color .16s}select.input:hover:not(:disabled),select.input:open{border-color:var(--hi)}select:disabled{opacity:.5;cursor:default}
+select::picker-icon{content:"";flex:none;width:8px;height:8px;margin:0 2px 0 auto;border:solid var(--hi);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}select:open::picker-icon{transform:translateY(2px) rotate(225deg)}
+::picker(select),.lista{padding:6px;margin:5px 0;max-height:min(330px,60vh);overflow:auto;background:var(--l-bg);color:var(--tx);border:1px solid var(--l-bd);border-radius:var(--l-rad);box-shadow:var(--l-sombra);scrollbar-width:thin;scrollbar-color:var(--l-bd) transparent}
+/* Só opacidade e posição: não obriga a página a se redesenhar */
+::picker(select),.lista{opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top;transition:opacity .16s,transform .2s cubic-bezier(.2,.8,.3,1),overlay .2s allow-discrete,display .2s allow-discrete}
+::picker(select):popover-open,.lista:popover-open{opacity:1;transform:none}
+@starting-style{::picker(select):popover-open,.lista:popover-open{opacity:0;transform:translateY(-8px) scale(.98)}}
+select option,.lista li{display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:var(--l-item);cursor:pointer;white-space:normal;transition:background-color .12s,color .12s}
+select option::checkmark{content:var(--l-sinal);order:1;margin-left:auto;font-size:.7em}
+select option:is(:hover,:focus-visible),.lista li:is(:hover,[data-at]){background:var(--l-hover);outline:0}select option:checked,.lista li[aria-selected=true]{background:var(--l-on);color:var(--l-on-tx);font-weight:600}select option:checked:focus-visible,.lista li[aria-selected=true][data-at]{outline:2px solid var(--hi);outline-offset:1px}select option:disabled{opacity:.5;cursor:default}
+.sugere{display:block}.lista{position:fixed;inset:auto;position-area:block-end span-inline-end;position-try-fallbacks:flip-block;width:anchor-size(width);list-style:none}
+@media(prefers-reduced-motion:reduce){::picker(select),select::picker-icon{transition:none}}

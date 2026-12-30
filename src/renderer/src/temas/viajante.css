@@ -29,3 +29,6 @@
 [data-theme='viajante'] .mundos>header{border-bottom:1px solid #d3bc8e77;padding-bottom:18px}[data-theme='viajante'] .mundos h1{color:var(--hi)}
 [data-theme='viajante'] .porta{aspect-ratio:auto;background:#ece5d8;border-radius:12px 12px 34px 12px;box-shadow:0 5px 20px #0f152966;transition:.18s}[data-theme='viajante'] .porta:is(:hover,:focus-visible){transform:translateY(-5px);box-shadow:0 0 0 3px #fff,0 0 30px #ecd09a99}[data-theme='viajante'] .porta>:is(img,.semcapa){display:grid;height:auto;aspect-ratio:16/9;border-radius:0 0 34px 0}[data-theme='viajante'] .porta:hover>img{scale:1}
 [data-theme='viajante'] .porta .nome{position:static;display:block;background:none;color:#5c6273;padding:13px 20px 17px}[data-theme='viajante'] .nome strong{color:#3b4255;font-size:28px}
+/* Lista: noite com fio dourado; o escolhido vira cartão creme com losango */
+[data-theme='viajante']{--l-bg:#232c46;--l-bd:#d3bc8e99;--l-rad:16px;--l-hover:#ffffff14;--l-item:99px;--l-sinal:"◆"}
+[data-theme='viajante'] select option::checkmark{color:#c59a4c}

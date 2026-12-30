@@ -217,6 +217,8 @@ O `.gitignore` já deixa de fora `.env`, chaves, o cofre e as pastas de mundos.
 
 O fundo animado é opcional: `pecas/Vivo.tsx` desenha 30 pontos (`.vivo i`) e um extra (`.vivo b`), e o CSS do tema decide o que eles viram. Anime só `transform` e `opacity`, que não pesam. O `Vivo.tsx` adianta essas animações a 30 quadros por segundo: soltas, elas acompanham a tela (144, 170 Hz) e fazem a janela inteira ser redesenhada o tempo todo.
 
+As listas de escolher são `<select>` comuns com `appearance: base-select`, então teclado, foco e posição continuam por conta do navegador. O visual vem das variáveis `--l-*`, em `base.css`: sem mudar nada, um tema novo já ganha listas com as cores dele. `--l-sinal` é o desenho ao lado do item escolhido. Para um campo de escrever com sugestões, use `pecas/Sugere.tsx`, que segue o mesmo estilo.
+
 A tela dos mundos (`telas/Mundos.tsx`) usa as mesmas classes, com `.lobby` no lugar do menu. Para um acabamento próprio nela, estilize `.porta` (a capa) e `.nome`.
 
 A barra de cima (`pecas/Janela.tsx`) é desenhada pelo aplicativo, com as cores `--faixa-bg` e `--faixa-tx` do tema. Os botões de minimizar, maximizar e fechar são do sistema e recebem as mesmas cores, por isso elas precisam ser sólidas.

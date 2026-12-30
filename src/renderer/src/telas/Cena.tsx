@@ -4,6 +4,7 @@ import type { Entity } from '@shared/modelo'
 import { sugerir } from '@shared/sugerir'
 import { img, plain, useStore } from '../estado'
 import { Icone } from '../pecas/Icone'
+import { Sugere } from '../pecas/Sugere'
 import { ImageDrop, Pick } from '../pecas/pecas'
 
 type Modo = 'mover' | 'parede' | 'caixa' | 'luz' | 'zona' | 'grade'
@@ -204,9 +205,8 @@ function Editor({ e, w, h }: { e: Entity; w: number; h: number }) {
             <label className="check"><input type="checkbox" checked={linhas} onChange={(x) => setLinhas(x.target.checked)} /> Mostrar a grade aqui</label>
           </details>
           <details open><summary>Onde fica</summary>
-            <datalist id="regioes">{usados('regiao').map((x) => <option key={x} value={x} />)}</datalist><datalist id="locais">{usados('local').map((x) => <option key={x} value={x} />)}</datalist>
-            <label>Região<input className="input" list="regioes" placeholder="Cidade, reino, planeta…" maxLength={100} value={c.regiao ?? ''} onChange={(x) => put({ regiao: x.target.value || undefined })} /></label>
-            <label>Local<input className="input" list="locais" placeholder="Taverna, castelo, nave…" maxLength={100} value={c.local ?? ''} onChange={(x) => put({ local: x.target.value || undefined })} /></label>
+            <label>Região<Sugere placeholder="Cidade, reino, planeta…" options={usados('regiao')} value={c.regiao ?? ''} onChange={(v) => put({ regiao: v.slice(0, 100) || undefined })} /></label>
+            <label>Local<Sugere placeholder="Taverna, castelo, nave…" options={usados('local')} value={c.local ?? ''} onChange={(v) => put({ local: v.slice(0, 100) || undefined })} /></label>
             <label>Tipo<select className="input" value={c.terreno ?? ''} onChange={(x) => put({ terreno: (x.target.value || undefined) as Terreno | undefined })}><option value="">Não dizer</option>{Object.entries(TERRENOS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
             <label className="check"><input type="checkbox" checked={!!c.proxima} onChange={(x) => put({ proxima: x.target.checked || undefined })} /> Usar na próxima sessão</label>
             <div>Outro andar de {c.andarDe && s.get(c.andarDe) ? <><b>{s.get(c.andarDe)!.name}</b> <button className="btn small" onClick={() => put({ andarDe: undefined, andar: undefined })}>Desligar</button><Num nome="Andar (1 é o de cima, -1 o porão)" v={c.andar ?? 1} onV={(andar) => put({ andar: Math.round(andar) })} /></> : <Pick label="Escolher o térreo" kinds={['mapa']} skip={[e.id, ...s.ents.filter((x) => x.cena?.andarDe).map((x) => x.id)]} onPick={(o) => put({ andarDe: o.id, andar: 1 })} />}</div>
