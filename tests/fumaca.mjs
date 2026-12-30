@@ -5,7 +5,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const [exe, folder, ...extra] = process.argv.slice(2)
-const app = spawn(exe, ['--remote-debugging-port=9377', ...extra], { stdio: ['ignore', 'pipe', 'pipe'] })
+// Fora do GitHub, nunca escreve na pasta de mundos de quem está testando
+const env = process.env.CI ? process.env : { ...process.env, CODEX_MUNDOS: folder }
+const app = spawn(exe, ['--remote-debugging-port=9377', ...extra], { env, stdio: ['ignore', 'pipe', 'pipe'] })
 let out = ''
 for (const s of [app.stdout, app.stderr]) s.on('data', (d) => (out += d))
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
