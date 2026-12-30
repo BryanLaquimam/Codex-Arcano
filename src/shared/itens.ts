@@ -67,5 +67,5 @@ export function oQueVai(e: Entity, origem: boolean): OQueVai {
 export function itemParaFoundry(e: Entity, w: Pick<World, 'id' | 'name'>, dnd: boolean, html: (md: string) => string, origem = false): DocFoundry {
   const v = oQueVai(e, origem)
   const f: Ficha = { id: '*' + e.id, cat: 'itens', name: e.name, fields: v.regras, source: `Item de ${w.name}`, updated: e.updated, text: [e.subtitle.trim(), ...v.textos, v.fatos.map((t) => '- ' + t.replace(/\n+/g, ' ')).join('\n')].filter(Boolean).join('\n\n') }
-  return { ...fichaParaFoundry(f, [{ id: 'itens', label: 'Itens do mundo', one: 'Item', fields: [] }], dnd, html, w.id), ...(e.image ? { foto: { nome: e.image } } : {}) }
+  return { ...fichaParaFoundry(f, [{ id: 'itens', label: 'Itens do mundo', one: 'Item', fields: [] }], dnd, html, w.id), aba: true, ...(e.image ? { foto: { nome: e.image } } : {}) }
 }

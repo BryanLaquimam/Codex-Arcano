@@ -12,6 +12,10 @@ import { propor } from '@shared/pasta'
 import { vEntity } from '@shared/validar'
 // @ts-expect-error módulo do Foundry, em JavaScript puro
 import { porFotos } from '../foundry/fotos.mjs'
+// @ts-expect-error módulo do Foundry, em JavaScript puro
+import { resumoDaImportacao } from '../foundry/fichas.mjs'
+// @ts-expect-error módulo do Foundry, em JavaScript puro
+import { guardarNaAba } from '../foundry/aba.mjs'
 
 const faz = (kind: Entity['kind'], id: string, p: Partial<Entity> = {}): Entity => ({ ...blank(kind, id, id), ...p })
 const item = (id: string, p: Partial<Entity> = {}) => faz('item', id, p)
@@ -97,5 +101,30 @@ it('o módulo guarda a foto, e a falta dela não segura o item', async () => {
   expect(subiu).toEqual(['a.webp:foto', 'b.png:de b.png', 'd.webp:z'])
   expect(l[0].dados.img).toBe('worlds/mesa/codex-arcano/vale/itens/a.webp')
   expect(l[4].dados.pages[0].text.content).toMatch(/^<p><img src="worlds.*d\.webp" alt=""><\/p>oi$/)
+  vi.unstubAllGlobals(); vi.restoreAllMocks()
+})
+it('o módulo diz onde cada coisa ficou', () => {
+  expect(resumoDaImportacao(1, [], ['Itens'], 'Vale')).toBe('1 importado. Procure na aba Itens, pasta “Vale”.')
+  expect(resumoDaImportacao(5, ['a', 'b'], ['Itens'], 'Vale')).toBe('5 importados. Procure na aba Itens, pasta “Vale” e na aba Compêndios, em 2 compêndios.')
+  expect(resumoDaImportacao(0, ['Vale: Magias'])).toBe('Nada novo foi importado. Procure na aba Compêndios, em “Vale: Magias”.')
+})
+it('o item entra na aba Itens, e trocar respeita a pasta e quem pode ver', async () => {
+  const itens = new Map<string, any>(), pastas: any[] = []
+  class Item { static async createDocuments(l: any[], o: any) { expect(o).toEqual({ keepId: true, keepEmbeddedIds: true }); for (const x of l) itens.set(x._id, { ...x, folder: { id: x.folder } }); return l } static async deleteDocuments(ids: string[]) { for (const i of ids) itens.delete(i) } constructor(x: any) { if (x.name === 'ruim') throw new Error('x') } }
+  vi.stubGlobal('game', { collections: new Map([['Item', itens]]), folders: pastas })
+  vi.stubGlobal('foundry', { utils: { getDocumentClass: () => Item, deepClone: structuredClone }, documents: { Folder: { implementation: { create: async (d: any) => { const f = { id: 'p1', ...d, getFlag: (a: string, b: string) => d.flags[a][b] }; pastas.push(f); return f } } } } })
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const d = itemParaFoundry({ ...cheio, image: undefined }, w, true, (x) => x), m = { id: 'vale', nome: 'Vale' }
+  const nunca = async () => { throw new Error('perguntou à toa') }
+  expect(d.aba).toBe(true)
+  expect(await guardarNaAba([d, { ...d, dados: { ...d.dados, _id: 'r', name: 'ruim' } }], m, undefined, nunca)).toEqual({ ok: 1, falhas: ['ruim'], semFoto: 0, abas: ['Item'] })
+  const id = String(d.dados._id)
+  expect([pastas.length, pastas[0].name, itens.get(id).folder.id]).toEqual([1, 'Vale', 'p1'])
+  itens.set(id, { ...itens.get(id), name: 'Mudei', folder: { id: 'minha' }, sort: 7, ownership: { default: 2 } })
+  expect((await guardarNaAba([d], m, undefined, async () => false)).ok).toBe(0)
+  expect(itens.get(id).name).toBe('Mudei')
+  expect((await guardarNaAba([d], m, undefined, async () => true)).ok).toBe(1)
+  expect(itens.get(id)).toMatchObject({ name: 'espada', folder: { id: 'minha' }, sort: 7, ownership: { default: 2 } })
+  expect(pastas).toHaveLength(1)
   vi.unstubAllGlobals(); vi.restoreAllMocks()
 })

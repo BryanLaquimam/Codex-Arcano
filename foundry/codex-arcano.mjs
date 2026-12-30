@@ -1,5 +1,6 @@
 import { importarMapas, receberMapas } from './cenas.mjs'
-import { escolherFichas, nomeDoPacote } from './fichas.mjs'
+import { escolherFichas, nomeDoPacote, resumoDaImportacao } from './fichas.mjs'
+import { guardarNaAba, NOME_DA_ABA } from './aba.mjs'
 import { porFotos } from './fotos.mjs'
 import { conectar, SemConexao } from './conexao.mjs'
 import { CLIMAS, climaDoDia } from './clima.mjs'
@@ -253,7 +254,7 @@ async function receber(a, marcadas = true, abre) {
   const lista = docs.length && !outro ? escolherFichas(docs, a.mundo.id, marcadas) : undefined
   const partes = [
     a.calendario && `<label class="codex-linha"><input type="checkbox" name="cal" checked> Calendário: ${a.calendario.cal.months.length} meses e ${a.calendario.eventos.length} acontecimentos</label><label class="codex-linha"><input type="checkbox" name="hoje" checked> Mudar a data do Foundry para a do arquivo</label>`,
-    docs.length && (outro ? '<p>As fichas foram montadas para D&D 5e, e este mundo usa outro sistema. Salve de novo como texto, no aplicativo.</p>' : `<p>Marque as fichas que quer. Elas entram em compêndios próprios.</p>${lista.html}`)
+    docs.length && (outro ? '<p>As fichas foram montadas para D&D 5e, e este mundo usa outro sistema. Salve de novo como texto, no aplicativo.</p>' : `<p>Marque as fichas que quer. As fichas entram em compêndios, e os itens do seu mundo, na aba Itens.</p>${lista.html}`)
   ].filter(Boolean)
   const r = await D.prompt({ window: { title: `Importar ${a.mundo.nome}` }, content: partes.join(''), position: { width: 520 }, render: (_, d) => lista?.ligar(d.element), ok: { label: 'Importar', callback: (_, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, rejectClose: false })
   if (!r) return
@@ -273,18 +274,23 @@ async function receber(a, marcadas = true, abre) {
   }
 }
 async function guardarFichas(a, D, abre) {
-  const grupos = Map.groupBy(a.fichas.docs, (d) => d.tipo + '/' + d.grupo)
+  const daAba = a.fichas.docs.filter((d) => d.aba)
+  const grupos = Map.groupBy(a.fichas.docs.filter((d) => !d.aba), (d) => d.tipo + '/' + d.grupo)
   const barra = ui.notifications.info('Importando fichas…', { progress: true })
-  let ok = 0; let feitas = 0; const falhas = []; let trocar; let semFoto = 0
+  let ok = 0; let feitas = 0; const falhas = []; const onde = []; let trocar; let semFoto = 0
+  // Quem mexeu numa ficha dentro do Foundry decide se ela é trocada
+  const perguntar = async () => (trocar ??= await D.confirm({ window: { title: 'Fichas que já existem' }, content: '<p>Algumas fichas já estão no Foundry. Trocar pelas do aplicativo? O que você mudou nelas por aqui se perde.</p>', yes: { label: 'Trocar' }, no: { label: 'Deixar como estão', default: true }, rejectClose: false }) ?? false)
+  const aba = await guardarNaAba(daAba, a.mundo, abre, perguntar)
+  ok += aba.ok; semFoto += aba.semFoto; feitas += daAba.length; falhas.push(...aba.falhas)
   for (const [k, l] of grupos) {
     const [tipo, grupo] = [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]
     const name = nomeDoPacote(a.mundo.id, tipo, grupo)
     const pack = game.packs.get('world.' + name) ?? await foundry.documents.collections.CompendiumCollection.createCompendium({ name, type: tipo, label: `${a.mundo.nome}: ${grupo}` })
+    onde.push(pack)
     if (pack.locked) await pack.configure({ locked: false })
     await pack.getIndex()
     const ja = l.filter((d) => pack.index.has(d.dados._id)).map((d) => d.dados._id)
-    // Quem mexeu numa ficha dentro do Foundry decide se ela é trocada
-    if (ja.length && trocar === undefined) trocar = await D.confirm({ window: { title: 'Fichas que já existem' }, content: '<p>Algumas fichas já estão no Foundry. Trocar pelas do arquivo? O que você mudou nelas por aqui se perde.</p>', yes: { label: 'Trocar' }, no: { label: 'Deixar como estão', default: true }, rejectClose: false }) ?? false
+    if (ja.length) await perguntar()
     const tem = new Set(ja)
     const vao = l.filter((d) => !tem.has(d.dados._id) || trocar)
     semFoto += await porFotos(vao, a.mundo.id, abre)
@@ -304,7 +310,10 @@ async function guardarFichas(a, D, abre) {
     }
     feitas += l.length
   }
-  barra.update({ pct: 1, message: `${ok} fichas importadas` })
+  barra.update({ pct: 1, message: resumoDaImportacao(ok, onde.map((p) => p.title), aba.abas.map((t) => NOME_DA_ABA[t]), a.mundo.nome) })
+  // Mostra onde ficou, para ninguém precisar procurar
+  if (aba.abas.length) ui.sidebar?.changeTab(aba.abas[0] === 'Item' ? 'items' : 'journal', 'primary')
+  if (onde.length <= 2) for (const p of onde) p.render(true)
   if (semFoto) ui.notifications.warn(`${semFoto === 1 ? '1 item entrou' : `${semFoto} itens entraram`} sem a foto.`)
   if (falhas.length) ui.notifications.warn(`${falhas.length} fichas não entraram: ${falhas.slice(0, 5).join(', ')}${falhas.length > 5 ? '…' : ''}`, { permanent: true })
 }

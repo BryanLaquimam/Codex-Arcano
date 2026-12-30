@@ -128,7 +128,7 @@ export function LevarItens({ so, onClose }: { so?: string; onClose: () => void }
       const docs = []
       for (const e of vao) docs.push(await comFoto(s.world.id, itemParaFoundry(e, s.world, dnd, html, origem)))
       const a = await montarParaFoundry(s.world, c.acervo, [], false, dnd, docs)
-      if (await window.api.saveText(`${s.world.id}-itens-foundry.json`.slice(-90).replace(/^-+/, ''), JSON.stringify(a))) { s.say('Arquivo salvo. No Foundry, abra o Codex Arcano e use Importar arquivo.'); onClose() } else setBusy(false)
+      if (await window.api.saveText(`${s.world.id}-itens-foundry.json`.slice(-90).replace(/^-+/, ''), JSON.stringify(a))) { s.say('Arquivo salvo. No Foundry, abra o Codex Arcano e use Importar arquivo. O item fica na aba Itens.'); onClose() } else setBusy(false)
     } catch (e) { s.say(plain(e), true); setBusy(false) }
   }
   return (

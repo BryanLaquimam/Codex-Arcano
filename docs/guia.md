@@ -295,18 +295,20 @@ Serve para um Foundry em outro lugar. No aplicativo, clique em **Levar para o Fo
 
 **Clima:** vai junto com o calendário e aparece na janela e na barra do D&D 5e. Você vê o mês inteiro, e os jogadores só até o dia de hoje. Na janela, **Animar esta cena** liga a animação do Foundry que combina com o clima: chuva, tempestade, neblina, neve, nevasca ou folhas ao vento. Ela muda sozinha quando o dia vira, só nas cenas em que você ligou. Ao desligar, a cena volta a ter o que tinha antes. Em **Clima de hoje** você troca o clima na hora. Essa troca fica só no Foundry, e importar o calendário de novo desfaz.
 
-**Fichas:** entram em compêndios novos.
+**Fichas:** entram em compêndios novos, na aba **Compêndios**. Um ou dois abrem sozinhos no fim.
 
 - **No D&D 5e**, vão montadas: ataque, dano, teste de resistência, área, usos, recarga e condições que o texto deixa claros. O que o texto não diz fica só escrito, então confira antes de usar.
 - **Em outros sistemas**, vão como texto para consultar.
 - As do SRD público já vêm prontas no D&D do Foundry, por isso ficam desmarcadas.
 
-**Itens do mundo:** entram num compêndio próprio, com a foto.
+**Itens do mundo:** entram na aba **Itens** do Foundry, numa pasta com o nome do seu mundo e com a foto. Os jogadores só veem quando você liberar. Para entregar, arraste o item para a ficha do personagem. Fora do D&D 5e, eles entram como texto na aba **Diário**.
 
 - **Vão:** o nome, a frase de baixo, **Como é**, **O que faz** e os fatos que a mesa toda sabe. No arquivo, você pode incluir **De onde veio**.
 - **Também vão** os campos de regra, se você criar algum com estes nomes: Tipo, Raridade, Sintonização, Dano, CA, Peso, Valor, Preço, Cargas, Propriedades, Alcance e Maestria. No D&D 5e, eles ajudam a montar o item.
 - **Não vão nunca:** o **Segredo**, os outros fatos, os outros campos, as anotações, com quem está e por onde passou.
-- **Sem a foto?** Quem importa precisa ter permissão para enviar arquivos no Foundry. Sem ela, o item entra só com o texto.
+- **Sem a foto?** Quem importa precisa ter permissão para enviar arquivos no Foundry. Sem ela, o item entra só com o texto. A foto também precisa do módulo na versão 0.3.7 ou mais nova.
+- **Trazer de novo:** o módulo pergunta antes de trocar. A pasta e quem pode ver continuam como você deixou, e a cópia que já está na ficha de um personagem não muda.
+- **Importou na 0.3.7?** Aquele item ficou num compêndio que termina em **Itens do mundo**. Traga de novo e, se quiser, apague o compêndio.
 
 Nada muda sozinho no Foundry. Se você mexer em algo aqui, busque ou importe de novo. O módulo pergunta antes de trocar fichas que já existem.
 
