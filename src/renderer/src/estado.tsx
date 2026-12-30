@@ -34,7 +34,12 @@ const Ctx = createContext<Store>(null as unknown as Store)
 export const useStore = () => useContext(Ctx)
 export const img = (world: string, name: string) => `mundo://${world}/${encodeURIComponent(name)}`
 /** Mensagem de erro do sistema sem o prefixo técnico */
-export const plain = (e: unknown) => String(e instanceof Error ? e.message : e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '')
+/** O que o Windows e o Linux respondem quando não deixam gravar, em português */
+const DISCO: [RegExp, string][] = [[/^(EPERM|EACCES|EBUSY|EROFS)\b/, 'o computador não deixou mexer no arquivo. Veja se ele está aberto em outro programa ou marcado como somente leitura'], [/^ENOSPC\b/, 'o disco está cheio'], [/^(ENOENT|EIO|ENODEV)\b/, 'não achei a pasta do mundo. Veja se ela foi movida ou se o disco foi desconectado']]
+export const plain = (e: unknown) => {
+  const t = String(e instanceof Error ? e.message : e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '')
+  return DISCO.find(([r]) => r.test(t))?.[1] ?? t
+}
 
 export function WorldStore({ world, setWorld, initial, say, children }: { world: World; setWorld: (w: World) => void; initial: Entity[]; say: Store['say']; children: ReactNode }) {
   // Se o computador desligou no meio, o relógio volta parado na última gravação
