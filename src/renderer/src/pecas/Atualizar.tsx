@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { plain } from '../estado'
+import { Icone } from './Icone'
 
 type Step = { at: 'parado' | 'procurando' | 'emdia' } | { at: 'achou'; version: string; size: number } | { at: 'baixando'; percent: number } | { at: 'erro'; why: string }
 
@@ -28,8 +29,8 @@ export function Atualizar() {
         {s.at === 'baixando' && (s.percent < 100 ? 'Baixando a versão nova…' : 'Pronto. Fechando para instalar…')}
       </span>
       {s.at === 'baixando' && <progress max={100} value={s.percent} aria-label="Download da versão nova" />}
-      {s.at === 'achou' && <button className="btn primary" onClick={install}>Baixar e instalar</button>}
-      {(s.at === 'parado' || s.at === 'emdia' || s.at === 'erro') && <button className="link" onClick={find}>{s.at === 'erro' ? 'Tentar de novo' : 'Procurar atualização'}</button>}
+      {s.at === 'achou' && <button className="btn primary" onClick={install}><Icone n="baixo" />Baixar e instalar</button>}
+      {(s.at === 'parado' || s.at === 'emdia' || s.at === 'erro') && <button className="btn small" onClick={find}><Icone n="refazer" />{s.at === 'erro' ? 'Tentar de novo' : 'Procurar atualização'}</button>}
     </footer>
   )
 }

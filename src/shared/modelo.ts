@@ -50,23 +50,23 @@ export interface World {
   created: number
 }
 
-export interface Section { kind: Kind; label: string; one: string; add: string; icon: string; fields: { label: string; hint: string }[] }
+export interface Section { kind: Kind; label: string; one: string; add: string; icon: Kind; fields: { label: string; hint: string }[] }
 
 export const SECTIONS: Section[] = [
-  { kind: 'personagem', label: 'Personagens', one: 'Personagem', add: 'Novo personagem', icon: '☻', fields: [
+  { kind: 'personagem', label: 'Personagens', one: 'Personagem', add: 'Novo personagem', icon: 'personagem', fields: [
     { label: 'Aparência', hint: 'O que os jogadores veem' }, { label: 'Personalidade', hint: 'Como age e trata os outros' }, { label: 'Fala', hint: 'Uma frase com a voz dessa pessoa' },
     { label: 'Quer', hint: 'O que está tentando conseguir' }, { label: 'Onde', hint: 'Onde o grupo encontra essa pessoa' }, { label: 'Segredo', hint: 'O que só você sabe' } ] },
-  { kind: 'lugar', label: 'Lugares', one: 'Lugar', add: 'Novo lugar', icon: '⌂', fields: [
+  { kind: 'lugar', label: 'Lugares', one: 'Lugar', add: 'Novo lugar', icon: 'lugar', fields: [
     { label: 'Como é', hint: 'O que se vê, ouve e cheira ao chegar' }, { label: 'Quem manda', hint: 'Quem decide as coisas aqui' }, { label: 'O que acontece aqui', hint: 'O problema ou a rotina do lugar' }, { label: 'Segredo', hint: 'O que só você sabe' } ] },
-  { kind: 'faccao', label: 'Facções e povos', one: 'Facção ou povo', add: 'Nova facção ou povo', icon: '⚑', fields: [
+  { kind: 'faccao', label: 'Facções e povos', one: 'Facção ou povo', add: 'Nova facção ou povo', icon: 'faccao', fields: [
     { label: 'Quem são', hint: 'Como se apresentam ao mundo' }, { label: 'Querem', hint: 'O objetivo do grupo' }, { label: 'Como agem', hint: 'Do que são capazes para conseguir' }, { label: 'Segredo', hint: 'O que só você sabe' } ] },
-  { kind: 'historia', label: 'Histórias', one: 'História', add: 'Nova história', icon: '✦', fields: [
+  { kind: 'historia', label: 'Histórias', one: 'História', add: 'Nova história', icon: 'historia', fields: [
     { label: 'Resumo', hint: 'O que aconteceu, em poucas frases' }, { label: 'Quando', hint: 'A época ou a data' }, { label: 'Falta decidir', hint: 'O que ainda está em aberto' } ] },
-  { kind: 'sessao', label: 'Sessões', one: 'Sessão', add: 'Nova sessão', icon: '▶', fields: [
+  { kind: 'sessao', label: 'Sessões', one: 'Sessão', add: 'Nova sessão', icon: 'sessao', fields: [
     { label: 'Sobre o que é', hint: 'A sessão em uma frase' }, { label: 'Acontece de qualquer jeito', hint: 'Um por linha' } ] },
-  { kind: 'mapa', label: 'Mapas', one: 'Mapa', add: 'Novo mapa', icon: '◈', fields: [] },
-  { kind: 'musica', label: 'Trilha sonora', one: 'Música', add: 'Nova música', icon: '♪', fields: [{ label: 'Quando tocar', hint: 'O momento ou o clima' }] },
-  { kind: 'nota', label: 'Notas', one: 'Nota', add: 'Nova nota', icon: '✎', fields: [] }
+  { kind: 'mapa', label: 'Mapas', one: 'Mapa', add: 'Novo mapa', icon: 'mapa', fields: [] },
+  { kind: 'musica', label: 'Trilha sonora', one: 'Música', add: 'Nova música', icon: 'musica', fields: [{ label: 'Quando tocar', hint: 'O momento ou o clima' }] },
+  { kind: 'nota', label: 'Notas', one: 'Nota', add: 'Nova nota', icon: 'nota', fields: [] }
 ]
 export const sectionOf = (k: Kind): Section => SECTIONS.find((s) => s.kind === k)!
 export const isKind = (k: unknown): k is Kind => SECTIONS.some((s) => s.kind === k)

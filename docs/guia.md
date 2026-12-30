@@ -114,6 +114,8 @@ A tela **Seus mundos** segue o tema do último mundo aberto. Para deixar um fixo
 
 Cada tema tem um fundo animado. Para parar, desmarque **Fundo animado neste computador** na mesma janela. Ele também para se as animações estiverem desligadas no seu sistema.
 
+Os ícones também mudam com o tema. Se você escrever um emoji num texto, ele aparece como ícone do tema. O que você escreveu continua igual, e parar o mouse em cima mostra o emoji original.
+
 ## Backup e outro computador
 
 Seus mundos ficam em `Documentos`, na pasta `Codex Arcano`, uma pasta para cada mundo.
@@ -145,6 +147,9 @@ Confira a internet e clique em **Tentar de novo**. Se continuar, baixe a versão
 
 **O fundo animado deixou o computador lento.**
 Em **Aparência**, desmarque **Fundo animado neste computador**.
+
+**As imagens demoram na primeira vez que abro uma lista.**
+O aplicativo está fazendo cópias pequenas delas. Acontece uma vez só, e depois a lista abre na hora.
 
 **Apareceu "Não salvou".**
 Clique em **Tentar de novo**. Se continuar, veja se há espaço no disco e se outro programa está usando a pasta.

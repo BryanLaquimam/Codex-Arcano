@@ -4,7 +4,7 @@
 [data-theme='livro'] :is(.nav,.vivo){background:radial-gradient(circle at 50% 35%,#f1e5c9,#e4d2ac)}[data-theme='livro'] :is(.nav,.main){border:2px solid #a9803f;outline:3px solid #54331f}
 [data-theme='livro'] .nav{border-right:0;box-shadow:inset -30px 0 34px -26px #5a3b2499;padding:26px 24px 16px}[data-theme='livro'] .main{border-left:0;box-shadow:inset 30px 0 34px -26px #5a3b2499}
 [data-theme='livro'] :is(h1,h2,.marca,.titulo){color:var(--hi)}[data-theme='livro'] .marca{font-size:35px;text-align:center;padding:0 0 16px;border-bottom:3px double #a9803f;margin-bottom:12px}
-[data-theme='livro'] .nav nav button{align-items:baseline;padding:5px 2px;font-size:16.5px;gap:6px}[data-theme='livro'] .ico{display:none}[data-theme='livro'] .nav i{border-bottom:2px dotted #a08258}[data-theme='livro'] .nav nav small{font-size:15px}[data-theme='livro'] .nav nav button:is(:hover,[aria-current]){color:var(--hi)}[data-theme='livro'] .nav [aria-current]{font-weight:700}
+[data-theme='livro'] .nav nav button{align-items:baseline;padding:5px 2px;font-size:16.5px;gap:6px}[data-theme='livro'] .nav i{border-bottom:2px dotted #a08258}[data-theme='livro'] .nav nav small{font-size:15px}[data-theme='livro'] .nav nav button:is(:hover,[aria-current]){color:var(--hi)}[data-theme='livro'] .nav [aria-current]{font-weight:700}
 [data-theme='livro'] .pe{border-top:3px double #a9803f}[data-theme='livro'] .pe button{padding:5px 2px}
 [data-theme='livro'] section h2{border-bottom:3px double #a9803f;padding-bottom:5px}[data-theme='livro'] .mesa h2{border:0}
 [data-theme='livro'] .folhas{animation:pagina .3s ease-out;transform-origin:left}@keyframes pagina{from{opacity:0;transform:perspective(1400px) rotateY(7deg)}}

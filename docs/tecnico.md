@@ -120,13 +120,23 @@ O `.gitignore` já deixa de fora `.env`, chaves, o cofre e as pastas de mundos.
 2. Troque o `[data-theme='arte']` pelo id novo.
 3. Em `temas/index.ts`, importe o arquivo e acrescente uma linha em `THEMES`.
 
-O fundo animado é opcional: `pecas/Vivo.tsx` desenha 30 pontos (`.vivo i`) e um extra (`.vivo b`), e o CSS do tema decide o que eles viram. Anime só `transform` e `opacity`, que não pesam.
+O fundo animado é opcional: `pecas/Vivo.tsx` desenha 30 pontos (`.vivo i`) e um extra (`.vivo b`), e o CSS do tema decide o que eles viram. Anime só `transform` e `opacity`, que não pesam. O `Vivo.tsx` adianta essas animações a 30 quadros por segundo: soltas, elas acompanham a tela (144, 170 Hz) e fazem a janela inteira ser redesenhada o tempo todo.
 
 A tela dos mundos (`telas/Mundos.tsx`) usa as mesmas classes, com `.lobby` no lugar do menu. Para um acabamento próprio nela, estilize `.porta` (a capa) e `.nome`.
 
 A barra de cima (`pecas/Janela.tsx`) é desenhada pelo aplicativo, com as cores `--faixa-bg` e `--faixa-tx` do tema. Os botões de minimizar, maximizar e fechar são do sistema e recebem as mesmas cores, por isso elas precisam ser sólidas.
 
 O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento.
+
+## Ícones
+
+`src/renderer/src/icones.ts` tem o pacote próprio, em 24 × 24. Cada ícone tem duas camadas, a área cheia e o traço, e o tema pinta as duas com as variáveis `--i-*`, explicadas no fim de `base.css`. Use `<Icone n="mapa" />`.
+
+Emojis escritos nos textos viram ícones só na hora de mostrar (`doEmoji`). O arquivo da pessoa não muda, e o emoji original aparece ao parar o mouse em cima.
+
+## Miniaturas
+
+Nas listas, `Face` mostra uma cópia pequena da imagem (`mundo://<mundo>/<imagem>?mini`). `pecas/Foto.tsx` pede a cópia e, se ela não existe, faz uma por vez em `mini.worker.ts`, esperando a rolagem parar. Elas ficam em `miniaturas/`, na pasta de dados do aplicativo, fora dos mundos. Pode apagar: são refeitas. Para mostrar a imagem inteira, use `<Face full />`.
 
 ## Publicar uma versão
 

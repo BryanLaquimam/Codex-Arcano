@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { sectionOf, SECTIONS, type Entity, type World } from '@shared/modelo'
 import { flushNow, img, plain, useStore, WorldStore } from './estado'
 import { Area, Face, ImageDrop, Modal, search } from './pecas/pecas'
+import { Icone } from './pecas/Icone'
+import type { Nome } from './icones'
 import { Janela } from './pecas/Janela'
 import { useVivo, Vivo } from './pecas/Vivo'
 import { colorVars, Mundos, remember, ThemePick } from './telas/Mundos'
@@ -39,22 +41,22 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
   const kind = r.view === 'lista' ? r.kind : r.view === 'item' ? e?.kind : r.view === 'mesa' ? 'sessao' : undefined
   const count = useMemo(() => { const m: Record<string, number> = {}; s.ents.forEach((x) => (m[x.kind] = (m[x.kind] ?? 0) + 1)); return m }, [s.ents])
   const cover = world.cover ? `url("${img(world.id, world.cover)}")` : 'none'
-  const nav = (label: string, icon: string, on: boolean, act: () => void, n?: number) => <button key={label} aria-current={on ? 'page' : undefined} onClick={act}><span className="ico" aria-hidden>{icon}</span><span className="txt">{label}</span><i aria-hidden /><small>{n ?? ''}</small></button>
+  const nav = (label: string, icon: Nome, on: boolean, act: () => void, n?: number) => <button key={label} aria-current={on ? 'page' : undefined} onClick={act}><span className="ico" aria-hidden><Icone n={icon} /></span><span className="txt">{label}</span><i aria-hidden /><small>{n ?? ''}</small></button>
   return (
     <Janela theme={themeOf(world.theme)} style={colorVars(world.color)}>
     <div className={`app v-${r.view}${world.cover ? '' : ' semfoto'}${alive ? '' : ' parado'}`} data-theme={themeOf(world.theme)} style={{ ...colorVars(world.color), '--capa': cover } as React.CSSProperties}>
       <aside className="nav">
         <button className="marca" onClick={() => s.go({ view: 'inicio' })}>{world.name}</button>
         <nav aria-label="Seções">
-          {nav('Início', '◆', r.view === 'inicio', () => s.go({ view: 'inicio' }))}
+          {nav('Início', 'inicio', r.view === 'inicio', () => s.go({ view: 'inicio' }))}
           {SECTIONS.map((x) => nav(x.label, x.icon, kind === x.kind, () => s.go({ view: 'lista', kind: x.kind }), count[x.kind] ?? 0))}
-          {nav('Mapa da lore', '✧', r.view === 'lore', () => s.go({ view: 'lore' }))}
+          {nav('Mapa da lore', 'lore', r.view === 'lore', () => s.go({ view: 'lore' }))}
         </nav>
-        <div className="pe"><button onClick={() => setFind(true)}>Procurar <kbd>Ctrl K</kbd></button><button onClick={() => setLook(true)}>Aparência</button><button onClick={() => void onLeave()}>Trocar de mundo</button></div>
+        <div className="pe"><button onClick={() => setFind(true)}><span><Icone n="procurar" />Procurar</span> <kbd>Ctrl K</kbd></button><button onClick={() => setLook(true)}><span><Icone n="aparencia" />Aparência</span></button><button onClick={() => void onLeave()}><span><Icone n="mundo" />Trocar de mundo</span></button></div>
       </aside>
       <Vivo on={alive} />
       <main className="main">
-        <div className="barra">{s.back ? <button className="btn small" onClick={s.back}>← Voltar</button> : <span />}<span className={'salvo ' + s.status}>{s.status === 'erro' ? <button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button> : s.status === 'salvando' ? 'Salvando…' : 'Tudo salvo'}</span></div>
+        <div className="barra">{s.back ? <button className="btn small" onClick={s.back}><Icone n="voltar" />Voltar</button> : <span />}<span className={'salvo ' + s.status}>{s.status === 'erro' ? <button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button> : s.status === 'salvando' ? 'Salvando…' : 'Tudo salvo'}</span></div>
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
           {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && <Lista kind={r.kind} />}{r.view === 'lore' && <Lore />}
           {r.view === 'item' && (e ? <Item e={e} /> : <p className="mute">Isso não existe mais.</p>)}{r.view === 'mesa' && e && <Mesa e={e} />}
@@ -82,9 +84,9 @@ function Inicio() {
   const newSession = () => { const n = (sess[0]?.number ?? 0) + 1; s.open(s.create('sessao', `Sessão ${n}`, { number: n }).id) }
   return (
     <section className="inicio">
-      <div className="capa"><h1>{w.name}</h1><Area label="O mundo em uma frase" hint="O mundo em uma frase" value={w.tagline} onChange={(tagline) => s.setWorld({ ...w, tagline: tagline.slice(0, 500) })} /><div className="chips">{next ? <button className="btn primary big" onClick={() => s.open(next.id)}>Preparar {next.name}</button> : <button className="btn primary big" onClick={newSession}>Preparar a próxima sessão</button>}<button className="btn big" onClick={() => s.go({ view: 'lore' })}>Ver o mapa da lore</button></div></div>
+      <div className="capa"><h1>{w.name}</h1><Area label="O mundo em uma frase" hint="O mundo em uma frase" value={w.tagline} onChange={(tagline) => s.setWorld({ ...w, tagline: tagline.slice(0, 500) })} /><div className="chips">{next ? <button className="btn primary big" onClick={() => s.open(next.id)}><Icone n="sessao" />Preparar {next.name}</button> : <button className="btn primary big" onClick={newSession}><Icone n="sessao" />Preparar a próxima sessão</button>}<button className="btn big" onClick={() => s.go({ view: 'lore' })}><Icone n="lore" />Ver o mapa da lore</button></div></div>
       {s.pjs.length > 0 && <><h2>Quem joga</h2><div className="grade pjs">{s.pjs.map((e) => <Card key={e.id} e={e} />)}</div></>}
-      {recent.length > 0 ? <><h2>Do mundo</h2><div className="grade">{recent.map((e) => <Card key={e.id} e={e} />)}</div></> : <div className="zero"><h2>Por onde começar?</h2><p>Crie alguém ou algum lugar. O resto se liga a partir daí.</p><div className="chips"><button className="btn primary" onClick={() => s.open(s.create('personagem', 'Novo personagem').id)}>Novo personagem</button><button className="btn" onClick={() => s.open(s.create('lugar', 'Novo lugar').id)}>Novo lugar</button></div></div>}
+      {recent.length > 0 ? <><h2>Do mundo</h2><div className="grade">{recent.map((e) => <Card key={e.id} e={e} />)}</div></> : <div className="zero"><h2>Por onde começar?</h2><p>Crie alguém ou algum lugar. O resto se liga a partir daí.</p><div className="chips"><button className="btn primary" onClick={() => s.open(s.create('personagem', 'Novo personagem').id)}><Icone n="personagem" />Novo personagem</button><button className="btn" onClick={() => s.open(s.create('lugar', 'Novo lugar').id)}><Icone n="lugar" />Novo lugar</button></div></div>}
     </section>
   )
 }

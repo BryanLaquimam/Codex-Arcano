@@ -43,7 +43,7 @@ export function Lore() {
             {links.map((l) => { const on = f && (l.a.id === f || l.b.id === f); return <line key={l.a.id + l.b.id} className={f ? (on ? 'on' : 'off') : ''} x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} /> })}
             {pts.map((p) => (
               <g key={p.id} transform={`translate(${p.x} ${p.y})`} className={`no ${p.e.pj ? 'pj' : p.e.kind}${f && f !== p.id && !near.has(p.id) ? ' off' : ''}${sel === p.id ? ' on' : ''}`} role="button" tabIndex={0} aria-label={p.e.name} onPointerEnter={() => setHov(p.id)} onPointerLeave={() => setHov(undefined)} onClick={() => setSel(sel === p.id ? undefined : p.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(p.id) } }}>
-                <circle r={p.r + 3} />{p.e.image && <image href={img(s.world.id, p.e.image)} x={-p.r} y={-p.r} width={p.r * 2} height={p.r * 2} preserveAspectRatio="xMidYMin slice" clipPath={`url(#k-${p.id})`} />}
+                <circle r={p.r + 3} />{p.e.image && <image href={img(s.world.id, p.e.image) + '?mini'} onError={(x) => { const cheia = img(s.world.id, p.e.image!); if (x.currentTarget.getAttribute('href') !== cheia) x.currentTarget.setAttribute('href', cheia) }} x={-p.r} y={-p.r} width={p.r * 2} height={p.r * 2} preserveAspectRatio="xMidYMin slice" clipPath={`url(#k-${p.id})`} />}
                 {p.e.pj && !p.e.image && <text className="inicial" y={9}>{p.e.name.slice(0, 1)}</text>}
                 <text y={p.r + 20}>{words(p.e.name).map((w, i) => <tspan key={i} x={0} dy={i ? 16 : 0}>{w}</tspan>)}</text>
               </g>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sectionOf, type Entity, type Kind } from '@shared/modelo'
 import { useStore } from '../estado'
+import { Icone } from '../pecas/Icone'
 import { Face, search } from '../pecas/pecas'
 
 export const brief = (e: Entity) => e.subtitle || e.fields.find((f) => /^(resumo|quem s[ãa]o|como [ée]|apar[êe]ncia|sobre)/i.test(f.label))?.value || ''
@@ -26,16 +27,16 @@ export function Lista({ kind }: { kind: Kind }) {
   const rows = kind === 'nota' || kind === 'musica' || kind === 'sessao'
   return (
     <section className="lista">
-      <header className="topo"><h1>{sec.label}</h1>{all.length > 0 && <input className="input" type="search" placeholder={`Procurar em ${sec.label.toLowerCase()}`} aria-label="Procurar" value={q} onChange={(e) => setQ(e.target.value)} />}<button className="btn primary" onClick={add}>{sec.add}</button></header>
+      <header className="topo"><h1>{sec.label}</h1>{all.length > 0 && <input className="input" type="search" placeholder={`Procurar em ${sec.label.toLowerCase()}`} aria-label="Procurar" value={q} onChange={(e) => setQ(e.target.value)} />}<button className="btn primary" onClick={add}><Icone n="mais" />{sec.add}</button></header>
       {(tags.length > 0 || all.some((e) => e.pj)) && (
         <div className="filtros"><button aria-pressed={!tag} onClick={() => setTag('')}>Tudo</button>{all.some((e) => e.pj) && <button aria-pressed={tag === '\0pj'} onClick={() => setTag('\0pj')}>Dos jogadores</button>}{tags.slice(0, 14).map(([t]) => <button key={t} aria-pressed={tag === t} onClick={() => setTag(t)}>{t}</button>)}</div>
       )}
       {!all.length ? <div className="zero"><p>Nada em {sec.label} ainda.</p></div> : !shown.length ? <p className="mute">Nada encontrado. Tente outra palavra.</p> : rows ? (
         <div className="linhas">{shown.map((e) => (
           <div key={e.id} className="linha">
-            {kind === 'musica' && <button className="btn round" aria-label={`Tocar ${e.name}`} disabled={!e.url} onClick={() => void window.api.openUrl(e.url!).catch(() => s.say('Não consegui abrir esse link.', true))}>▶</button>}
+            {kind === 'musica' && <button className="btn round" aria-label={`Tocar ${e.name}`} disabled={!e.url} onClick={() => void window.api.openUrl(e.url!).catch(() => s.say('Não consegui abrir esse link.', true))}><Icone n="tocar" /></button>}
             <button className="corpo" onClick={() => s.open(e.id)}>{kind === 'sessao' && <span className="num">{e.number}</span>}<b>{e.name}</b><span className="mute">{kind === 'sessao' ? `${e.scenes?.length ?? 0} cenas${e.done ? ' · jogada' : ''}` : brief(e) || e.tags.join(', ')}</span></button>
-            {kind === 'sessao' && <button className="btn" onClick={() => s.go({ view: 'mesa', id: e.id })}>Abrir na mesa</button>}
+            {kind === 'sessao' && <button className="btn" onClick={() => s.go({ view: 'mesa', id: e.id })}><Icone n="sessao" />Abrir na mesa</button>}
           </div>))}</div>
       ) : (
         <div className={'palco k-' + kind}><div className="grade">{shown.map((e) => <Card key={e.id} e={e} onHover={() => setHover(e.id)} />)}</div>{star && <aside className="vitrine" aria-hidden key={star.id}><Face e={star} full /><div><b>{star.name}</b><span>{brief(star)}</span></div></aside>}</div>

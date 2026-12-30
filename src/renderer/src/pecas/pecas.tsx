@@ -2,17 +2,18 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fold, sectionOf, toggleWho, type Entity, type Kind, type Who } from '@shared/modelo'
 import { useStore } from '../estado'
 import { Foto } from './Foto'
+import { Icone } from './Icone'
 
 export function Face({ e, className = '', full }: { e: Entity; className?: string; full?: boolean }) {
   const { world } = useStore()
-  return e.image ? <Foto key={e.image} world={world.id} name={e.image} full={full} className={className} /> : <span className={'face vazio ' + className} aria-hidden>{sectionOf(e.kind).icon}</span>
+  return e.image ? <Foto key={e.image} world={world.id} name={e.image} full={full} className={className} /> : <span className={'face vazio ' + className} aria-hidden><Icone n={sectionOf(e.kind).icon} /></span>
 }
 export function Chip({ e, why, onDrop, onOpen }: { e: Entity; why?: string; onDrop?: () => void; onOpen?: () => void }) {
   const s = useStore()
   return (
     <span className="chip">
       <button onClick={onOpen ?? (() => s.open(e.id))} title={why}><Face e={e} />{e.name}</button>
-      {onDrop && <button className="x" aria-label={`Tirar ${e.name}`} onClick={onDrop}>×</button>}
+      {onDrop && <button className="x" aria-label={`Tirar ${e.name}`} onClick={onDrop}><Icone n="fechar" /></button>}
     </span>
   )
 }
@@ -25,13 +26,13 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   useEffect(() => { ref.current?.showModal(); ref.current?.querySelector<HTMLElement>('input, .btn:not(.quiet)')?.focus() }, [])
   return (
     <dialog ref={ref} className={'modal' + (wide ? ' wide' : '')} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose() }}>
-      <header><h2>{title}</h2><button className="btn quiet" aria-label="Fechar" onClick={onClose}>×</button></header>
+      <header><h2>{title}</h2><button className="btn quiet" aria-label="Fechar" onClick={onClose}><Icone n="fechar" /></button></header>
       {children}
     </dialog>
   )
 }
 export function Confirm({ title, text, ok, onYes, onClose }: { title: string; text: string; ok: string; onYes: () => void; onClose: () => void }) {
-  return <Modal title={title} onClose={onClose}><p>{text}</p><footer><button className="btn" autoFocus onClick={onClose}>Cancelar</button><button className="btn danger" onClick={() => { onClose(); onYes() }}>{ok}</button></footer></Modal>
+  return <Modal title={title} onClose={onClose}><p>{text}</p><footer><button className="btn" autoFocus onClick={onClose}>Cancelar</button><button className="btn danger" onClick={() => { onClose(); onYes() }}><Icone n="excluir" />{ok}</button></footer></Modal>
 }
 export const search = (all: Entity[], q: string) => {
   const f = fold(q.trim())
@@ -56,7 +57,7 @@ export function Pick({ label, kinds, skip = [], create, onPick }: { label: strin
   const fresh = create && q.trim() && !found.some((e) => fold(e.name) === fold(q.trim()))
   return (
     <div className="pick" ref={box}>
-      <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}>+ {label}</button>
+      <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}><Icone n="mais" />{label}</button>
       {open && (
         <div className="pop" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false) } if (e.key === 'Enter' && found[0]) { e.preventDefault(); done(found[0]) } }}>
           <input className="input" autoFocus placeholder="Procurar…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -84,7 +85,7 @@ export function WhoKnows({ who, onChange }: { who: Who; onChange: (w: Who) => vo
 /** Coberto até clicar, para ninguém ler por cima do ombro */
 export function Secret({ children, what = 'Segredo' }: { children: ReactNode; what?: string }) {
   const [on, setOn] = useState(false)
-  return on ? <div className="secret on">{children}<button className="link" onClick={() => setOn(false)}>Cobrir</button></div> : <button className="secret" onClick={() => setOn(true)}>{what}: clique para ver</button>
+  return on ? <div className="secret on">{children}<button className="btn small" onClick={() => setOn(false)}><Icone n="segredo" />Cobrir</button></div> : <button className="secret" onClick={() => setOn(true)}><Icone n="segredo" />{what}: clique para ver</button>
 }
 export function ImageDrop({ name, onImage, children, className }: { name: string; onImage: (file: string) => void; children: ReactNode; className?: string }) {
   const s = useStore()
