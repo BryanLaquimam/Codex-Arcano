@@ -38,13 +38,13 @@ export class Biblioteca {
   }
 
   /** Uma mudança por vez, na ordem em que foram pedidas */
-  private turn<T>(run: () => Promise<T>): Promise<T> {
+  turn<T>(run: () => Promise<T>): Promise<T> {
     const p = this.queue.then(run, run)
     this.queue = p.catch(() => {})
     return p
   }
   /** Escreve ao lado e troca, para nunca ficar arquivo pela metade */
-  private async put(path: string, text: string): Promise<void> {
+  async put(path: string, text: string): Promise<void> {
     await fs.mkdir(join(path, '..'), { recursive: true })
     await fs.writeFile(path + '.tmp', text, 'utf8')
     await patient(() => fs.rename(path + '.tmp', path))

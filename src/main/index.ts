@@ -5,8 +5,10 @@ import { promises as fs } from 'fs'
 import { dirname, join } from 'path'
 import { pathToFileURL } from 'url'
 import { download, look, type Update } from './atualizar'
+import { Compendio } from './acervo'
 import { Biblioteca } from './biblioteca'
-import { imageExt, vEntity, vId, vImage, vKind, vUrl, vWorld, vWorldNew } from '@shared/validar'
+import { SRD, SRD_KINDS, type SrdId, type SrdKind } from '@shared/importar'
+import { imageExt, vBook, vCats, vEntity, vFicha, vFichas, vIds, vPages, vId, vImage, vKind, vUrl, vWorld, vWorldNew } from '@shared/validar'
 
 // Sem servidor e sem porta aberta: a tela só fala com o sistema por estes canais, dentro deste processo.
 protocol.registerSchemesAsPrivileged([{ scheme: 'mundo', privileges: { standard: true, secure: true } }])
@@ -21,6 +23,8 @@ const BAR = 36
 const MAX_IMAGE = 60 * 1024 * 1024
 let win: BrowserWindow | null = null
 let lib: Biblioteca
+let comp: Compendio
+const MAX_PDF = 400 * 1024 * 1024
 
 /** Só a nossa página, na janela principal, pode pedir alguma coisa */
 const trusted = (url: string) => (DEV ? new URL(url).origin === new URL(DEV).origin : url.split(/[?#]/)[0] === PAGE)
@@ -88,6 +92,34 @@ function routes(): void {
     await fs.mkdir(dirname(to), { recursive: true })
     await fs.writeFile(to, data)
   })
+  handle('compendio:abrir', (w) => comp.open(vId(w)))
+  handle('compendio:categorias', (w, c) => comp.setCats(vId(w), vCats(c)))
+  handle('ficha:salvar', (w, f, from) => comp.save(vId(w), vFicha(f), from === undefined ? undefined : vId(from)))
+  handle('ficha:tirar', (w, c, ids) => comp.drop(vId(w), vId(c), vIds(ids)))
+  handle('ficha:varias', (w, l) => comp.addMany(vId(w), vFichas(l)))
+  handle('compendio:5etools', (w, texts) => {
+    if (!Array.isArray(texts) || texts.length > 200 || !texts.every((t) => typeof t === 'string') || texts.reduce((n, t) => n + t.length, 0) > 200_000_000) throw new Error('Arquivos demais de uma vez')
+    return comp.from5etools(vId(w), texts)
+  })
+  handle('compendio:srd', (w, id, kinds) => {
+    if (!Object.hasOwn(SRD, id as string) || !Array.isArray(kinds) || !kinds.length || !kinds.every((k) => Object.hasOwn(SRD_KINDS, k as string))) throw new Error('Pedido recusado')
+    return comp.fromSrd(vId(w), id as SrdId, [...new Set(kinds)] as SrdKind[], get)
+  })
+  handle('compendio:copiar', (w, other) => comp.copy(vId(w), vId(other)))
+  handle('livro:guardar', (w, name, data, pages, count) => {
+    if (!(data instanceof Uint8Array) || data.length > MAX_PDF || !Buffer.from(data.subarray(0, 1024)).includes('%PDF')) throw new Error('Esse arquivo não é um PDF, ou passa de 400 MB')
+    return comp.addBook(vId(w), String(name).slice(0, 200) || 'Livro', data, vPages(pages), Number(count) || 0)
+  })
+  handle('livro:ler', (w, id) => fs.readFile(comp.book(vId(w), vId(id))))
+  handle('livro:texto', (w, id) => comp.text(vId(w), vId(id)))
+  handle('livro:mudar', (w, b) => comp.setBook(vId(w), vBook(b)))
+  handle('livro:tirar', (w, id) => comp.dropBook(vId(w), vId(id), (p) => shell.trashItem(p)))
+  // Tabelas de letras que alguns PDFs pedem: só arquivos do próprio aplicativo
+  handle('pdf:dado', (kind, name) => {
+    const dir = kind === 'cMapUrl' ? 'cmaps' : kind === 'standardFontDataUrl' ? 'standard_fonts' : ''
+    if (!dir || typeof name !== 'string' || !/^[\w-]+(\.\w+)*$/.test(name)) throw new Error('Pedido recusado')
+    return fs.readFile(join(__dirname, '../renderer/pdf', dir, name))
+  })
   handle('link:abrir', (u) => shell.openExternal(vUrl(u)))
 }
 
@@ -139,6 +171,7 @@ else {
   void app.whenReady().then(() => {
     // A base nasce sozinha no PC de quem usa, na primeira vez que o aplicativo abre
     lib = new Biblioteca(process.env.CODEX_MUNDOS || join(app.getPath('documents'), 'Codex Arcano' + TEST))
+    comp = new Compendio(lib)
     session.defaultSession.setPermissionRequestHandler((_w, _p, done) => done(false))
     session.defaultSession.setPermissionCheckHandler(() => false)
     // mundo://<mundo>/<imagem>: só imagens, só de dentro da pasta imagens daquele mundo

@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { sectionOf, SECTIONS, type Entity, type World } from '@shared/modelo'
-import { flushNow, img, mayLeave, plain, saveWorldNow, saveWorldSoon, useStore, WorldStore } from './estado'
+import { acharFichas } from '@shared/compendio'
+import { CompStore, useComp } from './acervo'
+import { Compendio, PaginaFicha } from './telas/Compendio'
+import { Livro } from './telas/Livro'
+import { flushNow, formAberto, img, mayLeave, plain, saveWorldNow, saveWorldSoon, useStore, WorldStore } from './estado'
 import { Area, Face, ImageDrop, Modal, search } from './pecas/pecas'
 import { Icone } from './pecas/Icone'
 import type { Nome } from './icones'
@@ -19,12 +23,12 @@ export function App() {
   const [toasts, setToasts] = useState<{ id: number; msg: string; bad?: boolean }[]>([])
   const say = useCallback((msg: string, bad?: boolean) => { const id = Math.random(); setToasts((t) => [...t.slice(-3), { id, msg, bad }]); window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), bad ? 7000 : 2500) }, [])
   const reload = useCallback(async () => { try { const r = await window.api.worlds(); setWorlds(r.worlds); r.problems.forEach((p) => say(p, true)) } catch (e) { setWorlds([]); say(plain(e), true) } }, [say])
-  useEffect(() => { void reload(); window.api.onClosing(() => new Promise((done) => { if (!mayLeave.current(() => { void flushNow.current().then(() => saveWorldNow()).then(() => window.api.close()) })) done(false) })) }, [reload])
+  useEffect(() => { void reload(); window.api.onClosing(() => new Promise((done) => { if (formAberto.current) { say('Salve ou cancele a ficha aberta antes de fechar.', true); done(false) } else if (!mayLeave.current(() => { void flushNow.current().then(() => saveWorldNow()).then(() => window.api.close()) })) done(false) })) }, [reload, say])
   const open = async (w: World) => { try { const r = await window.api.openWorld(w.id); r.problems.forEach((p) => say(p, true)); remember(w); setCur({ world: w, ents: r.entities }) } catch (e) { say(plain(e), true) } }
   const setWorld = useCallback((w: World) => { setCur((c) => (c ? { ...c, world: w } : c)); saveWorldSoon(w, (e) => say(`Não consegui salvar o mundo: ${plain(e)}`, true)) }, [say])
   return (
     <>
-      {cur ? <WorldStore key={cur.world.id} world={cur.world} setWorld={setWorld} initial={cur.ents} say={say}><Shell onLeave={async () => { mayLeave.current(() => { void flushNow.current().then(() => saveWorldNow()).then(reload).then(() => setCur(null)) }) }} /></WorldStore> : worlds && <Mundos worlds={worlds} reload={reload} onOpen={(w) => void open(w)} say={say} />}
+      {cur ? <WorldStore key={cur.world.id} world={cur.world} setWorld={setWorld} initial={cur.ents} say={say}><CompStore><Shell onLeave={async () => { mayLeave.current(() => { void flushNow.current().then(() => saveWorldNow()).then(reload).then(() => setCur(null)) }) }} /></CompStore></WorldStore> : worlds && <Mundos worlds={worlds} reload={reload} onOpen={(w) => void open(w)} say={say} />}
       <div className="toasts" role="status">{toasts.map((t) => <div key={t.id} className={t.bad ? 'bad' : ''}>{t.msg}</div>)}</div>
     </>
   )
@@ -53,6 +57,7 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
         <nav aria-label="Seções">
           {nav('Início', 'inicio', r.view === 'inicio', () => s.go({ view: 'inicio' }))}
           {SECTIONS.map((x) => nav(x.label, x.icon, kind === x.kind, () => s.go({ view: 'lista', kind: x.kind }), count[x.kind] ?? 0))}
+          {nav('Compêndio', 'compendio', ['compendio', 'ficha', 'livro'].includes(r.view), () => s.go({ view: 'compendio' }))}
           {nav('Mapa da lore', 'lore', r.view === 'lore', () => s.go({ view: 'lore' }))}
         </nav>
         <div className="pe"><button onClick={() => setFind(true)}><span><Icone n="procurar" />Procurar</span> <kbd>Ctrl K</kbd></button><button onClick={() => setLook(true)}><span><Icone n="aparencia" />Aparência</span></button><button onClick={() => void onLeave()}><span><Icone n="mundo" />Trocar de mundo</span></button></div>
@@ -61,7 +66,7 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
       <main className="main">
         <div className="barra">{s.back ? <button className="btn small" onClick={s.back}><Icone n="voltar" />Voltar</button> : <span />}{s.draft && s.draft === r.id ? <span className="rascunho"><span>Ainda não salvo</span><button className="btn small" onClick={() => void s.remove(s.draft!)}><Icone n="fechar" />Descartar</button><button className="btn small primary" onClick={s.saveDraft}><Icone n="feito" />Salvar</button></span> : <span className={'salvo ' + s.status}>{s.status === 'erro' ? <button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button> : s.status === 'salvando' ? 'Salvando…' : 'Tudo salvo'}</span>}</div>
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
-          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && <Lista kind={r.kind} />}{r.view === 'lore' && <Lore />}
+          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && <Lista kind={r.kind} />}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
           {r.view === 'item' && (e ? <Item e={e} /> : <p className="mute">Isso não existe mais.</p>)}{r.view === 'mesa' && e && <Mesa e={e} />}
         </div>
       </main>
@@ -76,8 +81,11 @@ function Busca({ onClose }: { onClose: () => void }) {
   const s = useStore()
   const [q, setQ] = useState('')
   const found = useMemo(() => (q.trim() ? search(s.ents, q).slice(0, 40) : []), [q, s.ents])
+  const c = useComp()
+  useEffect(() => c.load(), [c])
+  const fichas = useMemo(() => (q.trim().length > 1 ? acharFichas(c.fichas, q).slice(0, 25) : []), [q, c.fichas])
   const go = (e: Entity) => { onClose(); s.open(e.id) }
-  return <Modal title="Procurar no mundo" onClose={onClose}><input className="input" autoFocus placeholder="Nome ou qualquer palavra" aria-label="Procurar" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && found[0] && go(found[0])} /><div className="opts">{found.map((e) => <button key={e.id} onClick={() => go(e)}><Face e={e} /><span>{e.name}<small>{sectionOf(e.kind).one}</small></span></button>)}{q.trim() && !found.length && <p className="mute">Nada encontrado.</p>}</div></Modal>
+  return <Modal title="Procurar no mundo" onClose={onClose}><input className="input" autoFocus placeholder="Nome ou qualquer palavra" aria-label="Procurar" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && found[0] && go(found[0])} /><div className="opts">{found.map((e) => <button key={e.id} onClick={() => go(e)}><Face e={e} /><span>{e.name}<small>{sectionOf(e.kind).one}</small></span></button>)}{fichas.map((f) => <button key={f.cat + '/' + f.id} onClick={() => { onClose(); s.go({ view: 'ficha', id: f.cat + '/' + f.id }) }}><span className="face vazio" aria-hidden><Icone n="compendio" /></span><span>{f.name}<small>{c.acervo.cats.find((x) => x.id === f.cat)?.one} · {f.source}</small></span></button>)}{q.trim() && !found.length && !fichas.length && <p className="mute">Nada encontrado.</p>}</div></Modal>
 }
 function Inicio() {
   const s = useStore()

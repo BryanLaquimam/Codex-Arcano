@@ -84,6 +84,16 @@ Anotações livres.
 - As gravações entram numa fila. Cada arquivo é escrito ao lado e trocado no fim, para nunca ficar pela metade.
 - Um arquivo que o aplicativo não entende gera um aviso e nunca é apagado.
 
+## Compêndio
+
+Fica em `<mundo>/compendio/`: `compendio.json` (categorias, livros e créditos), um `.json` por categoria e `livros/` com cada PDF e o texto dele.
+
+- `shared/importar.ts` converte 5etools e Open5e em fichas. O original fica em `raw`, só no disco, e a tela recebe apenas `hasRaw`.
+- Cópias do 5etools com mudanças (`_copy` com `_mod`) ficam de fora e são contadas, porque montar pela metade seria infiel ao livro.
+- `shared/livro.ts` junta o texto do PDF em linhas com tamanho e letra. `parecidas` usa a linha do título de um exemplo para achar as outras.
+- O PDF é desenhado pelo `pdfjs-dist`. As tabelas de letras vão para `out/renderer/pdf` na montagem e chegam pelo canal `pdf:dado`. O WebAssembly fica desligado por causa da CSP.
+- A tela só lê o compêndio quando alguém abre uma página que precisa dele.
+
 ## Proteções
 
 O aplicativo não usa JWT nem login porque não há servidor para acessar: nenhuma porta fica aberta. O risco real é um conteúdo estranho, como uma imagem ou um texto colado, tentar sair da tela. As travas são estas:

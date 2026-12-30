@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { blank, freeId, playedMs, type Entity, type Kind, type World } from '@shared/modelo'
 
-export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore'; kind?: Kind; id?: string }
+export interface Route { view: 'inicio' | 'lista' | 'item' | 'mesa' | 'lore' | 'compendio' | 'ficha' | 'livro'; kind?: Kind; id?: string; page?: number }
 export interface Store {
   world: World
   setWorld: (w: World) => void
@@ -163,6 +163,8 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
 }
 /** Gravação pendente do mundo aberto (usada ao fechar a janela) */
 export const flushNow = { current: async () => {} }
+/** Uma janela com mudanças sem salvar segura o fechamento do aplicativo */
+export const formAberto = { current: false }
 /** Antes de sair do mundo ou fechar: devolve falso se ficou perguntando do rascunho */
 export const mayLeave: { current: (act: () => void) => boolean } = { current: (act) => { act(); return true } }
 /** O mundo em si (nome, tema, calendário...) grava meio segundo depois da última mudança */

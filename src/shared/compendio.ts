@@ -37,6 +37,7 @@ export const MODELOS: { id: string; name: string; about: string; cats: Categoria
     c('poderes', 'Poderes', 'Poder', ['Custo', 'Alcance', 'Duração']), c('criaturas', 'Criaturas', 'Criatura', ['Tipo', 'Vida', 'Defesa', 'Ataque']),
     c('itens', 'Itens', 'Item', ['Tipo', 'Preço']), c('regras', 'Regras', 'Regra', []) ] }
 ]
+export const SRD_ALL = MODELOS[0].cats
 /** Listas para sortear: cada linha do texto é uma opção */
 export const TABELAS = c('tabelas', 'Tabelas para sortear', 'Tabela', [])
 

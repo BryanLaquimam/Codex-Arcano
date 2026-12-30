@@ -1,3 +1,5 @@
+import type { Categoria, Ficha, Livro } from './compendio'
+import type { Linha, Paginas } from './livro'
 import { isKind, SECTIONS, type Entity, type World } from './modelo'
 
 /**
@@ -45,6 +47,7 @@ export function vEntity(v: unknown): Entity {
     fields: list(o.fields, 'campos', (f) => { const x = obj(f, 'campo'); return { label: name(x.label), value: text(x.value, 'campo') } }),
     facts: list(o.facts, 'fatos', (f) => { const x = obj(f, 'fato'); return { text: text(x.text, 'fato'), who: who(x.who) } }),
     links: list(o.links, 'ligações', (l) => { const x = obj(l, 'ligação'); return { to: vId(x.to), why: text(x.why, 'ligação', 5000), who: who(x.who) } }),
+    refs: opt(o.refs, (r) => list(r, 'compêndio', (x) => { const s = text(x, 'compêndio', 200); return /^([a-z0-9-]+\/[a-z0-9-]+|livro:[a-z0-9-]+:\d+)$/.test(s) ? s : bad('compêndio') })),
     body: text(o.body, 'texto'), updated: num(o.updated, 'data'), number: opt(o.number, (n) => num(n, 'número')), done: opt(o.done, bool),
     scenes: opt(o.scenes, (s) => list(s, 'cenas', (c) => { const x = obj(c, 'cena'); return drop({ id: vId(x.id), title: name(x.title), minutes: opt(x.minutes, (n) => num(n, 'minutos')), notes: text(x.notes, 'cena'), cast: list(x.cast, 'elenco', vId), music: list(x.music, 'músicas', vId), done: opt(x.done, bool) }) })),
     goals: opt(o.goals, (s) => list(s, 'objetivos', (g) => { const x = obj(g, 'objetivo'); return drop({ text: text(x.text, 'objetivo', 2000), detail: opt(x.detail, (d) => text(d, 'objetivo')), pj: opt(x.pj, vId), done: opt(x.done, bool) }) })),
@@ -54,6 +57,25 @@ export function vEntity(v: unknown): Entity {
   })
 }
 
+export function vFicha(v: unknown): Ficha {
+  const o = obj(v, 'ficha')
+  return drop<Ficha>({
+    id: o.id === '' ? '' : vId(o.id), cat: vId(o.cat), name: name(o.name).trim() || bad('a ficha precisa de um nome'),
+    fields: list(o.fields, 'campos', (f) => { const x = obj(f, 'campo'); return { label: name(x.label), value: text(x.value, 'campo') } }),
+    text: text(o.text, 'texto'), source: name(o.source), page: opt(o.page, (n) => num(n, 'página')), book: opt(o.book, vId), updated: num(o.updated, 'data')
+  })
+}
+export const vFichas = (v: unknown) => list(v, 'fichas', vFicha)
+export const vIds = (v: unknown) => list(v, 'fichas', vId)
+export const vCats = (v: unknown): Categoria[] => {
+  const l = list(v, 'categorias', (c) => { const o = obj(c, 'categoria'); const id = vId(o.id); return { id: id === 'compendio' ? bad('categoria') : id, label: name(o.label), one: name(o.one), fields: list(o.fields, 'campos', name) } })
+  return new Set(l.map((c) => c.id)).size === l.length ? l : bad('categoria repetida')
+}
+export function vBook(v: unknown): Livro {
+  const o = obj(v, 'livro')
+  return drop<Livro>({ id: vId(o.id), name: name(o.name), pages: num(o.pages, 'páginas'), last: opt(o.last, (n) => num(n, 'página')), marks: list(o.marks, 'marcadores', (m) => { const x = obj(m, 'marcador'); return { page: num(x.page, 'página'), note: name(x.note) } }) })
+}
+export const vPages = (v: unknown): Paginas => list(v, 'páginas', (p) => list(p, 'linhas', (l) => (Array.isArray(l) && l.length === 4 ? ([text(l[0], 'linha', 20_000), num(l[1], 'linha'), text(l[2], 'linha', 200), l[3] ? 1 : 0] as Linha) : bad('linha'))))
 /** Confere o começo do arquivo: só passa imagem de verdade (nada de SVG, que pode ter código) */
 export function imageExt(b: Uint8Array): string | null {
   const s = (from: number, n: number) => String.fromCharCode(...b.slice(from, from + n))

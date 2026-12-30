@@ -1,5 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import type { Acervo, Categoria, Ficha, Livro } from '../shared/compendio'
+import type { SrdId, SrdKind } from '../shared/importar'
+import type { Paginas } from '../shared/livro'
 import type { Entity, Kind, World } from '../shared/modelo'
+
+type Soma = { added: number; repeated: number }
 
 const call = <T>(c: string, ...a: unknown[]): Promise<T> => ipcRenderer.invoke(c, ...a)
 const api = {
@@ -14,6 +19,20 @@ const api = {
   addImage: (world: string, name: string, data: Uint8Array) => call<string>('imagem:guardar', world, name, data),
   readImage: (world: string, name: string) => call<Uint8Array<ArrayBuffer>>('imagem:ler', world, name),
   saveThumb: (world: string, name: string, data: Uint8Array) => call<void>('imagem:mini', world, name, data),
+  openCompendium: (w: string) => call<{ acervo: Acervo; fichas: Ficha[]; problems: string[] }>('compendio:abrir', w),
+  setCats: (w: string, c: Categoria[]) => call<void>('compendio:categorias', w, c),
+  saveFicha: (w: string, f: Ficha, from?: string) => call<Ficha>('ficha:salvar', w, f, from),
+  dropFichas: (w: string, cat: string, ids: string[]) => call<void>('ficha:tirar', w, cat, ids),
+  addFichas: (w: string, l: Ficha[]) => call<Soma>('ficha:varias', w, l),
+  import5etools: (w: string, texts: string[]) => call<Soma & { missing: number; ignored: string[] }>('compendio:5etools', w, texts),
+  importSrd: (w: string, id: SrdId, kinds: SrdKind[]) => call<Soma>('compendio:srd', w, id, kinds),
+  copyCompendium: (w: string, other: string) => call<Soma>('compendio:copiar', w, other),
+  addBook: (w: string, name: string, data: Uint8Array, pages: Paginas, count: number) => call<Livro>('livro:guardar', w, name, data, pages, count),
+  readBook: (w: string, id: string) => call<Uint8Array<ArrayBuffer>>('livro:ler', w, id),
+  bookText: (w: string, id: string) => call<Paginas>('livro:texto', w, id),
+  setBook: (w: string, b: Livro) => call<void>('livro:mudar', w, b),
+  dropBook: (w: string, id: string) => call<void>('livro:tirar', w, id),
+  pdfData: (kind: string, name: string) => call<Uint8Array<ArrayBuffer>>('pdf:dado', kind, name),
   openUrl: (url: string) => call<void>('link:abrir', url),
   windowColors: (color: string, symbols: string) => call<void>('janela:cor', color, symbols),
   version: () => call<string>('app:versao'),

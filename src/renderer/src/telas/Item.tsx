@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { fmtMin, relsOf, sectionOf, SECTIONS, type Entity, type Kind, type Scene } from '@shared/modelo'
 import { img, plain, useStore } from '../estado'
 import { Area, Chip, Confirm, Face, ImageDrop, Pick, WhoKnows } from '../pecas/pecas'
+import { Refs } from '../pecas/Ficha'
 import { Icone } from '../pecas/Icone'
 import { Texto } from '../pecas/Texto'
 
@@ -62,6 +63,7 @@ export function Item({ e }: { e: Entity }) {
           </div>
           <Pick label="Ligar a alguma coisa" skip={[e.id]} create="personagem" onPick={(o) => s.change(e.id, (x) => ({ links: [...x.links, { to: o.id, why: '', who: [] }] }))} />
         </section>
+        <section><h2>Do compêndio</h2><Refs refs={e.refs ?? []} onChange={(refs) => set({ refs })} /></section>
         <section><h2>{e.kind === 'sessao' ? 'Como foi' : 'Anotações'}</h2><Texto label="Anotações" self={e.id} hint={e.kind === 'sessao' ? 'Escreva o que aconteceu na sessão' : 'Escreva à vontade'} value={e.body} onChange={(body) => set({ body })} /></section>
         <footer className="fim">
           <label>Seção <select className="input" value={e.kind} onChange={(x) => s.move(e.id, x.target.value as Kind)}>{SECTIONS.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}</select></label>

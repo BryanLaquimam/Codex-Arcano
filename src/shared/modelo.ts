@@ -25,6 +25,8 @@ export interface Entity {
   fields: Field[]
   facts: Fact[]
   links: Link[]
+  /** Do compêndio: "categoria/ficha" ou "livro:id:página" */
+  refs?: string[]
   body: string
   updated: number
   /** Sessão */

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fmtMin, playedMs, relsOf, type Entity } from '@shared/modelo'
 import { useStore } from '../estado'
 import { Face, Secret } from '../pecas/pecas'
+import { Refs } from '../pecas/Ficha'
 import { Icone } from '../pecas/Icone'
 import { Rich } from '../pecas/Texto'
 
@@ -19,6 +20,7 @@ export function Relance({ e, onClose }: { e: Entity; onClose: () => void }) {
       {rels.filter(known).map(line)}
       {rels.some((r) => !known(r)) && <Secret what="Ligações que a mesa não sabe">{rels.filter((r) => !known(r)).map(line)}</Secret>}
       {e.body.trim() && <Secret what="Anotações"><Rich text={e.body} self={e.id} /></Secret>}
+      {!!e.refs?.length && <Secret what="Do compêndio"><Refs refs={e.refs} /></Secret>}
       <button className="btn" onClick={() => s.open(e.id)}>Abrir página</button>
     </aside>
   )

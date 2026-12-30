@@ -89,6 +89,25 @@ Clique em **Abrir na mesa**.
 
 Quando a sessão acabar, marque **Já jogada** e conte o que aconteceu em **Como foi**.
 
+## Compêndio
+
+É o lugar das magias, criaturas, itens e regras do seu jogo, de qualquer sistema. Cada mundo tem o seu. Clique em **Trazer material**:
+
+- **Livro em PDF:** dá para ler, procurar palavras e marcar páginas dentro do aplicativo.
+- **Arquivos do 5etools:** os `.json` que você já tem no computador.
+- **SRD público de D&D:** a parte gratuita das regras, de 2014 ou de 2024, em inglês. Só é baixada quando você clica.
+- **De outro mundo seu:** copia as fichas e as categorias.
+
+Você também pode escrever as fichas. Em **Categorias**, mude os nomes e os campos para combinar com o seu sistema.
+
+**Transformar um livro em fichas:** abra o PDF, selecione um texto do título até o fim e clique em **Criar ficha com o texto**. Confira e salve. O aplicativo procura no livro as outras partes com o título na mesma letra e mostra uma lista. Desmarque o que não serve e guarde o resto.
+
+O texto fica igual ao do livro, na língua dele. O aplicativo não traduz nem completa nada. Se o PDF for só foto das páginas, dá para folhear, mas não para procurar.
+
+Para ligar uma ficha a um personagem, lugar ou sessão, use **Do compêndio** na página dele. No modo mesa ela aparece junto.
+
+O que você traz fica só no seu computador.
+
 ## Mapa da lore
 
 <img src="fotos/lore.webp" width="760" alt="Mapa da lore">
