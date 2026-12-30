@@ -52,7 +52,7 @@ src/
 foundry/                o módulo do Foundry, em JavaScript puro
 build/                  logo e ícones (logo-pequeno.svg é o desenho até 48 px)
 tests/
-  fumaca.mjs            abre o programa pronto e confere se ele grava
+  fumaca.mjs            abre o programa pronto, confere se ele grava e se todas as telas aparecem
 .github/workflows/      testa e gera as versões no GitHub
 ```
 

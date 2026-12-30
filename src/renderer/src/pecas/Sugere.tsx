@@ -25,7 +25,7 @@ export function Sugere({ value, options, placeholder, onChange }: { value: strin
           else if (e.key === 'Enter' && show && at >= 0) { e.preventDefault(); pick(l[at]) }
           else if (e.key === 'Escape' && show) { e.preventDefault(); e.stopPropagation(); setOpen(false) }
         }} />
-      <ul ref={ul} id={id} role="listbox" className="lista" popover="manual" style={{ positionAnchor: anchor }}>{l.map((o, i) => <li key={o} id={`${id}-${i}`} role="option" aria-selected={o === value} data-at={i === at || undefined} onMouseDown={(e) => { e.preventDefault(); pick(o) }}>{o}</li>)}</ul>
+      <ul ref={ul} id={id} role="listbox" className="sugestoes" popover="manual" style={{ positionAnchor: anchor }}>{l.map((o, i) => <li key={o} id={`${id}-${i}`} role="option" aria-selected={o === value} data-at={i === at || undefined} onMouseDown={(e) => { e.preventDefault(); pick(o) }}>{o}</li>)}</ul>
     </span>
   )
 }

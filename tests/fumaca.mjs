@@ -36,7 +36,25 @@ const file = join(folder, made.result.value, 'mundo.json')
 if (!existsSync(file) || JSON.parse(readFileSync(file, 'utf8')).name !== 'Teste') fail(`não achei ${file}`)
 const out2 = await run("api.openWorld('../').then(() => 'passou', () => 'barrado')")
 if (out2.result.value !== 'barrado') fail('a trava de caminho não segurou')
-console.log(`ok: abriu, criou o mundo em ${file} e barrou caminho de fora`)
+// Passa por todas as telas do menu: nenhuma pode abrir vazia
+await run('location.reload()')
+await wait(1500)
+const telas = await run(`(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  const pronto = async (f) => { for (let i = 0; i < 40; i++) { const x = f(); if (x) return x; await wait(100) } }
+  const porta = await pronto(() => [...document.querySelectorAll('.porta')].find((b) => b.textContent.includes('Teste')))
+  if (!porta) return ['o mundo criado não apareceu']
+  porta.click(); if (!(await pronto(() => document.querySelector('.nav .grupo')))) return ['o mundo não abriu']
+  const ruins = []; let n = 0
+  for (const g of document.querySelectorAll('.nav .grupo')) for (const b of g.querySelectorAll('.linhamenu > button:first-child')) {
+    b.click(); n++; const nome = b.textContent
+    if (!(await pronto(() => document.querySelector('.main h1')?.checkVisibility({ opacityProperty: true, visibilityProperty: true })))) ruins.push(nome)
+  }
+  return n < 10 ? ['só achei ' + n + ' telas no menu'] : ruins
+})()`)
+if (telas.exceptionDetails) fail(telas.exceptionDetails.exception?.description)
+if (telas.result.value.length) fail(`telas vazias: ${telas.result.value.join(', ')}`)
+console.log(`ok: abriu, criou o mundo em ${file} barrou caminho de fora e mostrou todas as telas`)
 const closed = new Promise((r) => app.on('exit', r))
 ws.send(JSON.stringify({ id: ++n, method: 'Browser.close' }))
 await Promise.race([closed, wait(8000)])
