@@ -1,72 +1,199 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { acharFichas, blankFicha, MODELOS, numero, TABELAS, val, type Categoria, type Ficha } from '@shared/compendio'
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { acharFichas, blankFicha, MODELOS, TABELAS, type Ficha } from '@shared/compendio'
+import { eixoInicial, eixos, escreverOnde, facetas, filtrar, lerOnde, type Onde } from '@shared/estante'
 import { SRD, SRD_KINDS, type SrdId, type SrdKind } from '@shared/importar'
 import { freeId, type World } from '@shared/modelo'
-import { useComp, type Filtro } from '../acervo'
+import { PAGINA, semFiltro, useComp, type Filtro, type Lugar } from '../acervo'
 import { plain, useStore } from '../estado'
+import { abrirLivro, Codice, cor, encher, Escolha, fichas, Linha, Prateleira, tomoDe } from '../pecas/Estante'
 import { FichaCorpo, FichaForm, UsadaEm } from '../pecas/Ficha'
 import { LevarFoundry } from '../pecas/Levar'
 import { Icone } from '../pecas/Icone'
 import { Confirm, Modal } from '../pecas/pecas'
 
 const soma = (r: { added: number; repeated: number }) => `${r.added} ${r.added === 1 ? 'ficha entrou' : 'fichas entraram'}${r.repeated ? `, ${r.repeated} já existiam` : ''}`
-/** Campos com poucas respostas diferentes viram filtro */
-function filtros(l: Ficha[], cat?: Categoria): [string, string[]][] {
-  if (!cat || l.length < 8) return []
-  const out: [string, string[]][] = []
-  for (const label of cat.fields) {
-    const m = new Set<string>()
-    for (const f of l) { const v = val(f, label); if (v) m.add(v); if (m.size > 40) break }
-    if (m.size > 1 && m.size <= 40 && m.size < l.length * 0.7) out.push([label, [...m].sort((a, b) => { const [x, y] = [numero(a), numero(b)]; return Number.isNaN(x) || Number.isNaN(y) ? a.localeCompare(b, 'pt-BR') : x - y })])
-  }
-  return out.slice(0, 4)
-}
-export function Compendio() {
+const SO_LISTA = '*lista'
+const MODO = 'compendio-modo', AGRUPAR = 'compendio-agrupar'
+const lerModo = () => (localStorage.getItem(MODO) === 'lista' ? 'lista' : 'estante')
+/** Que campo a pessoa escolheu para arrumar cada categoria de cada mundo */
+const lerAgrupar = (): Record<string, string> => { try { const x: unknown = JSON.parse(localStorage.getItem(AGRUPAR) ?? '{}'); return x && typeof x === 'object' ? (x as Record<string, string>) : {} } catch { return {} } }
+/** Distância até o topo do que rola, sem contar a animação de entrada do tema */
+const altura = (el: HTMLElement, main: HTMLElement) => { let y = 0; for (let x: Element | null = el; x instanceof HTMLElement && x !== main && main.contains(x); x = x.offsetParent) y += x.offsetTop; return y }
+const porNome = (a: Ficha, b: Ficha) => a.name.localeCompare(b.name, 'pt-BR')
+
+export function Compendio({ onde: rota }: { onde?: string }) {
   const c = useComp()
   const s = useStore()
   useEffect(() => c.load(), [c])
-  const [f, setF] = useState<Filtro>(c.filtro.current)
+  const [modo, setModo] = useState<'estante' | 'lista'>(lerModo)
+  const [agrupa, setAgrupa] = useState(lerAgrupar)
   const [modal, setModal] = useState<'trazer' | 'cats' | 'nova' | 'modelos' | 'levar'>()
   const box = useRef<HTMLElement>(null)
-  const put = (p: Partial<Filtro>) => setF((x) => ({ ...x, n: 200, top: 0, ...p }))
-  // Volta para onde estava na lista
-  useEffect(() => { c.filtro.current = { ...f, top: c.filtro.current.top } }, [f, c])
-  useEffect(() => {
-    const main = box.current?.closest('.main')
-    if (!main || !c.ready) return
-    main.scrollTop = c.filtro.current.top
-    const keep = () => { c.filtro.current.top = main.scrollTop }
-    main.addEventListener('scroll', keep, { passive: true })
-    return () => main.removeEventListener('scroll', keep)
-  }, [c.ready, c.filtro])
+  const { cats, books, credits } = c.acervo
+
+  // Cada lugar (a estante, uma categoria, um livro aberto, a lista) lembra a própria busca, filtros e rolagem
+  const chave = rota ?? (modo === 'lista' ? SO_LISTA : '')
+  const lugar = useCallback((k: string): Lugar => { let l = c.lugares.current.get(k); if (!l) c.lugares.current.set(k, (l = semFiltro())); return l }, [c.lugares])
+  const [estado, setEstado] = useState<{ chave: string; f: Filtro }>(() => ({ chave, f: { ...lugar(chave) } }))
+  const f: Filtro = estado.chave === chave ? estado.f : { ...lugar(chave) }
+  if (estado.chave !== chave) setEstado({ chave, f })
+  const put = (p: Partial<Filtro>) => { const n = { q: f.q, cat: f.cat, by: f.by, n: PAGINA, ...p }; Object.assign(lugar(chave), n); setEstado({ chave, f: n }) }
+
+  const onde = useMemo(() => lerOnde(rota), [rota])
+  const cat = cats.find((x) => x.id === onde.cat)
+  const lista = !cat && modo === 'lista'
+  useEffect(() => { c.catAtual.current = cat?.id ?? (lista ? f.cat : '') }, [c.catAtual, cat, lista, f.cat])
+
+  const ordenadas = useMemo(() => [...c.fichas].sort(porNome), [c.fichas])
+  const porCat = useMemo(() => { const m = new Map<string, Ficha[]>(); for (const x of ordenadas) { const l = m.get(x.cat); if (l) l.push(x); else m.set(x.cat, [x]) } return m }, [ordenadas])
+  const daCat = useMemo(() => (cat && porCat.get(cat.id)) ?? [], [porCat, cat])
+  const jeitos = useMemo(() => eixos(daCat, cat), [daCat, cat])
+  const prefere = cat && agrupa[s.world.id + '/' + cat.id]
+  const eixo = jeitos.find((x) => x.label === (onde.label ?? prefere)) ?? eixoInicial(jeitos)
+  const iGrupo = eixo && onde.label === eixo.label ? eixo.grupos.findIndex((g) => g.key === onde.key) : -1
+  const grupo = eixo?.grupos[iGrupo]
+
   const q = useDeferredValue(f.q)
-  const count = useMemo(() => { const m: Record<string, number> = {}; c.fichas.forEach((x) => (m[x.cat] = (m[x.cat] ?? 0) + 1)); return m }, [c.fichas])
-  const inCat = useMemo(() => c.fichas.filter((x) => !f.cat || x.cat === f.cat).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')), [c.fichas, f.cat])
-  const cat = c.acervo.cats.find((x) => x.id === f.cat)
-  const facets = useMemo(() => filtros(inCat, cat), [inCat, cat])
-  const shown = useMemo(() => acharFichas(inCat.filter((x) => Object.entries(f.by).every(([k, v]) => !v || val(x, k) === v)), q), [inCat, f.by, q])
-  const none = !c.fichas.length && !c.acervo.books.length
-  const add = () => (c.acervo.cats.length ? setModal('nova') : setModal('modelos'))
+  const procura = q.trim()
+  // Na estante a busca vale para tudo; na lista ela respeita a categoria escolhida
+  const naLista = useMemo(() => (lista ? (f.cat ? porCat.get(f.cat) ?? [] : ordenadas) : []), [lista, f.cat, porCat, ordenadas])
+  const itens = lista ? naLista : grupo?.itens ?? (cat && !eixo ? daCat : [])
+  const daLista = lista ? cats.find((x) => x.id === f.cat) : cat
+  const filtros = useMemo(() => (daLista ? facetas(itens, daLista, eixo && grupo && { label: eixo.label, grupo }) : []), [itens, daLista, eixo, grupo])
+  const mostra = useMemo(() => {
+    const l = lista ? filtrar(itens, f.by) : procura ? ordenadas : filtrar(itens, f.by)
+    return acharFichas(l, procura)
+  }, [lista, itens, f.by, procura, ordenadas])
+
+  // Volta para o mesmo lugar da rolagem e para o que estava escolhido
+  const origem = useRef<DOMRect>(undefined)
+  const abrindo = useRef<'categoria' | 'livro'>(undefined)
+  const saindo = useRef(false)
+  const antes = useRef(chave)
+  useLayoutEffect(() => {
+    const main = box.current?.closest<HTMLElement>('.main')
+    if (!main || !c.ready) return
+    let quadro = 0
+    const veio = antes.current, novo = abrindo.current, l = lugar(chave)
+    antes.current = chave
+    abrindo.current = undefined
+    saindo.current = false
+    main.scrollTop = novo ? 0 : l.top
+    if (novo) {
+      const livro = box.current!.querySelector('.codice')
+      const y = livro ? livro.getBoundingClientRect().top - main.getBoundingClientRect().top : 0
+      // Com muitas prateleiras em cima, desce até o livro aparecer
+      if (y > main.clientHeight * 0.62) main.scrollTop = y - main.clientHeight * 0.3
+      box.current!.querySelector<HTMLElement>('.guardar,.ondeestou .btn')?.focus({ preventScroll: true })
+      if (novo === 'livro') void abrirLivro(box.current, origem.current); else encher(box.current)
+    } else {
+      const el = l.foco && box.current!.querySelector<HTMLElement>(`[data-ref="${CSS.escape(l.foco)}"]`)
+      if (el) {
+        el.focus({ preventScroll: true })
+        // As linhas longe da tela têm altura estimada; quando aparecem de verdade, a conta muda. Acerta por alguns quadros, até a pessoa mexer
+        const { dy } = l
+        const acerta = (vezes: number) => { main.scrollTop = altura(el, main) - dy!; if (vezes) quadro = requestAnimationFrame(() => acerta(vezes - 1)) }
+        if (dy !== undefined) acerta(12)
+      }
+      if (veio !== chave && !lerOnde(veio).label) encher(box.current)
+    }
+    const keep = () => { l.top = main.scrollTop }
+    const solta = () => cancelAnimationFrame(quadro)
+    const gestos = ['wheel', 'pointerdown', 'keydown'] as const
+    keep()
+    for (const g of gestos) window.addEventListener(g, solta, { passive: true })
+    main.addEventListener('scroll', keep, { passive: true })
+    return () => { solta(); for (const g of gestos) window.removeEventListener(g, solta); main.removeEventListener('scroll', keep) }
+  }, [c.ready, chave, lugar])
+
+  /** Guarda onde a pessoa clicou, para cair ali de novo quando voltar */
+  const marcar = useCallback((el: HTMLElement) => { const main = el.closest<HTMLElement>('.main')!; Object.assign(lugar(chave), { foco: el.dataset.ref, dy: altura(el, main) - main.scrollTop }) }, [lugar, chave])
+  const { go } = s
+  const verFicha = useCallback((x: Ficha, el: HTMLElement) => { marcar(el); go({ view: 'ficha', id: x.cat + '/' + x.id }) }, [marcar, go])
+  const ir = (o: Onde, como: 'categoria' | 'livro') => { const k = escreverOnde(o); c.lugares.current.delete(k); abrindo.current = como; go({ view: 'compendio', pasta: k }) }
+  const abrirCat = (id: string, el: HTMLElement) => { marcar(el); origem.current = el.getBoundingClientRect(); ir({ cat: id }, porCat.get(id) && eixos(porCat.get(id)!, cats.find((x) => x.id === id)).length ? 'categoria' : 'livro') }
+  const guardar = async () => {
+    if (saindo.current) return
+    saindo.current = true
+    const vaga = box.current?.querySelector('.tomo[aria-expanded=true]')?.getBoundingClientRect()
+    await abrirLivro(box.current, vaga, true)
+    // Se a pessoa já foi para outro lugar no meio da animação, não volta de novo
+    if (saindo.current && box.current) s.back?.()
+    saindo.current = false
+  }
+  const abrirGrupo = (key: string, el: HTMLElement) => {
+    if (!cat || !eixo) return
+    if (grupo?.key === key) return void guardar()
+    const pai = lugar(escreverOnde({ cat: cat.id }))
+    Object.assign(pai, { foco: el.dataset.ref, dy: undefined })
+    origem.current = el.getBoundingClientRect()
+    // Troca um livro pelo outro: Voltar continua saindo para a prateleira, sem passar por cada um que foi aberto
+    if (onde.label !== undefined) s.back?.()
+    ir({ cat: cat.id, label: eixo.label, key }, 'livro')
+  }
+  // As categorias só se abrem a partir da estante, e os livros a partir da categoria: voltar passo a passo chega nela
+  const sair = () => { if (onde.label !== undefined) s.back?.(); s.back?.() }
+  const arrumar = (label: string) => {
+    const n = { ...agrupa, [s.world.id + '/' + cat!.id]: label }
+    localStorage.setItem(AGRUPAR, JSON.stringify(n))
+    setAgrupa(n)
+    if (onde.label !== undefined) s.back?.(); else encher(box.current)
+  }
+  const trocarModo = () => { const m = lista ? 'estante' : 'lista'; localStorage.setItem(MODO, m); setModo(m) }
+
+  const vazio = !c.fichas.length && !books.length
+  const nova = () => (cats.length ? setModal('nova') : setModal('modelos'))
+  const comeco = () => {
+    const x = blankFicha(cat?.id || f.cat || cats[0].id, '', ''), valor = grupo?.crus.length === 1 ? grupo.crus[0] : ''
+    return valor && cat ? { ...x, fields: cat.fields.map((label) => ({ label, value: label === eixo?.label ? valor : '' })) } : x
+  }
+  const nomeCat = (id: string) => cats.find((x) => x.id === id)?.one
+  const linhas = <>{mostra.slice(0, f.n).map((x) => <Linha key={x.cat + '/' + x.id} f={x} de={(lista ? !f.cat : !!procura) ? nomeCat(x.cat) : undefined} sem={procura ? undefined : grupo && eixo?.label} onOpen={verFicha} />)}
+    {mostra.length > f.n && <button className="btn" onClick={() => put({ n: f.n + PAGINA })}>Mostrar mais ({mostra.length - f.n})</button>}</>
+  const nada = <p className="mute">Nada encontrado.</p>
+  const livro = (titulo: string, total: number, i: number) => <Codice titulo={titulo} total={total} cor={cor(i)} filtros={filtros} by={f.by} onBy={(id, key) => put({ by: { ...f.by, [id]: key } })} {...(grupo ? { onClose: () => void guardar(), fecha: 'Guardar livro' } : {})}>{mostra.length ? <div className="linhas">{linhas}</div> : total ? nada : <p className="mute">Nenhuma ficha aqui ainda.</p>}</Codice>
+
   return (
     <section className="lista compendio" ref={box}>
-      <header className="topo"><h1>Compêndio</h1>{c.fichas.length > 0 && <input className="input" type="search" placeholder="Procurar" aria-label="Procurar no compêndio" value={f.q} onChange={(e) => put({ q: e.target.value })} />}<button className="btn" onClick={() => setModal('trazer')}><Icone n="pasta" />Trazer material</button>{c.fichas.length > 0 && <button className="btn" onClick={() => setModal('levar')}><Icone n="mapa" />Levar para o Foundry</button>}<button className="btn primary" onClick={add}><Icone n="mais" />Nova ficha</button></header>
+      <header className="topo">
+        {cat ? <div className="ondeestou"><button className="btn small" onClick={sair}><Icone n="voltar" />Compêndio</button><h1>{cat.label}</h1><small className="mute">{fichas(daCat.length)}</small></div> : <h1>Compêndio</h1>}
+        {c.fichas.length > 0 && <input className="input" type="search" placeholder="Procurar" aria-label="Procurar no compêndio" value={f.q} onChange={(e) => put({ q: e.target.value })} />}
+        {!cat && <button className="btn" onClick={() => setModal('trazer')}><Icone n="pasta" />Trazer material</button>}
+        {!cat && c.fichas.length > 0 && <button className="btn" onClick={() => setModal('levar')}><Icone n="mapa" />Levar para o Foundry</button>}
+        <button className="btn primary" onClick={nova}><Icone n="mais" />Nova ficha</button>
+      </header>
       {!c.ready ? <p className="mute">Abrindo…</p> : <>
-        {c.acervo.books.length > 0 && <div className="livros">{c.acervo.books.map((b) => <button key={b.id} className="btn" onClick={() => s.go({ view: 'livro', id: b.id, page: b.last })}><Icone n="historia" />{b.name}<small className="mute">{b.pages} páginas</small></button>)}</div>}
-        {c.acervo.cats.length > 0 && <div className="filtros"><button aria-pressed={!f.cat} onClick={() => put({ cat: '', by: {} })}>Tudo</button>{c.acervo.cats.map((x) => <button key={x.id} aria-pressed={f.cat === x.id} onClick={() => put({ cat: x.id, by: {} })}>{x.label} <small>{count[x.id] ?? 0}</small></button>)}<button onClick={() => setModal('cats')}><Icone n="nota" />Categorias</button></div>}
-        {facets.length > 0 && <div className="facetas">{facets.map(([k, l]) => <label key={k}>{k}<select className="input" value={f.by[k] ?? ''} onChange={(e) => put({ by: { ...f.by, [k]: e.target.value } })}><option value="">Todos</option>{l.map((v) => <option key={v}>{v}</option>)}</select></label>)}</div>}
-        {none ? <div className="zero"><h2>O que os seus jogos usam, num lugar só</h2><p>Magias, criaturas, itens e regras de qualquer sistema. Traga de um PDF, de arquivos do 5etools, do SRD público de D&D, ou escreva você.</p><div className="chips"><button className="btn primary" onClick={() => setModal('trazer')}><Icone n="pasta" />Trazer material</button><button className="btn" onClick={add}><Icone n="mais" />Escrever uma ficha</button></div></div>
-          : !shown.length ? <p className="mute">Nada encontrado.</p>
-          : <div className="linhas">{shown.slice(0, f.n).map((x) => <div className="linha" key={x.cat + x.id}><button className="corpo" onClick={() => s.go({ view: 'ficha', id: x.cat + '/' + x.id })}><b>{x.name}</b><span className="mute">{[!f.cat && c.acervo.cats.find((y) => y.id === x.cat)?.one, ...x.fields.slice(0, 3).map((y) => `${y.label} ${y.value}`)].filter(Boolean).join(' · ')}</span><small className="mute">{x.source}</small></button></div>)}
-            {shown.length > f.n && <button className="btn" onClick={() => setF((x) => ({ ...x, n: x.n + 200 }))}>Mostrar mais ({shown.length - f.n})</button>}</div>}
-        {c.acervo.credits.length > 0 && <footer className="creditos mute">{c.acervo.credits.map((t) => <p key={t}>{t}</p>)}</footer>}
+        {vazio && <div className="zero"><h2>O que os seus jogos usam, num lugar só</h2><p>Magias, criaturas, itens e regras de qualquer sistema. Traga de um PDF, de arquivos do 5etools, do SRD público de D&D, ou escreva você.</p><div className="chips"><button className="btn primary" onClick={() => setModal('trazer')}><Icone n="pasta" />Trazer material</button><button className="btn" onClick={nova}><Icone n="mais" />Escrever uma ficha</button></div></div>}
+        {!cat && (!procura || lista) && (cats.length > 0 || books.length > 0) && <div className="estantebarra">{cats.length > 0 && <button className="btn small" onClick={() => setModal('cats')}><Icone n="nota" />Categorias</button>}<button className="btn small" onClick={trocarModo}><Icone n={lista ? 'compendio' : 'pergaminho'} />{lista ? 'Ver na estante' : 'Ver em lista'}</button></div>}
+        {lista ? <>
+          {books.length > 0 && <div className="livros">{books.map((b) => <button key={b.id} className="btn" onClick={() => go({ view: 'livro', id: b.id, page: b.last })}><Icone n="historia" />{b.name}<small className="mute">{b.pages} páginas</small></button>)}</div>}
+          {cats.length > 0 && <div className="filtros"><button aria-pressed={!f.cat} onClick={() => put({ cat: '', by: {} })}>Tudo</button>{cats.map((x) => <button key={x.id} aria-pressed={f.cat === x.id} onClick={() => put({ cat: x.id, by: {} })}>{x.label} <small>{porCat.get(x.id)?.length ?? 0}</small></button>)}</div>}
+          {filtros.length > 0 && <div className="facetas">{filtros.map((x) => <Escolha key={x.id} f={x} value={f.by[x.id] ?? ''} onChange={(k) => put({ by: { ...f.by, [x.id]: k } })} />)}</div>}
+          {!vazio && (mostra.length ? <div className="linhas">{linhas}</div> : nada)}
+        </> : procura ? <><p className="mute achou" role="status">{mostra.length ? `${fichas(mostra.length)} em todo o compêndio` : 'Nada encontrado em todo o compêndio.'}</p><div className="linhas">{linhas}</div></>
+          : cat ? <>
+            {eixo && <><div className="estantebarra"><label>Agrupar por<select className="input" value={eixo.label} onChange={(e) => arrumar(e.target.value)}>{jeitos.map((x) => <option key={x.label}>{x.label}</option>)}</select></label></div>
+              <Prateleira nome={`${cat.label} por ${eixo.label}`} tomos={eixo.grupos.map(tomoDe)} aberto={grupo ? grupo.key : '*'} onOpen={abrirGrupo} /></>}
+            {grupo ? livro(grupo.nome, grupo.itens.length, iGrupo) : !eixo && livro(cat.label, daCat.length, cats.indexOf(cat))}
+          </> : <>
+            {cats.length > 0 && <Prateleira principal nome="Categorias" tomos={cats.map((x) => { const n = porCat.get(x.id)?.length ?? 0; return { key: x.id, nome: x.label, n, diz: fichas(n) } })} onOpen={abrirCat} />}
+            {books.length > 0 && <><h2>Livros em PDF</h2><Prateleira nome="Livros em PDF" tomos={books.map((b) => ({ key: '*' + b.id, nome: b.name, n: b.pages, diz: b.pages === 1 ? '1 página' : `${b.pages} páginas` }))} onOpen={(k, el) => { marcar(el); const b = books.find((x) => '*' + x.id === k)!; go({ view: 'livro', id: b.id, page: b.last }) }} /></>}
+          </>}
+        {credits.length > 0 && <footer className="creditos mute">{credits.map((t) => <p key={t}>{t}</p>)}</footer>}
       </>}
       {modal === 'trazer' && <Trazer onClose={() => setModal(undefined)} />}
       {modal === 'levar' && <LevarFoundry onClose={() => setModal(undefined)} />}
       {modal === 'cats' && <Categorias onClose={() => setModal(undefined)} />}
       {modal === 'modelos' && <Modelos onClose={() => setModal(undefined)} onDone={() => setModal('nova')} />}
-      {modal === 'nova' && <FichaForm title="Nova ficha" start={blankFicha(f.cat || c.acervo.cats[0].id, '', '')} onClose={() => setModal(undefined)} onSaved={(n) => { setModal(undefined); s.go({ view: 'ficha', id: n.cat + '/' + n.id }) }} />}
+      {modal === 'nova' && <Nova start={comeco} onClose={() => setModal(undefined)} />}
     </section>
   )
+}
+/** O começo da ficha é calculado uma vez só: o formulário recomeçaria a cada mudança dele */
+function Nova({ start, onClose }: { start: () => Ficha; onClose: () => void }) {
+  const s = useStore()
+  const [f] = useState(start)
+  return <FichaForm title="Nova ficha" start={f} onClose={onClose} onSaved={(n) => { onClose(); s.go({ view: 'ficha', id: n.cat + '/' + n.id }) }} />
 }
 export function Modelos({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const c = useComp()

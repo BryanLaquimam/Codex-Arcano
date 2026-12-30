@@ -20,7 +20,7 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Liga tudo.** Conecte a taverneira ao capitão, o capitão ao crime, o crime ao vilão, e pule de um para o outro com um clique.
 - **Lembra quem sabe o quê.** Marque se um fato é da mesa toda, de um jogador ou só seu.
 - **Ajuda na hora do jogo.** O modo mesa mostra a cena, quem aparece nela, o relógio e os objetivos, com os segredos cobertos.
-- **Compêndio do seu sistema.** Magias, criaturas, itens e regras, vindos de PDF, do 5etools, do SRD ou escritos por você.
+- **Compêndio do seu sistema.** Magias, criaturas, itens e regras, vindos de PDF, do 5etools, do SRD ou escritos por você. Tudo arrumado numa estante: cada categoria é um livro, e a busca procura em todos.
 - **Quadro de relações.** Quem é aliado, inimigo ou deve um favor a quem, num quadro que você arruma.
 - **Geradores.** Nomes, encontros, tesouros e as suas próprias tabelas.
 - **Tempo e mistério.** Calendário inventado com luas e clima para cada dia, linha do tempo, relógio das ameaças e pistas com aviso.
@@ -76,6 +76,14 @@ As histórias e os personagens dos jogadores, ligados pelo motivo. Marque **Só 
 ### Mapa pronto para o Foundry
 
 <img src="docs/fotos/cena.webp" width="840" alt="Planta de uma taverna com paredes, portas, janelas e luzes marcadas">
+
+### Compêndio em estante
+
+Escolha a categoria, depois o livro, e ele abre com as fichas. O aplicativo arruma sozinho, por nível, tipo ou outro campo do seu sistema.
+
+<img src="docs/fotos/estante.webp" width="840" alt="Prateleira de madeira com os itens separados em livros e um deles aberto, com o sumário e as fichas">
+
+<sub>As fichas da foto são do System Reference Document 5.1, da Wizards of the Coast, sob a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode), obtidas pelo [Open5e](https://open5e.com).</sub>
 
 ### Tempo, pistas e relações
 
