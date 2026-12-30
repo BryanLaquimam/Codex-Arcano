@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { sectionOf, SECTIONS, type Entity, type World } from '@shared/modelo'
+import { isKind, sectionOf, type Entity, type Kind, type World } from '@shared/modelo'
 import { acharFichas } from '@shared/compendio'
 import { CompStore, useComp } from './acervo'
 import { Compendio, PaginaFicha } from './telas/Compendio'
@@ -46,6 +46,18 @@ export function App() {
 function Rascunho({ name, stay, drop, keep }: { name: string; stay: () => void; drop: () => void; keep: () => void }) {
   return <Modal title={`Salvar ${name}?`} onClose={stay}><p>Você ainda não salvou. Se sair sem salvar, o que escreveu aqui se perde.</p><footer><button className="btn" onClick={stay}>Continuar editando</button><button className="btn perigo" onClick={drop}><Icone n="excluir" />Não salvar</button><button className="btn primary" autoFocus onClick={keep}><Icone n="feito" />Salvar</button></footer></Modal>
 }
+type Tela = 'relacoes' | 'lore' | 'pistas' | 'calendario' | 'entregas' | 'compendio' | 'geradores'
+const TELAS: Record<Tela, { label: string; icon: Nome }> = { relacoes: { label: 'Relações', icon: 'alianca' }, lore: { label: 'Mapa da lore', icon: 'lore' }, pistas: { label: 'Pistas', icon: 'duvida' }, calendario: { label: 'Calendário', icon: 'calendario' }, entregas: { label: 'Cartas', icon: 'pergaminho' }, compendio: { label: 'Compêndio', icon: 'compendio' }, geradores: { label: 'Geradores', icon: 'brilho' } }
+type Secao = Kind | Tela
+const FAVORITOS = 'menu-favoritos'
+const lerFavoritos = (): Secao[] => { try { const l: unknown = JSON.parse(localStorage.getItem(FAVORITOS) ?? '[]'); return Array.isArray(l) ? l.filter((x): x is Secao => isKind(x) || (typeof x === 'string' && Object.hasOwn(TELAS, x))) : [] } catch { return [] } }
+/** O menu mostra um grupo aberto por vez, para não encher a tela */
+const MENU: { id: string; label: string; icon: Nome; items: Secao[] }[] = [
+  { id: 'mundo', label: 'Mundo', icon: 'mundo', items: ['personagem', 'lugar', 'faccao', 'mapa'] },
+  { id: 'trama', label: 'Trama', icon: 'fio', items: ['historia', 'relacoes', 'lore', 'pistas', 'calendario'] },
+  { id: 'mesa', label: 'Mesa', icon: 'espadas', items: ['sessao', 'nota', 'entregas', 'musica'] },
+  { id: 'consulta', label: 'Consulta', icon: 'procurar', items: ['compendio', 'geradores'] }
+]
 function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
   const s = useStore()
   const { route: r, world } = s
@@ -59,6 +71,19 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
   const e = s.get(r.id)
   const kind = r.view === 'lista' ? r.kind : r.view === 'item' ? e?.kind : r.view === 'mesa' ? 'sessao' : undefined
   const count = useMemo(() => { const m: Record<string, number> = {}; s.ents.forEach((x) => (m[x.kind] = (m[x.kind] ?? 0) + 1)); return m }, [s.ents])
+  const at = kind ?? (r.view === 'ficha' || r.view === 'livro' ? 'compendio' : r.view)
+  const here = MENU.find((g) => (g.items as string[]).includes(at))?.id
+  const [open, setOpen] = useState(here ?? '')
+  const [favs, setFavs] = useState(lerFavoritos)
+  const fixar = (x: Secao) => { const l = favs.includes(x) ? favs.filter((y) => y !== x) : [...favs, x]; localStorage.setItem(FAVORITOS, JSON.stringify(l)); setFavs(l) }
+  const item = (x: Secao, on: boolean) => {
+    const [label, icon] = isKind(x) ? [sectionOf(x).label, sectionOf(x).icon] : [TELAS[x].label, TELAS[x].icon]
+    const fav = favs.includes(x)
+    return <div className="linhamenu" key={x}>{nav(label, icon, on, () => s.go(isKind(x) ? { view: 'lista', kind: x } : { view: x }), isKind(x) ? count[x] ?? 0 : undefined)}<button className="fixar" aria-pressed={fav} aria-label={fav ? `Tirar ${label} dos favoritos` : `Deixar ${label} sempre no menu`} title={fav ? 'Tirar dos favoritos' : 'Deixar sempre no menu'} onClick={() => fixar(x)}><Icone n="estrela" /></button></div>
+  }
+  // Chegou numa seção por outro caminho (busca, ligação, Voltar): o grupo dela abre junto
+  const fixo = favs.some((x) => x === at)
+  useEffect(() => { if (here && !fixo) setOpen(here) }, [here, at, fixo])
   const cover = world.cover ? `url("${img(world.id, world.cover)}")` : 'none'
   const nav = (label: string, icon: Nome, on: boolean, act: () => void, n?: number) => <button key={label} aria-current={on ? 'page' : undefined} onClick={act}><span className="ico" aria-hidden><Icone n={icon} /></span><span className="txt">{label}</span><i aria-hidden /><small>{n ?? ''}</small></button>
   return (
@@ -68,14 +93,13 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
         <button className="marca" onClick={() => s.go({ view: 'inicio' })}>{world.name}</button>
         <nav aria-label="Seções">
           {nav('Início', 'inicio', r.view === 'inicio', () => s.go({ view: 'inicio' }))}
-          {SECTIONS.map((x) => nav(x.label, x.icon, kind === x.kind, () => s.go({ view: 'lista', kind: x.kind }), count[x.kind] ?? 0))}
-          {nav('Relações', 'alianca', r.view === 'relacoes', () => s.go({ view: 'relacoes' }))}
-          {nav('Calendário', 'calendario', r.view === 'calendario', () => s.go({ view: 'calendario' }))}
-          {nav('Pistas', 'duvida', r.view === 'pistas', () => s.go({ view: 'pistas' }))}
-          {nav('Cartas', 'pergaminho', r.view === 'entregas', () => s.go({ view: 'entregas' }))}
-          {nav('Compêndio', 'compendio', ['compendio', 'ficha', 'livro'].includes(r.view), () => s.go({ view: 'compendio' }))}
-          {nav('Geradores', 'brilho', r.view === 'geradores', () => s.go({ view: 'geradores' }))}
-          {nav('Mapa da lore', 'lore', r.view === 'lore', () => s.go({ view: 'lore' }))}
+          {favs.map((x) => item(x, at === x))}
+          {MENU.map((g) => (
+            <div className="grupo" key={g.id} data-aberto={open === g.id || undefined}>
+              <button aria-expanded={open === g.id} data-aqui={here === g.id || undefined} onClick={() => setOpen(open === g.id ? '' : g.id)}><span className="ico" aria-hidden><Icone n={g.icon} /></span><span className="txt">{g.label}</span><i aria-hidden /><b aria-hidden /></button>
+              <div>{g.items.map((x) => item(x, at === x && !favs.includes(x)))}</div>
+            </div>
+          ))}
         </nav>
         <div className="pe"><button title="Anotar" onClick={() => setNote(true)}><span><Icone n="nota" /><em>Anotar</em></span> <kbd>Ctrl J</kbd></button><button title="Tela dos jogadores" onClick={() => setTv(true)}><span><Icone n="jogadores" /><em>Tela dos jogadores</em></span></button><button title="Procurar" onClick={() => setFind(true)}><span><Icone n="procurar" /><em>Procurar</em></span> <kbd>Ctrl K</kbd></button><button title="Aparência" onClick={() => setLook(true)}><span><Icone n="aparencia" /><em>Aparência</em></span></button><button title="Trocar de mundo" onClick={() => void onLeave()}><span><Icone n="mundo" /><em>Trocar de mundo</em></span></button></div>
       </aside>

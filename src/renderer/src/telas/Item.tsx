@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { fmtMin, LACOS, relsOf, type Laco, sectionOf, SECTIONS, type Entity, type Kind, type Pin, type Scene } from '@shared/modelo'
 import { img, plain, useStore } from '../estado'
 import { brief } from './Lista'
+import { Ampliar } from '../pecas/Ampliar'
 import { Area, Chip, Confirm, Face, ImageDrop, Pick, WhoKnows } from '../pecas/pecas'
 import { anteriormente } from '@shared/mostrar'
 import { Mostrar } from '../mostrar'
@@ -28,7 +29,7 @@ export function Item({ e }: { e: Entity }) {
   return (
     <article className={'item k-' + e.kind + (wide ? ' largo' : '')}>
       {!wide && e.kind !== 'mapa' && (
-        <div className="retrato"><ImageDrop name={e.name} onImage={(image) => set({ image })}><Face e={e} full /><span className="troca">{e.image ? 'Trocar imagem' : 'Colocar imagem'}</span></ImageDrop>{e.image && <Mostrar small p={{ kind: 'imagem', image: e.image, title: e.name }} what={e.name} />}</div>
+        <div className="retrato"><ImageDrop name={e.name} solta={!!e.image} onImage={(image) => set({ image })}>{e.image ? <Ampliar image={e.image} name={e.name}><Face e={e} full /></Ampliar> : <><Face e={e} full /><span className="troca">Colocar imagem</span></>}</ImageDrop>{e.image && <ImageDrop name={e.name} className="btn small" onImage={(image) => set({ image })}><Icone n="nota" />Trocar imagem</ImageDrop>}{e.image && <Mostrar small p={{ kind: 'imagem', image: e.image, title: e.name }} what={e.name} />}</div>
       )}
       <div className="dados">
         <header>

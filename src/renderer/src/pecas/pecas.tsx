@@ -93,16 +93,18 @@ export function Secret({ children, what = 'Segredo' }: { children: ReactNode; wh
   const [on, setOn] = useState(false)
   return on ? <div className="secret on">{children}<button className="btn small" onClick={() => setOn(false)}><Icone n="segredo" />Cobrir</button></div> : <button className="secret" onClick={() => setOn(true)}><Icone n="segredo" />{what}: clique para ver</button>
 }
-export function ImageDrop({ name, onImage, children, className }: { name: string; onImage: (file: string) => void; children: ReactNode; className?: string }) {
+/** Com `solta`, só recebe imagem arrastada: o clique fica para o que está dentro */
+export function ImageDrop({ name, onImage, children, className, solta }: { name: string; onImage: (file: string) => void; children: ReactNode; className?: string; solta?: boolean }) {
   const s = useStore()
   const [over, setOver] = useState(false)
   const take = async (f?: File | null) => { if (f) { const n = await s.addImage(name, f); if (n) onImage(n) } }
+  const Tag = solta ? 'div' : 'label'
   return (
-    <label className={`drop ${over ? 'over ' : ''}${className ?? ''}`} tabIndex={0} title="Clique, arraste ou cole uma imagem"
+    <Tag className={`drop ${over ? 'over ' : ''}${className ?? ''}`} tabIndex={solta ? undefined : 0} title={solta ? undefined : 'Clique, arraste ou cole uma imagem'}
       onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files[0]) }}
       onPaste={(e) => void take([...e.clipboardData.files][0])}>
       {children}
-      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = '' }} />
-    </label>
+      {!solta && <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = '' }} />}
+    </Tag>
   )
 }
