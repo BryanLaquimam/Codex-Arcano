@@ -6,6 +6,7 @@ import type { Paginas } from '../shared/livro'
 import type { Achado, Decisao } from '../shared/pasta'
 import type { Entity, Kind, World } from '../shared/modelo'
 
+type Ligacao = { ligada: boolean; porta?: number; pareados: number; codigo?: string; vence?: number }
 type Soma = { added: number; repeated: number }
 
 const call = <T>(c: string, ...a: unknown[]): Promise<T> => ipcRenderer.invoke(c, ...a)
@@ -39,6 +40,14 @@ const api = {
   saveText: (name: string, text: string) => call<boolean>('arquivo:texto', name, text),
   /** Mapas escolhidos, com as imagens, num arquivo que o módulo do Foundry abre */
   saveMaps: (w: string, ids: string[]) => call<boolean>('mapas:arquivo', w, ids),
+  /** Conexão com o Foundry deste computador. Desligada até a pessoa ligar. */
+  connection: () => call<Ligacao>('conexao:estado'),
+  setConnection: (on: boolean) => call<Ligacao>('conexao:ligar', on),
+  newCode: () => call<Ligacao>('conexao:codigo'),
+  forgetConnections: () => call<Ligacao>('conexao:esquecer'),
+  onConnection: (cb: (e: Ligacao) => void) => { const f = (_: unknown, e: Ligacao) => cb(e); ipcRenderer.on('conexao:mudou', f); return () => { ipcRenderer.off('conexao:mudou', f) } },
+  /** O Foundry pediu algo: a tela grava o que falta e responde com o mundo aberto */
+  onFoundry: (cb: (o: 'mapas' | 'extras') => Promise<{ mundo: string; texto?: string }>) => { const f = (_: unknown, id: number, o: 'mapas' | 'extras') => void cb(o).then((v) => ipcRenderer.send('conexao:resposta', id, v), () => ipcRenderer.send('conexao:resposta', id, null)); ipcRenderer.on('conexao:pedido', f); return () => { ipcRenderer.off('conexao:pedido', f) } },
   saveWorldFile: (w: string, o: { jogadores?: string[]; livros?: boolean }) => call<boolean>('mundos:arquivo', w, o),
   /** Pasta com textos e imagens comuns, para abrir em qualquer programa */
   savePlain: (w: string, livros: boolean) => call<boolean>('mundos:comum', w, livros),

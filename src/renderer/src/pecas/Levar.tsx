@@ -2,17 +2,17 @@ import { useEffect, useMemo, useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { calendarioParaFoundry, fichaParaFoundry, type ParaFoundry } from '@shared/foundry'
+import { calendarioParaFoundry } from '@shared/foundry'
 import { conhecido, podeIr } from '@shared/jogadores'
 import { sectionOf } from '@shared/modelo'
 import { curta } from '@shared/tempo'
-import { themeOf } from '../temas'
 import { useComp } from '../acervo'
 import { plain, useStore } from '../estado'
+import { ConexaoFoundry, ehDnd, montarParaFoundry } from './Conexao'
 import { Icone } from './Icone'
 import { Modal } from './pecas'
 
-const html = (md: string) => (md.trim() ? renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={['img']}>{md}</ReactMarkdown>) : '')
+export const html = (md: string) => (md.trim() ? renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={['img']}>{md}</ReactMarkdown>) : '')
 const MODULO = 'https://github.com/BryanLaquimam/Codex-Arcano/releases/latest/download/module.json'
 
 /** Calendário e fichas num arquivo que o módulo do Foundry lê */
@@ -22,7 +22,7 @@ export function LevarFoundry({ cal: startCal, only, onClose }: { cal?: boolean; 
   useEffect(() => c.load(), [c])
   const cf = useMemo(() => calendarioParaFoundry(s.world), [s.world])
   const [cal, setCal] = useState(!!startCal)
-  const [dnd, setDnd] = useState(/d\s*&\s*d|dungeons|5e|dnd/i.test(s.world.system) || c.acervo.cats.some((x) => x.id === 'magias'))
+  const [dnd, setDnd] = useState(() => ehDnd(s.world, c.acervo))
   const srd = (x: string) => /^SRD 5/.test(x)
   const [comSrd, setComSrd] = useState(false)
   const [cats, setCats] = useState<string[]>([])
@@ -33,14 +33,13 @@ export function LevarFoundry({ cal: startCal, only, onClose }: { cal?: boolean; 
     setBusy(true)
     try {
       await new Promise((r) => setTimeout(r, 30))
-      const docs: NonNullable<ParaFoundry['fichas']>['docs'] = []
-      for (const [i, f] of vao.entries()) { docs.push(fichaParaFoundry(f, c.acervo.cats, dnd, html, s.world.id)); if (i % 40 === 39) await new Promise((r) => setTimeout(r)) }
-      const a: ParaFoundry = { formato: 'codex-arcano-foundry', versao: 1, mundo: { id: s.world.id, nome: s.world.name, tema: themeOf(s.world.theme), cor: s.world.color }, ...(cal && cf ? { calendario: cf } : {}), ...(docs.length ? { fichas: { sistema: dnd ? 'dnd5e' : '', docs } } : {}), ...(docs.length && c.acervo.credits.length ? { creditos: c.acervo.credits } : {}) }
+      const a = await montarParaFoundry(s.world, c.acervo, vao, cal, dnd)
       if (await window.api.saveText(`${s.world.id}-foundry.json`, JSON.stringify(a))) { s.say('Arquivo salvo. No Foundry, abra o Codex Arcano e use Importar arquivo.'); onClose() } else setBusy(false)
     } catch (e) { s.say(plain(e), true); setBusy(false) }
   }
   return (
     <Modal title="Levar para o Foundry" wide onClose={() => !busy && onClose()}>
+      {!only && <ConexaoFoundry />}{!only && <h3>Ou num arquivo</h3>}
       {!only && cf && <section><label className="check"><input type="checkbox" checked={cal} onChange={(e) => setCal(e.target.checked)} /> <b>Calendário</b></label>{cal && <div className="vai"><p>Vão os meses, as luas, as estações, a data de hoje e {cf.eventos.length ? 'só estes acontecimentos, que você marcou como conhecidos:' : 'nenhum acontecimento, porque você não marcou nenhum como conhecido.'}</p>{cf.eventos.length > 0 && <ul>{cf.eventos.map((e, i) => <li key={i}>{e.title} <span className="mute">{curta(s.world.calendar!, e.date)}</span></li>)}</ul>}<p className="mute">Vai só o título deles. Ameaças, pistas e o resto ficam aqui.</p></div>}</section>}
       {!only && c.fichas.length > 0 && <section><h3>Fichas</h3><div className="chips">{c.acervo.cats.map((x) => { const n = base.filter((f) => f.cat === x.id).length; return n > 0 && <label className="check" key={x.id}><input type="checkbox" checked={cats.includes(x.id)} onChange={(e) => setCats(e.target.checked ? [...cats, x.id] : cats.filter((y) => y !== x.id))} /> {x.label} <small className="mute">{n}</small></label> })}</div>
         {c.fichas.some((f) => srd(f.source)) && <label className="check"><input type="checkbox" checked={comSrd} onChange={(e) => setComSrd(e.target.checked)} /> Levar também as do SRD público <small className="mute">(o D&D do Foundry já traz essas prontas)</small></label>}</section>}

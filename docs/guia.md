@@ -194,7 +194,23 @@ Precisa do Foundry 14. Primeiro instale o módulo, uma vez só:
 2. No campo do manifesto, cole `https://github.com/BryanLaquimam/Codex-Arcano/releases/latest/download/module.json`.
 3. Entre no seu mundo e ative o **Codex Arcano** na lista de módulos.
 
-Depois, no aplicativo, clique em **Levar para o Foundry**, no **Calendário**, no **Compêndio**, em **Mapas** ou numa ficha. Escolha o que vai e salve o arquivo. No Foundry, clique no botão de calendário da barra de ferramentas e em **Importar arquivo**.
+Depois, escolha um dos dois caminhos.
+
+### Direto do aplicativo
+
+Serve quando o Foundry e o Codex Arcano estão abertos no mesmo computador.
+
+1. No aplicativo, entre no seu mundo, abra **Aparência** e clique em **Conexão com o Foundry**. Ligue. Um código de seis números aparece ali mesmo.
+2. No Foundry, na aba de cenas, clique em **Codex Arcano**. Na primeira vez ele pede o código.
+3. Marque os mapas que quer e clique em **Importar**. O calendário e as fichas vêm juntos se você marcar.
+
+O código vale por cinco minutos e uma vez só. Depois disso o Foundry fica lembrado naquele navegador. Para desfazer, clique em **Esquecer** no mesmo lugar. A conexão vem desligada, só funciona dentro do seu computador e só deixa ler: o Foundry não muda nada no seu mundo.
+
+### Por arquivo
+
+Serve para um Foundry em outro lugar. No aplicativo, clique em **Levar para o Foundry**, no **Calendário**, no **Compêndio**, em **Mapas** ou numa ficha. Escolha o que vai e salve o arquivo. No Foundry, clique no botão de calendário da barra de ferramentas e em **Importar arquivo**.
+
+### O que chega
 
 **Calendário:** funciona em qualquer sistema e abre numa janela com o tema do seu mundo. Vão os meses, as luas, as estações, a data de hoje e só o título dos acontecimentos marcados como **Os jogadores sabem**. A janela mostra a lista antes de salvar. No D&D 5e ele também entra na lista de calendários do sistema.
 
@@ -204,7 +220,7 @@ Depois, no aplicativo, clique em **Levar para o Foundry**, no **Calendário**, n
 - **Em outros sistemas**, vão como texto para consultar.
 - As do SRD público já vêm prontas no D&D do Foundry, por isso ficam desmarcadas.
 
-O aplicativo e o Foundry não ficam ligados. Se você mudar algo aqui, salve o arquivo e importe de novo. O módulo pergunta antes de trocar fichas que já existem.
+Nada muda sozinho no Foundry. Se você mexer em algo aqui, busque ou importe de novo. O módulo pergunta antes de trocar fichas que já existem.
 
 ## Preparar um mapa para o Foundry
 
@@ -235,7 +251,7 @@ Abra um mapa e clique em **Preparar para o Foundry**. Tudo o que você marcar é
 
 ### Levar os mapas
 
-Em **Mapas**, clique em **Levar para o Foundry**. A janela mostra a pasta de cada um e o que falta conferir. No Foundry, use o mesmo **Importar arquivo**. As cenas chegam assim:
+Em **Mapas**, clique em **Levar para o Foundry**. A janela mostra a pasta de cada um e o que falta conferir. No Foundry, busque [direto do aplicativo](#direto-do-aplicativo) ou importe o arquivo. As cenas chegam assim:
 
 ```
 Codex Arcano
@@ -249,11 +265,13 @@ Codex Arcano
   Mapas de viagem
 ```
 
+**As pastas são fixas.** A mesma região e o mesmo local caem sempre no mesmo lugar, mesmo escritos com outro acento ou maiúscula. Importar de novo não cria pasta repetida. Se você renomear uma pasta no Foundry, ela continua valendo. Quando um local ganha o segundo mapa, ele passa a ter pasta e o primeiro vai junto, a não ser que você já tenha guardado essa cena em outro lugar.
+
 Os marcados com **Próxima sessão** aparecem na barra de cenas do Foundry. Os outros ficam só nas pastas.
 
 **Em que jogos funciona:** em qualquer sistema do Foundry 14, sem precisar de outros módulos. Se o sistema não usar quadrados, ou se algo não servir, o Foundry avisa antes de criar as cenas. Efeito de armadilha e monstros ficam com você, porque mudam de um sistema para outro.
 
-**Importar de novo:** uma cena que já existe só muda se você marcar **Atualizar**. Aí as paredes, luzes e áreas que vieram do aplicativo são refeitas. Os tokens e o que você acrescentou no Foundry ficam.
+**Importar de novo:** uma cena que já existe vem desmarcada na lista e só muda se você marcar. Aí as paredes, luzes e áreas que vieram do aplicativo são refeitas. Os tokens e o que você acrescentou no Foundry ficam.
 
 Os personagens enxergam o mapa inteiro? Ligue a visão no token deles, no Foundry. O módulo mostra quais estão desligados.
 

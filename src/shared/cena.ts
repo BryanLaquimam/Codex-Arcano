@@ -115,7 +115,9 @@ const andaresDe = (e: Pronto, ents: Entity[]): Pronto[] => [e, ...ents.filter(pr
 export function pastaDe(e: Pronto, ents: Entity[]): string[] {
   const c = e.cena
   if (c.terreno === 'viagem') return [TERRENOS.viagem]
-  const regiao = c.regiao?.trim(), local = c.local?.trim()
+  // "Porto", "porto" e "Pôrto" são o mesmo lugar: vale a grafia do primeiro mapa, para nunca nascer pasta repetida
+  const grafia = (k: 'regiao' | 'local') => { const v = c[k]?.trim(); return v && (ents.find((o) => fold(o.cena?.[k]?.trim() ?? '') === fold(v))?.cena?.[k]?.trim() ?? v) }
+  const regiao = grafia('regiao'), local = grafia('local')
   if (regiao) {
     const irmaos = principais(ents).filter((o) => fold(o.cena.regiao?.trim() ?? '') === fold(regiao) && o.cena.terreno !== 'viagem' && local && fold(o.cena.local?.trim() ?? '') === fold(local)).length
     return ['Lugares', regiao, irmaos > 1 ? local! : 'Outros locais']

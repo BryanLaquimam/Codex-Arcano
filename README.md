@@ -26,7 +26,7 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Tempo e mistério.** Calendário inventado com luas, linha do tempo, relógio das ameaças e pistas com aviso.
 - **Tela dos jogadores.** Uma segunda janela para a TV, que só mostra o que você mandar.
 - **Conversa com o Foundry.** Leva o calendário e as fichas para o Foundry 14, por um módulo próprio. No D&D 5e, ataques, danos e testes já vão montados.
-- **Mapas prontos para jogar.** Marque paredes, portas, janelas e luzes no seu mapa, com ajuda de sugestões, e ele chega ao Foundry como cena pronta, na pasta certa. Serve para qualquer sistema.
+- **Mapas prontos para jogar.** Marque paredes, portas, janelas e luzes no seu mapa, com ajuda de sugestões, e ele chega ao Foundry como cena pronta, na pasta certa. O Foundry busca direto do aplicativo aberto ou de um arquivo. Serve para qualquer sistema.
 - **Traz o que você já tem.** Aponte a pasta da campanha, com textos, Word, imagens, notas do Obsidian e PDFs. O aplicativo separa, você confere, e os originais ficam como estão.
 - **O mundo cabe num arquivo.** Para guardar, levar a outro computador ou mandar aos jogadores uma versão sem segredos.
 - **Salva sozinho.** Você clica em Salvar só ao criar algo novo. Depois disso, cada mudança é gravada na hora.
@@ -109,7 +109,7 @@ Em **Levar o mundo**, a opção **Pasta comum** cria textos e imagens que abrem 
 Não. O aplicativo sai e os seus mundos ficam.
 
 **Alguém consegue ver minha campanha?**
-O aplicativo não envia seus mundos para lugar nenhum. Quem usa o seu computador consegue abrir a pasta, como qualquer outro arquivo seu.
+O aplicativo não envia seus mundos para lugar nenhum. Quem usa o seu computador consegue abrir a pasta, como qualquer outro arquivo seu. A conexão com o Foundry vem desligada, só funciona dentro do seu computador e pede um código.
 
 **Ele se atualiza sozinho?**
 Não. Ele só procura e instala uma versão nova quando você clica em **Procurar atualização**.

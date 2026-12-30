@@ -1,4 +1,5 @@
-import { receberMapas } from './cenas.mjs'
+import { importarMapas, receberMapas } from './cenas.mjs'
+import { conectar, SemConexao } from './conexao.mjs'
 import { configurar, diasNoMes, fase, fazerClasse, inicioDoMes, noDia, nomeDaFase, numeroDoDia, semana } from './tempo.mjs'
 
 const ID = 'codex-arcano'
@@ -13,6 +14,7 @@ function registrar() {
   if (feito) return
   feito = true
   game.settings.register(ID, 'mundo', { scope: 'world', config: false, type: Object, default: {}, onChange: () => { ligar(); game.time.initializeCalendar(); janela?.voltar() } })
+  game.settings.register(ID, 'chave', { scope: 'client', config: false, type: String, default: '' })
   game.settings.registerMenu(ID, 'abrir', { name: 'Calendário, fichas e mapas', label: 'Abrir', hint: 'Abra o calendário do mundo ou importe calendário, fichas e mapas do Codex Arcano.', icon: 'fa-solid fa-calendar-days', type: Janela, restricted: true })
   game.keybindings.register(ID, 'abrir', { name: 'Abrir o calendário', editable: [], onDown: () => { alternar(); return true } })
 }
@@ -53,7 +55,7 @@ class Janela extends foundry.applications.api.ApplicationV2 {
     actions: {
       mes(_, el) { this.mudarMes(Number(el.dataset.n)) }, hoje() { this.voltar() }, dia(_, el) { this.sel = Number(el.dataset.d); this.render() },
       passar(_, el) { if (game.user.isGM) return game.time.advance(Number(el.dataset.s)) },
-      ir() { if (game.user.isGM) return this.irPara() }, importar() { if (game.user.isGM) importar() }
+      ir() { if (game.user.isGM) return this.irPara() }, importar() { if (game.user.isGM) importar() }, buscar() { if (game.user.isGM) return buscar() }
     }
   }
   constructor(...a) { super(...a); janela = this; this.zerar() }
@@ -74,9 +76,9 @@ class Janela extends foundry.applications.api.ApplicationV2 {
     d.dataset.tema = temas.includes(w?.mundo?.tema) ? w.mundo.tema : 'arte'
     if (/^#[0-9a-f]{6}$/i.test(w?.mundo?.cor ?? '')) d.style.setProperty('--cor', w.mundo.cor)
     const gm = game.user.isGM
-    const trazer = gm ? '<button type="button" data-action="importar"><i class="fa-solid fa-file-import"></i> Importar arquivo</button>' : ''
+    const trazer = gm ? '<button type="button" data-action="buscar"><i class="fa-solid fa-link"></i> Buscar no aplicativo</button><button type="button" data-action="importar"><i class="fa-solid fa-file-import"></i> Importar arquivo</button>' : ''
     if (!w?.calendario || !valendo()) {
-      d.innerHTML = `<h2>Codex Arcano</h2><p>${w?.calendario ? 'O calendário já foi importado, mas o D&D está usando outro. Escolha o do seu mundo nas configurações de calendário do sistema.' : 'Traga o arquivo que você salvou no aplicativo, em Calendário, Compêndio ou Mapas, com o botão Levar para o Foundry.'}</p><footer>${trazer}</footer>`
+      d.innerHTML = `<h2>Codex Arcano</h2><p>${w?.calendario ? 'O calendário já foi importado, mas o D&D está usando outro. Escolha o do seu mundo nas configurações de calendário do sistema.' : 'Traga calendário, fichas e mapas direto do aplicativo aberto neste computador, ou de um arquivo que você salvou nele.'}</p><footer>${trazer}</footer>`
       return d
     }
     const { cal: c, eventos } = w.calendario
@@ -108,6 +110,34 @@ class Janela extends foundry.applications.api.ApplicationV2 {
 }
 
 /* ---- Importar ---- */
+let buscando = false
+/** Direto do aplicativo aberto neste computador. Mostra a lista antes, e só entra o que a pessoa marcar. */
+async function buscar() {
+  if (buscando) return
+  buscando = true
+  try {
+    const c = await conectar()
+    const a = await c?.mapas()
+    if (a) await importarMapas(a, c.imagem, async () => {
+      const x = await c.extras()
+      if (!x) return
+      if (x.calendario || x.fichas) await receber(x)
+      else ui.notifications.info('Este mundo ainda não tem calendário nem fichas.')
+    })
+  } catch (err) {
+    if (err instanceof SemConexao) await foundry.applications.api.DialogV2.prompt({ window: { title: 'Codex Arcano' }, content: `<p>${e(err.message)}</p>`, ok: { label: 'Entendi' }, rejectClose: false })
+    else { console.error(ID, err); ui.notifications.error('A busca parou no meio. Confira se o Codex Arcano continua aberto e tente de novo.') }
+  } finally { buscando = false }
+}
+// Atalho na aba de cenas, onde a pessoa procura um mapa
+Hooks.on('renderSceneDirectory', (_, html) => {
+  const raiz = html instanceof HTMLElement ? html : html?.[0]
+  if (!game.user.isGM || !raiz || raiz.querySelector('.codex-buscar')) return
+  const b = document.createElement('button')
+  b.type = 'button'; b.className = 'codex-buscar'; b.innerHTML = '<i class="fa-solid fa-map"></i> Codex Arcano'; b.title = 'Buscar mapas no aplicativo Codex Arcano'
+  b.addEventListener('click', () => void buscar())
+  ;(raiz.querySelector('.header-actions') ?? raiz.querySelector('.directory-header'))?.append(b)
+})
 function importar() {
   const i = document.createElement('input')
   i.type = 'file'; i.accept = '.json,.zip,application/json,application/zip'

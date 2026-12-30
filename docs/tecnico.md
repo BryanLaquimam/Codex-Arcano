@@ -2,7 +2,7 @@
 
 [← Voltar](../README.md)
 
-TypeScript, Electron, React e CSS puro. Não há servidor nem banco de dados: cada mundo é uma pasta de arquivos.
+TypeScript, Electron, React e CSS puro. Não há banco de dados: cada mundo é uma pasta de arquivos. Também não há servidor, a não ser a [conexão com o Foundry](#conexão-com-o-foundry), que é opcional e só atende este computador.
 
 ## Comandos
 
@@ -33,6 +33,7 @@ src/
   shared/cena.ts        o mapa preparado: grade, paredes, luzes, pastas e o que vai no arquivo
   shared/sugerir.ts     palpite de paredes e luzes a partir da pintura
   main/mapas.ts         grava o ZIP com as cenas e as imagens
+  main/conexao.ts       a conexão opcional com o Foundry deste computador
   shared/jogadores.ts   a cópia do mundo sem segredos
   main/acervo.ts        grava e lê o compêndio
   main/pacote.ts        o mundo em um arquivo (zip.ts faz o ZIP)
@@ -134,7 +135,7 @@ A cópia nunca escreve por cima. Um mundo novo só ganha o `mundo.json` no fim. 
 
 ## Foundry
 
-O aplicativo salva um `.json` e o módulo em `foundry/` importa. Não há conexão entre os dois.
+O módulo em `foundry/` importa um arquivo salvo pelo aplicativo ou busca os mesmos dados pela conexão local.
 
 - **Calendário:** `foundry/tempo.mjs` repete as contas de `shared/tempo.ts`, e um teste confere que dão o mesmo resultado. A classe estende a `CalendarData` do Foundry (ou a do dnd5e) para aceitar anos negativos.
 - **Fichas:** `shared/foundry.ts` lê o texto, frase por frase, em inglês ou português. Cada ataque ou teste abre uma ação e o dano seguinte é dela. Os campos seguem o dnd5e 6.1. Uma arma de criatura só usa o atributo quando a conta fecha com o texto. Senão, valem os números escritos.
@@ -152,14 +153,34 @@ Ficam no campo `cena` do mapa, em pixels da imagem original. O que veio da suges
 - **Grade fora do canto:** usa `shiftX` e `shiftY`, com a menor folga possível em volta. As grades hexagonais são as "even" do Foundry, que começam com um hexágono inteiro no canto.
 - **Andares, escadas, passagens, avisos e telhados** usam níveis, regiões e tiles do próprio Foundry 14.
 - **Porta que abre ao pisar:** é um script fixo numa região. Do arquivo entram só identificadores conferidos.
+- **Pastas:** cada uma leva em `flags.codex-arcano.caminho` o caminho sem acento nem maiúscula, e é por ele que o módulo a reencontra. A cena guarda a pasta em que nasceu: só muda de lugar se ainda estiver nela.
 - **Reimportar:** tudo que o módulo cria leva a marca `flags.codex-arcano`, e só isso é refeito.
 - **Sugestão:** separa o fundo escuro ligado às bordas, segue o contorno e simplifica. Luz é um ponto bem mais claro e colorido que a volta. Num mapa claro, devolve vazio.
 
+### Conexão com o Foundry
+
+`main/conexao.ts` é um servidor HTTP que só existe com a opção ligada. `foundry/conexao.mjs` é quem pede.
+
+| Pedido | Resposta |
+| --- | --- |
+| `GET /ola` | Diz que é o Codex Arcano, e mais nada |
+| `POST /parear` | Troca o código da tela por uma chave |
+| `GET /mapas` | Os mapas preparados do mundo aberto |
+| `GET /extras` | Calendário e fichas, no mesmo formato do arquivo |
+| `GET /imagem/<nome>` | Uma imagem da última lista de mapas entregue |
+
+- **Só neste computador:** escuta em `127.0.0.1`, na primeira livre entre as portas 30778, 30779 e 30780.
+- **Origem e Host conferidos:** só responde a uma página aberta por `localhost` ou por um endereço da rede de casa. Um site de fora recebe 403, mesmo que aponte um nome para `127.0.0.1`.
+- **Código:** seis números sorteados, cinco minutos, cinco tentativas, um uso.
+- **Chave:** 256 bits, presa à origem que pareou. O aplicativo guarda só o SHA-256 dela, em `conexao.json`, na pasta de dados do programa. No Foundry ela fica no navegador de quem pareou (`scope: 'client'`), então os jogadores não a recebem.
+- **Só leitura:** nenhum pedido grava no mundo. A tela responde qual mundo está aberto; sem mundo aberto, nada sai.
+
 ## Proteções
 
-O aplicativo não usa JWT nem login porque não há servidor para acessar: nenhuma porta fica aberta. O risco real é um conteúdo estranho, como uma imagem ou um texto colado, tentar sair da tela. As travas são estas:
+O aplicativo não usa login. Sem a conexão com o Foundry, que vem desligada, nenhuma porta fica aberta. O risco do dia a dia é um conteúdo estranho, como uma imagem ou um texto colado, tentar sair da tela. As travas são estas:
 
 - **Canais internos:** só a janela do próprio aplicativo pode fazer pedidos.
+- **Conexão com o Foundry:** desligada até a pessoa ligar, presa a este computador e com código. Veja [acima](#conexão-com-o-foundry).
 - **Validação:** `validar.ts` confere cada pedido antes de qualquer gravação e recusa caminhos fora do mundo.
 - **Tela isolada:** `contextIsolation` e `sandbox` ligados, `nodeIntegration` desligado.
 - **Sem internet na tela:** a CSP bloqueia pedidos externos e scripts embutidos. Só o `npm run dev` afrouxa isso, para a recarga automática.

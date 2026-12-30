@@ -11,11 +11,12 @@ import { guardarMundo, trazerMundo } from './pacote'
 import type { Mostra } from '@shared/mostrar'
 import { SRD, SRD_KINDS, type SrdId, type SrdKind } from '@shared/importar'
 import { imageExt, vBook, vCats, vEntity, vMostra, vFicha, vFichas, vIds, vPages, vId, vImage, vKind, vUrl, vWorld, vWorldNew, vDecisoes } from '@shared/validar'
-import { guardarMapas } from './mapas'
+import { Conexao } from './conexao'
+import { guardarMapas, verMapas } from './mapas'
 import { pastaComum } from './comum'
 import { caminho, olharPasta, trazerPasta, type Pasta } from './pasta'
 
-// Sem servidor e sem porta aberta: a tela só fala com o sistema por estes canais, dentro deste processo.
+// Nenhuma porta aberta, a não ser a conexão com o Foundry, que a pessoa liga (conexao.ts). A tela só fala com o sistema por estes canais, dentro deste processo.
 protocol.registerSchemesAsPrivileged([{ scheme: 'mundo', privileges: { standard: true, secure: true } }])
 
 const DEV = !app.isPackaged ? process.env.ELECTRON_RENDERER_URL : undefined
@@ -89,7 +90,35 @@ async function onde(name: string, label: string, ext: string): Promise<string | 
   const r = await dialog.showSaveDialog(win!, { defaultPath: join(app.getPath('documents'), name), filters: [{ name: label, extensions: [ext] }] })
   return r.canceled ? undefined : r.filePath
 }
+/** O Foundry pede pela conexão; quem sabe qual mundo está aberto é a tela. Sem mundo aberto, ninguém responde. */
+let pedido = 0
+const pedidos = new Map<number, (v: unknown) => void>()
+function perguntar(o: 'mapas' | 'extras'): Promise<{ mundo: string; texto?: string } | null> {
+  if (!win) return Promise.resolve(null)
+  const id = ++pedido
+  return new Promise((done) => {
+    const t = setTimeout(() => { pedidos.delete(id); done(null) }, o === 'mapas' ? 4000 : 60_000)
+    pedidos.set(id, (v) => {
+      clearTimeout(t); pedidos.delete(id)
+      const r = v as { mundo?: unknown; texto?: unknown } | null
+      try { done(r ? { mundo: vId(r.mundo), ...(typeof r.texto === 'string' ? { texto: r.texto } : {}) } : null) } catch { done(null) }
+    })
+    win!.webContents.send('conexao:pedido', id, o)
+  })
+}
+let conexao: Conexao
 function routes(): void {
+  conexao = new Conexao(join(app.getPath('userData'), 'conexao.json'), {
+    mapas: async () => { const r = await perguntar('mapas'); return r && verMapas(lib, r.mundo) },
+    extras: async () => (await perguntar('extras'))?.texto ?? null,
+    imagem: (w, n) => lib.image(vId(w), vImage(n))
+  }, (e) => win?.webContents.send('conexao:mudou', e))
+  void conexao.inicio().catch(() => { /* porta ocupada: a tela mostra desligada */ })
+  ipcMain.on('conexao:resposta', (e, id, v) => { if (e.sender === win?.webContents) pedidos.get(Number(id))?.(v) })
+  handle('conexao:estado', () => conexao.estado())
+  handle('conexao:ligar', (on) => conexao.ligar(on === true))
+  handle('conexao:codigo', () => conexao.novoCodigo())
+  handle('conexao:esquecer', () => conexao.esquecer())
   handle('janela:cor', (color, symbolColor) => {
     if (![color, symbolColor].every((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c))) throw new Error('Cor inválida')
     win?.setTitleBarOverlay({ color: color as string, symbolColor: symbolColor as string, height: BAR })

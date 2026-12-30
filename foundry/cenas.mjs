@@ -114,19 +114,59 @@ export function avisos(a, { geracao, sistema, titulo }) {
 /* ---- Dentro do Foundry ---- */
 const e = (t) => foundry.utils.escapeHTML(String(t ?? ''))
 const NOSSOS = { walls: 'Wall', lights: 'AmbientLight', regions: 'Region', tiles: 'Tile' }
-/** Acha a pasta pela marca, então renomear ou mudar de lugar dentro do Foundry não cria outra */
+const norma = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
+const chaveDe = (caminho) => caminho.map(norma).join('/')
+/**
+ * As pastas são fixas: a mesma região e o mesmo local caem sempre no mesmo lugar, em qualquer importação.
+ * A marca vem primeiro, então renomear ou mudar uma pasta de lugar dentro do Foundry não cria outra.
+ */
 async function pasta(caminho) {
   let pai = null
   for (let i = 0; i < caminho.length; i++) {
-    const chave = caminho.slice(0, i + 1).join('/')
+    const chave = chaveDe(caminho.slice(0, i + 1))
     const l = game.folders.filter((f) => f.type === 'Scene')
-    pai = l.find((f) => f.getFlag(ID, 'caminho') === chave) ?? l.find((f) => f.name === caminho[i] && (f.folder?.id ?? null) === (pai?.id ?? null)) ?? await foundry.documents.Folder.implementation.create({ name: caminho[i], type: 'Scene', folder: pai?.id ?? null, sorting: 'a', flags: { [ID]: { caminho: chave } } })
+    pai = l.find((f) => f.getFlag(ID, 'caminho') === chave) ?? l.find((f) => norma(f.name) === norma(caminho[i]) && (f.folder?.id ?? null) === (pai?.id ?? null)) ?? await foundry.documents.Folder.implementation.create({ name: caminho[i], type: 'Scene', folder: pai?.id ?? null, sorting: 'a', flags: { [ID]: { caminho: chave } } })
   }
   return pai.id
 }
+/** Um local que ganhou o segundo mapa passa a ter pasta: o primeiro vai junto, se ainda estiver onde o módulo o deixou */
+async function realocar(a) {
+  for (const c of a.cenas) {
+    const s = game.scenes.get(c.id)
+    const era = s?.getFlag(ID, 'pasta'), vai = chaveDe(['Codex Arcano', ...c.pasta])
+    if (!era || era === vai || s.folder?.getFlag(ID, 'caminho') !== era) continue
+    await s.update({ folder: await pasta(['Codex Arcano', ...c.pasta]), [`flags.${ID}.pasta`]: vai })
+  }
+}
+/** Arquivo salvo pelo aplicativo */
 export async function receberMapas(arquivo) {
   const zip = await abrirZip(arquivo)
   const a = JSON.parse(await (await zip.get('mapas.json')()).text())
+  await importarMapas(a, (nome) => { const abre = zip.get('imagens/' + nome); if (!abre) throw new Error(`Falta a imagem ${nome}`); return abre() })
+}
+/** A lista por pasta, com o que já existe desmarcado. Nada é criado antes de a pessoa confirmar. */
+function listar(a, av, cegos, extras) {
+  const pastas = new Map()
+  for (const c of a.cenas) { const k = c.pasta.join(' › '); pastas.set(k, [...(pastas.get(k) ?? []), c]) }
+  const linhas = [...pastas].sort(([x], [y]) => x.localeCompare(y, 'pt-BR')).map(([k, l]) => `<fieldset data-pasta><legend><label><input type="checkbox" data-tudo> ${e(k)}</label></legend>${l.sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')).map((c) => { const ja = game.scenes.has(c.id); return `<label class="codex-linha" data-nome="${e(norma(`${c.nome} ${k}`))}"><input type="checkbox" name="cena_${c.id}"${ja ? '' : ' checked'}> <span>${e(c.nome)}${c.niveis.length > 1 ? ` <small>${c.niveis.length} andares</small>` : ''}${ja ? ' <small>já existe, marque para atualizar</small>' : ''}</span></label>` }).join('')}</fieldset>`).join('')
+  const temJa = a.cenas.some((c) => game.scenes.has(c.id))
+  return `${a.cenas.length > 8 ? '<input type="search" data-procura placeholder="Procurar por nome, região ou local" aria-label="Procurar">' : ''}
+    ${a.cenas.length ? `<div class="codex-mapas">${linhas}</div>` : '<p>Nenhum mapa está preparado neste mundo. No aplicativo, abra um mapa e clique em Preparar para o Foundry.</p>'}
+    ${temJa ? '<p><small>Atualizar refaz as paredes, luzes e áreas que vieram do Codex Arcano. Tokens e o que você acrescentou ficam.</small></p>' : ''}
+    ${av.lista.map((x) => `<p class="notification warning">${e(x)}</p>`).join('')}
+    ${a.cenas.length && cegos.length ? `<p class="notification warning">Estes personagens estão com a visão desligada e vão enxergar o mapa inteiro: ${e(cegos.slice(0, 6).map((x) => x.name).join(', '))}${cegos.length > 6 ? '…' : ''}. Você liga em cada um, no token do personagem.</p>` : ''}
+    ${a.cenas.length ? `<label class="codex-linha"><input type="checkbox" name="barra" checked> Na barra de cenas, deixar só as do Codex marcadas para a próxima sessão (${a.proximas.length})</label>` : ''}
+    ${extras ? '<label class="codex-linha"><input type="checkbox" name="extras"> Trazer também o calendário e as fichas</label>' : ''}`
+}
+function ligarLista(raiz) {
+  const grupos = [...raiz.querySelectorAll('[data-pasta]')].map((g) => ({ g, tudo: g.querySelector('[data-tudo]'), l: [...g.querySelectorAll('[name^="cena_"]')] }))
+  const ver = () => grupos.forEach(({ tudo, l }) => { const n = l.filter((x) => x.checked).length; tudo.checked = n === l.length; tudo.indeterminate = n > 0 && n < l.length })
+  grupos.forEach(({ g, tudo, l }) => { tudo.addEventListener('change', () => { l.forEach((x) => { if (!x.closest('label').hidden) x.checked = tudo.checked }); ver() }); g.addEventListener('change', ver) })
+  raiz.querySelector('[data-procura]')?.addEventListener('input', (ev) => { const q = norma(ev.target.value); grupos.forEach(({ g, l }) => { l.forEach((x) => { const r = x.closest('label'); r.hidden = !r.dataset.nome.includes(q) }); g.hidden = l.every((x) => x.closest('label').hidden) }) })
+  ver()
+}
+/** abre(nome) devolve a imagem, venha ela do arquivo ou do aplicativo. extras, se houver, busca calendário e fichas. */
+export async function importarMapas(a, abre, extras) {
   const D = foundry.applications.api.DialogV2
   const sistema = game.system.grid
   const av = avisos({ ...a, cenas: Array.isArray(a.cenas) ? a.cenas : [] }, { geracao: game.release.generation, sistema, titulo: game.system.title })
@@ -134,57 +174,53 @@ export async function receberMapas(arquivo) {
   conferir(a)
   const FP = foundry.applications.apps.FilePicker.implementation
   if (!game.user.can('FILES_UPLOAD')) return void ui.notifications.error('Seu usuário não pode enviar arquivos neste Foundry. Nada foi criado.')
-  const ja = a.cenas.filter((c) => game.scenes.has(c.id))
   const cegos = game.actors.filter((x) => x.hasPlayerOwner && x.prototypeToken?.sight?.enabled === false)
-  const pastas = new Map()
-  for (const c of a.cenas) { const k = c.pasta.join(' › '); pastas.set(k, (pastas.get(k) ?? 0) + 1) }
   const r = await D.prompt({
-    window: { title: `Mapas de ${a.mundo.nome}` },
-    content: `<p><b>${a.cenas.length === 1 ? '1 cena' : `${a.cenas.length} cenas`}</b>, dentro da pasta Codex Arcano:</p><ul class="codex-pastas">${[...pastas].sort().map(([k, n]) => `<li>${e(k)} (${n})</li>`).join('')}</ul>
-      ${av.lista.map((x) => `<p class="notification warning">${e(x)}</p>`).join('')}
-      ${cegos.length ? `<p class="notification warning">Estes personagens estão com a visão desligada e vão enxergar o mapa inteiro: ${e(cegos.slice(0, 6).map((x) => x.name).join(', '))}${cegos.length > 6 ? '…' : ''}. Você liga em cada um, no token do personagem.</p>` : ''}
-      ${ja.length ? `<label class="codex-linha"><input type="checkbox" name="trocar"> Atualizar as ${ja.length} que já existem. Paredes, luzes e áreas que vieram do Codex Arcano são refeitas. Tokens e o que você acrescentou ficam.</label>` : ''}
-      <label class="codex-linha"><input type="checkbox" name="barra" checked> Na barra de cenas, deixar só as do Codex marcadas para a próxima sessão (${a.proximas.length})</label>`,
-    ok: { label: av.lista.length ? 'Continuar assim mesmo' : 'Criar cenas', callback: (_, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, rejectClose: false
+    window: { title: `Mapas de ${a.mundo.nome}` }, position: { width: 560 }, content: listar(a, av, cegos, !!extras), render: (_, d) => ligarLista(d.element),
+    ok: { label: av.lista.length ? 'Importar assim mesmo' : 'Importar', callback: (_, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, rejectClose: false
   })
   if (!r) return
+  const cenas = a.cenas.filter((c) => r[`cena_${c.id}`])
+  if (cenas.length) await criar(a, cenas, abre, sistema, FP)
+  await realocar(a)
+  if (r.barra && a.cenas.length) {
+    const quer = new Set(a.proximas)
+    const muda = game.scenes.filter((s) => s.getFlag(ID, 'mundo') === a.mundo.id && s.navigation !== quer.has(s.id)).map((s) => ({ _id: s.id, navigation: quer.has(s.id) }))
+    if (muda.length) await foundry.documents.Scene.implementation.updateDocuments(muda)
+  }
+  if (r.extras) await extras()
+}
+async function criar(a, cenas, abre, sistema, FP) {
   const barra = ui.notifications.info('Preparando os mapas…', { progress: true })
   const dir = `worlds/${game.world.id}/${ID}/${a.mundo.id}`
   for (let i = 3; i <= dir.split('/').length; i++) { const d = dir.split('/').slice(0, i).join('/'); await FP.browse('data', d).catch(() => FP.createDirectory('data', d)) }
   const enviadas = new Map()
   const enviar = async (nome) => {
     if (enviadas.has(nome)) return
-    const abre = zip.get('imagens/' + nome)
-    if (!abre) throw new Error(`Falta a imagem ${nome}`)
     const tipo = nome.split('.').pop()
-    const s = await FP.upload('data', dir, new File([await abre()], nome, { type: `image/${tipo === 'jpg' ? 'jpeg' : tipo}` }), {}, { notify: false })
+    const s = await FP.upload('data', dir, new File([await abre(nome)], nome, { type: `image/${tipo === 'jpg' ? 'jpeg' : tipo}` }), {}, { notify: false })
     if (!s?.path) throw new Error(`O Foundry não aceitou a imagem ${nome}`)
     enviadas.set(nome, s.path)
   }
   const Cena = foundry.documents.Scene.implementation
   const falhas = []; let novas = 0; let refeitas = 0
-  for (const [i, c] of a.cenas.entries()) {
-    barra.update({ pct: i / a.cenas.length, message: `Mapa ${i + 1} de ${a.cenas.length}: ${c.nome}` })
+  for (const [i, c] of cenas.entries()) {
+    barra.update({ pct: i / cenas.length, message: `Mapa ${i + 1} de ${cenas.length}: ${c.nome}` })
     const velha = game.scenes.get(c.id)
-    if (velha && !r.trocar) continue
     try {
       for (const n of c.niveis) { await enviar(n.imagem); if (n.telhado) await enviar(n.telhado) }
       const dados = dadosDaCena(c, sistema)
       const d = new Cena(foundry.utils.deepClone(dados)).getDimensions()
       const dentro = conteudo(c, { x: Math.round(d.sceneX), y: Math.round(d.sceneY), distancia: dados.grid.distance, imagem: (n) => enviadas.get(n) })
-      const cheia = { ...dados, ...dentro, initialLevel: c.niveis.find((n) => n.andar === 0)?.id ?? c.niveis[0].id, flags: { [ID]: { mapa: c.mapa, mundo: a.mundo.id } } }
+      const caminho = ['Codex Arcano', ...c.pasta]
+      const cheia = { ...dados, ...dentro, initialLevel: c.niveis.find((n) => n.andar === 0)?.id ?? c.niveis[0].id, flags: { [ID]: { mapa: c.mapa, mundo: a.mundo.id, pasta: chaveDe(caminho) } } }
       // Conferida inteira antes: ou entra tudo, ou a cena nem é tocada
       new Cena(foundry.utils.deepClone(cheia), { strict: true })
       if (velha) { await refazer(velha, dados, dentro); refeitas++ }
-      else { await Cena.create({ ...cheia, folder: await pasta(['Codex Arcano', ...c.pasta]) }, { keepId: true, keepEmbeddedIds: true }); novas++ }
+      else { await Cena.create({ ...cheia, folder: await pasta(caminho) }, { keepId: true, keepEmbeddedIds: true }); novas++ }
     } catch (err) { console.error(ID, c.nome, err); falhas.push(c.nome) }
   }
-  if (r.barra) {
-    const quer = new Set(a.proximas)
-    const muda = game.scenes.filter((s) => s.getFlag(ID, 'mundo') === a.mundo.id && s.navigation !== quer.has(s.id)).map((s) => ({ _id: s.id, navigation: quer.has(s.id) }))
-    if (muda.length) await Cena.updateDocuments(muda)
-  }
-  barra.update({ pct: 1, message: [novas && `${novas} ${novas === 1 ? 'cena criada' : 'cenas criadas'}`, refeitas && `${refeitas} atualizadas`].filter(Boolean).join(', ') || 'Nenhuma cena mudou' })
+  barra.update({ pct: 1, message: [novas && `${novas} ${novas === 1 ? 'cena criada' : 'cenas criadas'}`, refeitas && `${refeitas} ${refeitas === 1 ? 'atualizada' : 'atualizadas'}`].filter(Boolean).join(', ') || 'Nenhuma cena mudou' })
   if (falhas.length) ui.notifications.error(`Não entraram: ${falhas.slice(0, 6).join(', ')}${falhas.length > 6 ? '…' : ''}. O motivo está no console (F12).`, { permanent: true })
 }
 /** Nome, pasta, tokens e tudo que a pessoa pôs continuam. Só o que veio daqui é refeito. */

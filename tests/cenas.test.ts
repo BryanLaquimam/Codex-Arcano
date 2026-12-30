@@ -28,7 +28,7 @@ it('porta desenhada em cima da parede abre espaço nela', () => {
 })
 it('pastas: por lugar, com pasta própria só a partir de dois mapas', () => {
   const l = [mapa('salao', cena({ regiao: 'Vila', local: 'Pavio', hora: 'noite' })), mapa('quartos', cena({ regiao: 'vila', local: 'pavio' })), mapa('farol', cena({ regiao: 'Vila', local: 'Farol' })), mapa('emboscada', cena({ terreno: 'estrada' })), mapa('reino', cena({ terreno: 'viagem', regiao: 'Vila' }))]
-  expect(l.map((e) => pastaDe(pr(e), l).join('/'))).toEqual(['Lugares/Vila/Pavio', 'Lugares/vila/pavio', 'Lugares/Vila/Outros locais', 'Encontros prontos/Estrada e floresta', 'Mapas de viagem'])
+  expect(l.map((e) => pastaDe(pr(e), l).join('/'))).toEqual(['Lugares/Vila/Pavio', 'Lugares/Vila/Pavio', 'Lugares/Vila/Outros locais', 'Encontros prontos/Estrada e floresta', 'Mapas de viagem'])
   expect(nomeDaCena(pr(l[0]))).toBe('Pavio: salao (noite)')
 })
 it('primeira preparação aproveita o nome e o lugar ligado', () => {
@@ -99,7 +99,8 @@ it('importar de novo não duplica pastas nem mexe no que a pessoa fez', async ()
   class Lista extends Map { filter(f: any) { return [...this.values()].filter(f) } map(f: any) { return [...this.values()].map(f) } }
   const doc = (d: any) => ({ ...d, id: d._id, getFlag: (a: string, k: string) => d.flags?.[a]?.[k] })
   const folders = new Lista(), scenes = new Lista(), notas: string[] = []
-  let resposta: any = { barra: true }, falha = ''
+  const marca = (...l: any[]) => Object.fromEntries(l.map((c) => [`cena_${c.id}`, true]))
+  let resposta: any = { barra: true, ...marca(...arquivo.cenas) }, falha = '', conteudo = ''
   class Scene {
     [k: string]: any
     constructor(d: any) { Object.assign(this, doc(d)); for (const k of ['walls', 'lights', 'regions', 'tiles', 'levels']) this[k] = new (Lista as any)((d[k] ?? []).map((x: any) => [x._id, doc(x)])) }
@@ -115,7 +116,7 @@ it('importar de novo não duplica pastas nem mexe no que a pessoa fez', async ()
   g.game = { release: { generation: 14 }, system: { title: 'X', grid: { type: 1, distance: 1, units: 'm' } }, user: { can: () => true }, world: { id: 'mesa' }, actors: new Lista(), folders, scenes }
   g.ui = { notifications: { info: () => ({ update: (x: any) => x.message && notas.push(x.message) }), error: (x: string) => { falha = x } } }
   const pastas = new Set(['worlds/mesa'])
-  g.foundry = { utils: { escapeHTML: (x: string) => x, deepClone: structuredClone }, applications: { api: { DialogV2: { prompt: async () => resposta } }, apps: { FilePicker: { implementation: { browse: async (_: string, d: string) => { if (!pastas.has(d)) throw new Error() }, createDirectory: async (_: string, d: string) => { pastas.add(d) }, upload: async (_: string, d: string, f: File) => ({ path: `${d}/${f.name}` }) } } } }, documents: { Scene: { implementation: Scene }, Folder: { implementation: { create: async (d: any) => { const x = { ...doc(d), id: 'f' + folders.size, folder: d.folder ? folders.get(d.folder) : null }; folders.set(x.id, x); return x } } } } }
+  g.foundry = { utils: { escapeHTML: (x: string) => x, deepClone: structuredClone }, applications: { api: { DialogV2: { prompt: async (o: any) => { conteudo = o.content; return resposta } } }, apps: { FilePicker: { implementation: { browse: async (_: string, d: string) => { if (!pastas.has(d)) throw new Error() }, createDirectory: async (_: string, d: string) => { pastas.add(d) }, upload: async (_: string, d: string, f: File) => ({ path: `${d}/${f.name}` }) } } } }, documents: { Scene: { implementation: Scene }, Folder: { implementation: { create: async (d: any) => { const x = { ...doc(d), id: 'f' + folders.size, folder: d.folder ? folders.get(d.folder) : null }; folders.set(x.id, x); return x } } } } }
   try {
     await mod.receberMapas(zip)
     expect(falha).toBe('')
@@ -126,14 +127,26 @@ it('importar de novo não duplica pastas nem mexe no que a pessoa fez', async ()
     expect(s.walls.map((x: any) => x.c)).toEqual([[80, 100, 180, 100]])
     expect(s.levels.map((x: any) => x.background.src)).toEqual(['worlds/mesa/codex-arcano/vale/sala.webp'])
     s.name = 'Meu nome'; s.walls.set('minha', doc({ _id: 'minha' })); s.walls.delete(arquivo.cenas[0].paredes[0].id); folders.get('f2').name = 'Outro nome'
+    resposta = { barra: true }
     await mod.receberMapas(zip)
+    expect(conteudo).toMatch(/já existe, marque para atualizar/)
+    expect(conteudo).not.toMatch(/ checked>\s*<span>/)
     expect([...s.walls.keys()]).toEqual(['minha'])
-    expect(notas.at(-1)).toBe('Nenhuma cena mudou')
-    resposta = { trocar: true }
+    resposta = marca(arquivo.cenas[0])
     await mod.receberMapas(zip)
     expect([...s.walls.keys()].sort()).toEqual([arquivo.cenas[0].paredes[0].id, 'minha'].sort())
     expect(s.name).toBe('Meu nome')
     expect([scenes.size, folders.size, falha]).toEqual([2, 4, ''])
+    // O local ganhou o segundo mapa: a cena que já estava em "Outros locais" passa para a pasta dele, sem criar outra região
+    const de = (id: string) => folders.get(scenes.get(id).folder?.id ?? scenes.get(id).folder)
+    for (const x of scenes.values()) x.folder = folders.get(x.folder)
+    const junto = structuredClone(arquivo); junto.cenas.forEach((c: any) => { c.pasta = ['Lugares', 'VÍLA', 'Pavio'] })
+    resposta = {}
+    scenes.get(arquivo.cenas[1].id).folder = { id: 'minha pasta', getFlag: () => undefined }
+    await mod.importarMapas(junto, async () => new Blob(['x']))
+    expect(folders.map((f: any) => f.name)).toEqual(['Codex Arcano', 'Lugares', 'Outro nome', 'Outros locais', 'Pavio'])
+    expect(de(arquivo.cenas[0].id).name).toBe('Pavio')
+    expect(scenes.get(arquivo.cenas[1].id).folder.id).toBe('minha pasta')
     resposta = null
     scenes.clear(); await mod.receberMapas(zip); expect(scenes.size).toBe(0)
   } finally { delete g.game; delete g.ui; delete g.foundry }
