@@ -66,7 +66,7 @@ O aplicativo não olha o que há dentro das imagens e não divide um texto com v
 
 ## As seções
 
-O menu tem quatro grupos, e abre um por vez: **Mundo**, **Trama**, **Mesa** e **Consulta**. Para deixar uma seção sempre à vista, passe o mouse nela e clique na estrela.
+O menu tem quatro grupos, e abre um por vez: **Mundo**, **Trama**, **Mesa** e **Consulta**. Para deixar uma seção sempre à vista, passe o mouse nela e clique na estrela. Se o seu sistema está com as animações desligadas, os grupos abrem na hora, sem movimento.
 
 | Seção | Para guardar |
 | --- | --- |
