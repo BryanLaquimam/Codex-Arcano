@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fold, sectionOf, toggleWho, type Entity, type Kind, type Who } from '@shared/modelo'
-import { img, useStore } from '../estado'
+import { useStore } from '../estado'
+import { Foto } from './Foto'
 
-export function Face({ e, className = '' }: { e: Entity; className?: string }) {
+export function Face({ e, className = '', full }: { e: Entity; className?: string; full?: boolean }) {
   const { world } = useStore()
-  return e.image ? <img className={'face ' + className} src={img(world.id, e.image)} alt="" loading="lazy" draggable={false} /> : <span className={'face vazio ' + className} aria-hidden>{sectionOf(e.kind).icon}</span>
+  return e.image ? <Foto key={e.image} world={world.id} name={e.image} full={full} className={className} /> : <span className={'face vazio ' + className} aria-hidden>{sectionOf(e.kind).icon}</span>
 }
 export function Chip({ e, why, onDrop, onOpen }: { e: Entity; why?: string; onDrop?: () => void; onOpen?: () => void }) {
   const s = useStore()

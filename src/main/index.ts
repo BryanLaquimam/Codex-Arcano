@@ -1,7 +1,8 @@
 import { app, BrowserWindow, ipcMain, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron'
 import { spawn } from 'child_process'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'fs'
-import { join } from 'path'
+import { promises as fs } from 'fs'
+import { dirname, join } from 'path'
 import { pathToFileURL } from 'url'
 import { download, look, type Update } from './atualizar'
 import { Biblioteca } from './biblioteca'
@@ -79,9 +80,18 @@ function routes(): void {
     if (!ext) throw new Error('Esse arquivo não é uma imagem que eu conheça (PNG, JPG, WEBP, GIF ou AVIF)')
     return lib.addImage(vId(w), typeof name === 'string' ? name.slice(0, 80) : 'imagem', ext, data)
   })
+  // Miniaturas: cópias pequenas para as listas, feitas pela tela e guardadas fora do mundo. Apagar não perde nada.
+  handle('imagem:ler', (w, name) => fs.readFile(lib.image(vId(w), vImage(name))))
+  handle('imagem:mini', async (w, name, data) => {
+    if (!(data instanceof Uint8Array) || data.length > 2 * 1024 * 1024 || imageExt(data) !== 'webp') throw new Error('Miniatura inválida')
+    const to = mini(vId(w), vImage(name))
+    await fs.mkdir(dirname(to), { recursive: true })
+    await fs.writeFile(to, data)
+  })
   handle('link:abrir', (u) => shell.openExternal(vUrl(u)))
 }
 
+const mini = (world: string, name: string) => join(app.getPath('userData'), 'miniaturas', world, name + '.webp')
 const boundsFile = () => join(app.getPath('userData'), 'janela.json')
 function createWindow(): void {
   let b: { width: number; height: number; x?: number; y?: number; max?: boolean } = { width: 1360, height: 860 }
@@ -126,7 +136,15 @@ else {
     protocol.handle('mundo', async (req) => {
       try {
         const u = new URL(req.url)
-        return await net.fetch(pathToFileURL(lib.image(vId(u.hostname), vImage(decodeURIComponent(u.pathname.slice(1))))).toString())
+        const [world, name] = [vId(u.hostname), vImage(decodeURIComponent(u.pathname.slice(1)))]
+        let file = lib.image(world, name)
+        if (u.searchParams.has('mini')) {
+          const small = mini(world, name)
+          // Imagem trocada por fora do aplicativo: a miniatura antiga não vale mais
+          if ((await fs.stat(small)).mtimeMs < (await fs.stat(file)).mtimeMs) return new Response(null, { status: 404 })
+          file = small
+        }
+        return await net.fetch(pathToFileURL(file).toString())
       } catch {
         return new Response(null, { status: 404 })
       }

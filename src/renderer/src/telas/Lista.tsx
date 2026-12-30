@@ -38,7 +38,7 @@ export function Lista({ kind }: { kind: Kind }) {
             {kind === 'sessao' && <button className="btn" onClick={() => s.go({ view: 'mesa', id: e.id })}>Abrir na mesa</button>}
           </div>))}</div>
       ) : (
-        <div className={'palco k-' + kind}><div className="grade">{shown.map((e) => <Card key={e.id} e={e} onHover={() => setHover(e.id)} />)}</div>{star && <aside className="vitrine" aria-hidden key={star.id}><Face e={star} /><div><b>{star.name}</b><span>{brief(star)}</span></div></aside>}</div>
+        <div className={'palco k-' + kind}><div className="grade">{shown.map((e) => <Card key={e.id} e={e} onHover={() => setHover(e.id)} />)}</div>{star && <aside className="vitrine" aria-hidden key={star.id}><Face e={star} full /><div><b>{star.name}</b><span>{brief(star)}</span></div></aside>}</div>
       )}
     </section>
   )

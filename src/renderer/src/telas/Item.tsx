@@ -22,7 +22,7 @@ export function Item({ e }: { e: Entity }) {
   return (
     <article className={'item k-' + e.kind + (wide ? ' largo' : '')}>
       {!wide && e.kind !== 'mapa' && (
-        <div className="retrato"><ImageDrop name={e.name} onImage={(image) => set({ image })}><Face e={e} /><span className="troca">{e.image ? 'Trocar imagem' : 'Colocar imagem'}</span></ImageDrop></div>
+        <div className="retrato"><ImageDrop name={e.name} onImage={(image) => set({ image })}><Face e={e} full /><span className="troca">{e.image ? 'Trocar imagem' : 'Colocar imagem'}</span></ImageDrop></div>
       )}
       <div className="dados">
         <header>
