@@ -23,9 +23,9 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Compêndio do seu sistema.** Magias, criaturas, itens e regras, vindos de PDF, do 5etools, do SRD ou escritos por você.
 - **Quadro de relações.** Quem é aliado, inimigo ou deve um favor a quem, num quadro que você arruma.
 - **Geradores.** Nomes, encontros, tesouros e as suas próprias tabelas.
-- **Tempo e mistério.** Calendário inventado com luas, linha do tempo, relógio das ameaças e pistas com aviso.
+- **Tempo e mistério.** Calendário inventado com luas e clima para cada dia, linha do tempo, relógio das ameaças e pistas com aviso.
 - **Tela dos jogadores.** Uma segunda janela para a TV, que só mostra o que você mandar.
-- **Conversa com o Foundry.** Leva o calendário e as fichas para o Foundry 14, por um módulo próprio. No D&D 5e, ataques, danos e testes já vão montados.
+- **Conversa com o Foundry.** Leva o calendário e as fichas para o Foundry 14, por um módulo próprio. No D&D 5e, a barra de data também ganha o tema do mundo. O clima do dia pode animar a cena com chuva, neve ou folhas ao vento. No D&D 5e, ataques, danos e testes já vão montados.
 - **Mapas prontos para jogar.** Marque paredes, portas, janelas e luzes no seu mapa, com ajuda de sugestões, e ele chega ao Foundry como cena pronta, na pasta certa. O Foundry busca direto do aplicativo aberto ou de um arquivo. Serve para qualquer sistema.
 - **Traz o que você já tem.** Aponte a pasta da campanha, com textos, Word, imagens, notas do Obsidian e PDFs. O aplicativo separa, você confere, e os originais ficam como estão.
 - **O mundo cabe num arquivo.** Para guardar, levar a outro computador ou mandar aos jogadores uma versão sem segredos.

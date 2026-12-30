@@ -38,6 +38,8 @@ export function configurar(c, nome) {
 }
 /** Conserta o que a classe do Foundry não cobre: anos negativos e anos bissextos antes do ano 1 */
 export const fazerClasse = (Base, c) => class CalendarioCodex extends Base {
+  static formatMonthDay(_, t) { return `${t.dayOfMonth + 1} de ${c.months[t.month].name}` }
+  static formatMonthDayYear(_, t) { return `${t.dayOfMonth + 1} de ${c.months[t.month].name} de ${t.year}` }
   isLeapYear(y) { return bissexto(c, y) }
   countLeapYears(y) { return bissextosAntes(c, y) }
   componentsToTime(t) {

@@ -2,6 +2,7 @@ import type { Categoria, Ficha, Livro } from './compendio'
 import type { Linha, Paginas } from './livro'
 import type { Mostra } from './mostrar'
 import { PAPEIS, type Ameaca, type Calendario, type Data, type Entrega, type Evento, type Misterio, type Papel } from './tempo'
+import { ARES, CLIMAS, type Ar, type Tempo } from './clima'
 import { GRADES, LUZES, PAREDES, TERRENOS, type Cena } from './cena'
 import type { Decisao } from './pasta'
 import { isKind, LACOS, SECTIONS, type Laco, type Entity, type World } from './modelo'
@@ -43,8 +44,9 @@ export function vCalendar(v: unknown): Calendario {
   return drop<Calendario>({
     era: name(o.era), months, weekdays: list(o.weekdays, 'dias da semana', name).slice(0, 30), first: int(o.first, 'dia da semana', 0, 30),
     moons: list(o.moons, 'luas', (l) => { const x = obj(l, 'lua'); const cycle = num(x.cycle, 'ciclo da lua'); return { name: name(x.name), cycle: cycle >= 1 && cycle <= 5000 ? cycle : bad('ciclo da lua'), shift: num(x.shift, 'lua'), color: cor(x.color) } }),
-    seasons: list(o.seasons, 'estações', (s) => { const x = obj(s, 'estação'); return { name: name(x.name), m: int(x.m, 'estação', 0, months.length - 1), d: int(x.d, 'estação', 1, 401) } }),
-    leap: opt(o.leap, (l) => { const x = obj(l, 'ano bissexto'); return { every: int(x.every, 'ano bissexto', 2, 1000), m: int(x.m, 'ano bissexto', 0, months.length - 1) } }), today: date(o.today)
+    seasons: list(o.seasons, 'estações', (s) => { const x = obj(s, 'estação'); return drop({ name: name(x.name), m: int(x.m, 'estação', 0, months.length - 1), d: int(x.d, 'estação', 1, 401), ar: opt(x.ar, (a) => (Object.hasOwn(ARES, String(a)) ? (a as Ar) : bad('clima da estação'))) }) }),
+    leap: opt(o.leap, (l) => { const x = obj(l, 'ano bissexto'); return { every: int(x.every, 'ano bissexto', 2, 1000), m: int(x.m, 'ano bissexto', 0, months.length - 1) } }), today: date(o.today),
+    weather: opt(o.weather, (w) => { const x = obj(w, 'clima'); return drop({ seed: int(x.seed, 'clima', 0, 2 ** 31), fixed: opt(x.fixed, (l) => list(l, 'clima', (f) => { const y = obj(f, 'clima'); return { date: date(y.date), kind: Object.hasOwn(CLIMAS, String(y.kind)) ? (y.kind as Tempo) : bad('clima') } })) }) })
   })
 }
 const evento = (v: unknown): Evento => { const o = obj(v, 'acontecimento'); return drop({ id: vId(o.id), date: date(o.date), title: name(o.title), text: text(o.text, 'acontecimento'), known: opt(o.known, bool), yearly: opt(o.yearly, bool), to: opt(o.to, vId) }) }

@@ -144,6 +144,7 @@ As linhas tracejadas são as que a mesa ainda não sabe. **Só o que a mesa sabe
 Monte os meses, os dias da semana, as luas e as estações do seu mundo. Depois:
 
 - **Mês:** mostra a data de hoje no mundo, a fase das luas e o que aconteceu em cada dia. **Passar um dia** e **Passar uma semana** fazem o tempo andar.
+- **Clima:** clique em **Gerar clima** e cada dia ganha o seu, conforme a estação. Às vezes a chuva dura mais de um dia. Clique num dia para trocar o clima dele ou sortear outro. Em **Mudar o calendário** você diz como é cada estação (ameno, quente, frio, chuvoso ou seco), sorteia todos os dias de novo ou desliga o clima.
 - **Linha do tempo:** tudo o que aconteceu, em ordem. O que você não marcar como **Os jogadores sabem** fica só com você.
 - **Ameaças:** o relógio do vilão. Escreva o que ele faz em cada passo se ninguém impedir, e avance quando for a hora.
 
@@ -215,7 +216,9 @@ Serve para um Foundry em outro lugar. No aplicativo, clique em **Levar para o Fo
 
 ### O que chega
 
-**Calendário:** funciona em qualquer sistema e abre numa janela com o tema do seu mundo. Vão os meses, as luas, as estações, a data de hoje e só o título dos acontecimentos marcados como **Os jogadores sabem**. A janela mostra a lista antes de salvar. No D&D 5e ele também entra na lista de calendários do sistema.
+**Calendário:** funciona em qualquer sistema e abre numa janela com o tema do seu mundo. Vão os meses, as luas, as estações, a data de hoje e só o título dos acontecimentos marcados como **Os jogadores sabem**. A janela mostra a lista antes de salvar. No D&D 5e ele também entra na lista de calendários do sistema, e a barra de data no topo da tela ganha o tema do seu mundo. O botão de calendário dela abre a janela do Codex Arcano.
+
+**Clima:** vai junto com o calendário e aparece na janela e na barra do D&D 5e. Você vê o mês inteiro, e os jogadores só até o dia de hoje. Na janela, **Animar esta cena** liga a animação do Foundry que combina com o clima: chuva, tempestade, neblina, neve, nevasca ou folhas ao vento. Ela muda sozinha quando o dia vira, só nas cenas em que você ligou. Ao desligar, a cena volta a ter o que tinha antes. Em **Clima de hoje** você troca o clima na hora. Essa troca fica só no Foundry, e importar o calendário de novo desfaz.
 
 **Fichas:** entram em compêndios novos.
 

@@ -137,7 +137,8 @@ A cópia nunca escreve por cima. Um mundo novo só ganha o `mundo.json` no fim. 
 
 O módulo em `foundry/` importa um arquivo salvo pelo aplicativo ou busca os mesmos dados pela conexão local.
 
-- **Calendário:** `foundry/tempo.mjs` repete as contas de `shared/tempo.ts`, e um teste confere que dão o mesmo resultado. A classe estende a `CalendarData` do Foundry (ou a do dnd5e) para aceitar anos negativos.
+- **Calendário:** `foundry/tempo.mjs` repete as contas de `shared/tempo.ts`, e um teste confere que dão o mesmo resultado. A classe estende a `CalendarData` do Foundry (ou a do dnd5e) para aceitar anos negativos. No dnd5e, `vestirBarra` põe o tema do mundo na barra de data do sistema (`CalendarHUD`), e o gancho `dnd5e.prepareCalendarButtons` faz o botão dela abrir a nossa janela.
+- **Clima:** as contas, os textos e os ícones ficam só em `foundry/clima.mjs`, e `shared/clima.ts` usa o mesmo arquivo, então o mesmo dia dá o mesmo clima nos dois. O mundo guarda uma semente e os dias que a pessoa trocou (`calendar.weather`), nunca o ano inteiro. A animação usa o campo `weather` da cena; a marca `codex-arcano.clima` guarda o que havia antes. A versão dos jogadores (`shared/jogadores.ts`) sai sem o clima. No Foundry a janela esconde os dias futuros dos jogadores, mas a semente fica nos ajustes do mundo e alguém com conhecimento técnico consegue ler.
 - **Fichas:** `shared/foundry.ts` lê o texto, frase por frase, em inglês ou português. Cada ataque ou teste abre uma ação e o dano seguinte é dela. Os campos seguem o dnd5e 6.1. Uma arma de criatura só usa o atributo quando a conta fecha com o texto. Senão, valem os números escritos.
 - **Identificadores:** saem do nome do mundo e da ficha, então importar de novo encontra as mesmas.
 

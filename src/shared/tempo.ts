@@ -1,9 +1,11 @@
 import type { Who } from './modelo'
+import type { Ar, Tempo } from './clima'
 
 /** Calendário inventado: meses, dias da semana, luas e estações do mundo */
 export interface Data { y: number; m: number; d: number }
 export interface Lua { name: string; cycle: number; shift: number; color: string }
-export interface Estacao { name: string; m: number; d: number }
+/** ar: como é o tempo nela. Sem isso, o nome da estação decide. */
+export interface Estacao { name: string; m: number; d: number; ar?: Ar }
 export interface Calendario {
   era: string
   months: { name: string; days: number }[]
@@ -14,6 +16,8 @@ export interface Calendario {
   seasons: Estacao[]
   /** De quantos em quantos anos um mês ganha um dia */
   leap?: { every: number; m: number }
+  /** Clima de cada dia: sai da semente, menos nos dias que a pessoa escolheu */
+  weather?: { seed: number; fixed?: { date: Data; kind: Tempo }[] }
   today: Data
 }
 export interface Evento { id: string; date: Data; title: string; text: string; known?: boolean; yearly?: boolean; to?: string }
@@ -57,9 +61,10 @@ export const compara = (a: Data, b: Data) => a.y - b.y || a.m - b.m || a.d - b.d
 /** 0 é lua nova, 0,5 é cheia */
 export const fase = (c: Calendario, l: Lua, d: Data) => mod(numeroDoDia(c, d) - l.shift, l.cycle) / l.cycle
 export const nomeDaFase = (f: number) => ['Nova', 'Crescente', 'Quarto crescente', 'Quase cheia', 'Cheia', 'Começa a minguar', 'Quarto minguante', 'Minguante'][Math.round(f * 8) % 8]
-export function estacao(c: Calendario, d: Data): string | undefined {
+export const estacao = (c: Calendario, d: Data): string | undefined => qualEstacao(c, d)?.name
+export function qualEstacao(c: Calendario, d: Data): Estacao | undefined {
   const l = [...c.seasons].sort((a, b) => a.m - b.m || a.d - b.d)
-  return (l.filter((s) => s.m < d.m || (s.m === d.m && s.d <= d.d)).at(-1) ?? l.at(-1))?.name
+  return (l.filter((s) => s.m < d.m || (s.m === d.m && s.d <= d.d)).at(-1) ?? l.at(-1))
 }
 export const porExtenso = (c: Calendario, d: Data) => `${c.weekdays.length ? c.weekdays[semana(c, d)] + ', ' : ''}${d.d} de ${c.months[d.m]?.name ?? '?'} de ${d.y}${c.era ? ' ' + c.era : ''}`
 export const curta = (c: Calendario, d: Data) => `${d.d} de ${c.months[d.m]?.name ?? '?'}, ${d.y}`

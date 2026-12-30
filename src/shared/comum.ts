@@ -1,3 +1,4 @@
+import { clima, resumo } from './clima'
 import { LACOS, SECTIONS, type Entity, type Who, type World } from './modelo'
 import { porExtenso } from './tempo'
 import type { Categoria, Ficha } from './compendio'
@@ -42,7 +43,7 @@ export function emTextos(w: World, ents: Entity[], fichas: { cats: Categoria[]; 
   const solto = (path: string, l: (string | false | undefined)[]) => { if (l.some(Boolean)) textos.push({ path, text: bloco(l) }) }
   solto('Sobre o mundo.md', [`# ${w.name}`, w.tagline, w.system && `Sistema: ${w.system}`])
   const c = w.calendar
-  if (c) solto('Calendário.md', [`Hoje: ${porExtenso(c, c.today)}`, lista('Meses', c.months.map((m) => `${m.name} (${m.days} dias)`)), lista('Luas', c.moons.map((m) => `${m.name}, a cada ${m.cycle} dias`)), lista('Acontecimentos', (w.events ?? []).map((e) => `${porExtenso(c, e.date)}: ${e.title}${e.yearly ? ', todo ano' : ''} (${e.known ? 'a mesa sabe' : 'segredo'})${e.text ? `\n${e.text}` : ''}`))])
+  if (c) solto('Calendário.md', [`Hoje: ${porExtenso(c, c.today)}`, c.weather && `Clima de hoje: ${resumo(clima(c, c.today)!)}`, lista('Meses', c.months.map((m) => `${m.name} (${m.days} dias)`)), lista('Luas', c.moons.map((m) => `${m.name}, a cada ${m.cycle} dias`)), lista('Acontecimentos', (w.events ?? []).map((e) => `${porExtenso(c, e.date)}: ${e.title}${e.yearly ? ', todo ano' : ''} (${e.known ? 'a mesa sabe' : 'segredo'})${e.text ? `\n${e.text}` : ''}`))])
   solto('Pistas e mistérios.md', (w.mysteries ?? []).map((m) => bloco([`## ${m.title}${m.done ? ' (resolvido)' : ''}`, m.truth && `A verdade: ${m.truth}`, m.clues.map((x) => `- [${x.found ? 'x' : ' '}] ${x.text}${liga(x.to) ? ` (${liga(x.to)})` : ''}`).join('\n')]).trim()))
   solto('Ameaças.md', (w.threats ?? []).map((t) => bloco([`## ${t.name}`, t.steps.map((x, i) => `- [${i < t.done ? 'x' : ' '}] ${x}`).join('\n')]).trim()))
   const cartas = new Set<string>()

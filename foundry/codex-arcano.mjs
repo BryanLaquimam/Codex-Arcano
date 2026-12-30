@@ -1,7 +1,8 @@
 import { importarMapas, receberMapas } from './cenas.mjs'
 import { escolherFichas, nomeDoPacote } from './fichas.mjs'
 import { conectar, SemConexao } from './conexao.mjs'
-import { configurar, diasNoMes, fase, fazerClasse, inicioDoMes, noDia, nomeDaFase, numeroDoDia, semana } from './tempo.mjs'
+import { CLIMAS, climaDoDia } from './clima.mjs'
+import { configurar, diasNoMes, estacoes, fase, fazerClasse, inicioDoMes, noDia, nomeDaFase, numeroDoDia, qualEstacao, semana } from './tempo.mjs'
 
 const ID = 'codex-arcano'
 const VALOR = 'codex-arcano'
@@ -14,7 +15,7 @@ let feito = false
 function registrar() {
   if (feito) return
   feito = true
-  game.settings.register(ID, 'mundo', { scope: 'world', config: false, type: Object, default: {}, onChange: () => { ligar(); game.time.initializeCalendar(); janela?.voltar() } })
+  game.settings.register(ID, 'mundo', { scope: 'world', config: false, type: Object, default: {}, onChange: () => { ligar(); game.time.initializeCalendar(); janela?.voltar(); vestirBarra(globalThis.dnd5e?.ui?.calendar); acompanhar() } })
   game.settings.register(ID, 'chave', { scope: 'client', config: false, type: String, default: '' })
   game.settings.registerMenu(ID, 'abrir', { name: 'Calendário, fichas e mapas', label: 'Abrir', hint: 'Abra o calendário do mundo ou importe calendário, fichas e mapas do Codex Arcano.', icon: 'fa-solid fa-calendar-days', type: Janela, restricted: true })
   game.keybindings.register(ID, 'abrir', { name: 'Abrir o calendário', editable: [], onDown: () => { alternar(); return true } })
@@ -40,11 +41,84 @@ function ligar() {
 const valendo = () => !CONFIG.DND5E?.calendar || game.settings.get('dnd5e', 'calendar') === VALOR
 Hooks.on('dnd5e.setupCalendar', () => { registrar(); ligar() })
 Hooks.once('init', () => { registrar(); ligar() })
-Hooks.on('updateWorldTime', () => janela?.voltar(true))
+Hooks.on('updateWorldTime', () => { janela?.voltar(true); climaNaBarra(globalThis.dnd5e?.ui?.calendar?.element); acompanhar() })
+Hooks.once('ready', () => acompanhar())
 Hooks.on('getSceneControlButtons', (controls) => {
   const t = controls.tokens?.tools
   if (t && (game.user.isGM || mundo()?.calendario)) t[ID] = { name: ID, title: 'Calendário do mundo', icon: 'fa-solid fa-calendar-days', order: Object.keys(t).length, button: true, onChange: () => alternar() }
 })
+
+/* ---- Clima ---- */
+const desenho = (k, px) => { const [area, traco] = CLIMAS[k].icone; return `<svg class="codex-icone" viewBox="0 0 24 24" width="${px}" height="${px}" role="img" aria-label="${CLIMAS[k].nome}">${area ? `<path class="area" d="${area}"/>` : ''}<path d="${traco}"/></svg>` }
+function climaEm(d) {
+  const c = mundo()?.calendario?.cal
+  return c?.weather && valendo() ? climaDoDia(c.weather, numeroDoDia(c, d), d, estacoes(c)[qualEstacao(c, d.m, d.d)]) : undefined
+}
+const dataDeHoje = () => { const t = game.time.components; return { y: t.year, m: t.month, d: t.dayOfMonth + 1 } }
+const climaDeHoje = () => climaEm(dataDeHoje())
+/** O nome da animação do Foundry para o clima de hoje. Vazio é céu sem animação. */
+const cenaDeHoje = () => { const k = climaDeHoje(); const a = k ? CLIMAS[k.kind].cena : ''; return a in CONFIG.weatherEffects ? a : '' }
+/** Só mexe na cena em que o mestre ligou a animação, e guarda o que havia antes para devolver ao desligar */
+async function animar(cena) {
+  if (!cena || !game.user.isGM) return
+  const f = cena.getFlag(ID, 'clima')
+  if (f) { await cena.unsetFlag(ID, 'clima'); await cena.update({ weather: f.antes ?? '' }) }
+  else await cena.update({ weather: cenaDeHoje(), [`flags.${ID}.clima`]: { antes: cena.weather ?? '' } })
+}
+let ultima
+/** Nas cenas ligadas a animação muda junto com o clima. Só um mestre grava, e só quando o clima muda, para não desfazer uma troca feita à mão. */
+async function acompanhar() {
+  if (!game.ready || game.users.activeGM !== game.user || !climaDeHoje()) return
+  const agora = cenaDeHoje()
+  if (agora === ultima) return
+  ultima = agora
+  const l = game.scenes.filter((s) => s.getFlag(ID, 'clima') && s.weather !== agora)
+  if (l.length) await Scene.updateDocuments(l.map((s) => ({ _id: s.id, weather: agora })))
+}
+/** Troca o clima de hoje. Vazio volta para o sorteio. */
+async function trocarClima(kind) {
+  const w = foundry.utils.deepClone(mundo())
+  const d = dataDeHoje()
+  const tempo = w.calendario.cal.weather
+  tempo.fixed = (tempo.fixed ?? []).filter((f) => f.date.y !== d.y || f.date.m !== d.m || f.date.d !== d.d)
+  if (kind) tempo.fixed.push({ date: d, kind })
+  await game.settings.set(ID, 'mundo', w)
+}
+
+/* ---- Barra do dnd5e ---- */
+function climaNaBarra(el) {
+  const meio = el?.querySelector('.calendar-core')
+  if (!meio) return
+  meio.querySelector('.codex-clima')?.remove()
+  const k = climaDeHoje()
+  if (!k) return
+  const x = document.createElement('div')
+  x.className = 'codex-clima'
+  x.dataset.tooltip = CLIMAS[k.kind].texto
+  x.innerHTML = `${desenho(k.kind, 18)}<span>${CLIMAS[k.kind].nome}, ${k.graus} °C</span>`
+  meio.append(x)
+}
+/** A barra de data no topo é do sistema. Com o calendário do Codex valendo, ela ganha o tema do mundo e o botão dela abre a nossa janela. */
+function vestirBarra(app) {
+  const el = app?.element
+  if (!el) return
+  const w = mundo()
+  const nossa = !!w?.calendario && valendo()
+  el.classList.toggle('codex-barra', nossa)
+  if (nossa) vestir(el, w)
+  if (nossa && app.rendered) app.renderCore?.()
+  climaNaBarra(el)
+}
+Hooks.on('renderCalendarHUD', (app) => vestirBarra(app))
+Hooks.on('canvasReady', () => janela?.rendered && janela.render())
+Hooks.on('dnd5e.prepareCalendarButtons', (_, botoes) => {
+  const b = botoes.find((x) => x.action === 'setDate')
+  if (b && mundo()?.calendario && valendo()) Object.assign(b, { action: 'codexCalendario', tooltip: 'Calendário do mundo', visible: true, onClick: () => alternar() })
+})
+function vestir(el, w) {
+  el.dataset.tema = temas.includes(w?.mundo?.tema) ? w.mundo.tema : 'arte'
+  if (/^#[0-9a-f]{6}$/i.test(w?.mundo?.cor ?? '')) el.style.setProperty('--cor', w.mundo.cor); else el.style.removeProperty('--cor')
+}
 
 /* ---- Janela ---- */
 let janela = null
@@ -56,7 +130,7 @@ class Janela extends foundry.applications.api.ApplicationV2 {
     actions: {
       mes(_, el) { this.mudarMes(Number(el.dataset.n)) }, hoje() { this.voltar() }, dia(_, el) { this.sel = Number(el.dataset.d); this.render() },
       passar(_, el) { if (game.user.isGM) return game.time.advance(Number(el.dataset.s)) },
-      ir() { if (game.user.isGM) return this.irPara() }, importar() { if (game.user.isGM) importar() }, buscar() { if (game.user.isGM) return buscar() }
+      ir() { if (game.user.isGM) return this.irPara() }, async animar() { await animar(canvas.scene); this.render() }, importar() { if (game.user.isGM) importar() }, buscar() { if (game.user.isGM) return buscar() }
     }
   }
   constructor(...a) { super(...a); janela = this; this.zerar() }
@@ -74,8 +148,7 @@ class Janela extends foundry.applications.api.ApplicationV2 {
     const w = mundo()
     const d = document.createElement('div')
     d.className = 'codex-corpo'
-    d.dataset.tema = temas.includes(w?.mundo?.tema) ? w.mundo.tema : 'arte'
-    if (/^#[0-9a-f]{6}$/i.test(w?.mundo?.cor ?? '')) d.style.setProperty('--cor', w.mundo.cor)
+    vestir(d, w)
     const gm = game.user.isGM
     const trazer = gm ? '<button type="button" data-action="buscar"><i class="fa-solid fa-link"></i> Buscar no aplicativo</button><button type="button" data-action="importar"><i class="fa-solid fa-file-import"></i> Importar arquivo</button>' : ''
     if (!w?.calendario || !valendo()) {
@@ -96,16 +169,23 @@ class Janela extends foundry.applications.api.ApplicationV2 {
     for (let i = 1; i <= dias; i++) {
       const num = numeroDoDia(c, { y: this.y, m: this.m, d: i })
       const ev = noDia(eventos, this.y, this.m, i)
-      const marco = c.moons.map((l) => { const f = fase(l, num); const passo = 0.5 / l.cycle; return Math.abs(f - 0.5) < passo || f < passo || f >= 1 - passo ? lua(l, num, 13) : '' }).join('')
+      const k = gm || num <= n ? climaEm({ y: this.y, m: this.m, d: i }) : undefined
+      const marco = (k ? desenho(k.kind, 15) : '') + c.moons.map((l) => { const f = fase(l, num); const passo = 0.5 / l.cycle; return Math.abs(f - 0.5) < passo || f < passo || f >= 1 - passo ? lua(l, num, 13) : '' }).join('')
       grade += `<button type="button" data-action="dia" data-d="${i}" class="${num === n ? 'hj' : ''}" aria-pressed="${i === this.sel}"${i === 1 && pula ? ` style="grid-column-start:${pula + 1}"` : ''}><b>${i}</b><i>${marco}</i>${ev.map((x) => `<span>${e(x.title)}</span>`).join('')}</button>`
     }
     const doDia = this.sel ? noDia(eventos, this.y, this.m, this.sel) : []
+    const kh = climaDeHoje()
+    const ks = this.sel && (gm || numeroDoDia(c, { y: this.y, m: this.m, d: this.sel }) <= n) ? climaEm({ y: this.y, m: this.m, d: this.sel }) : undefined
+    const ligada = canvas.scene?.getFlag(ID, 'clima')
     const hora = `${String(t.hour).padStart(2, '0')}:${String(t.minute).padStart(2, '0')}`
-    d.innerHTML = `<header><div><small>${e(w.mundo.nome)}</small><h2>${c.weekdays.length ? e(c.weekdays[t.dayOfWeek]) + ', ' : ''}${hoje.d} de ${e(c.months[hoje.m].name)} de ${hoje.y} ${e(c.era)}</h2><p>${hora}${est && c.seasons.length ? ' · ' + e(est) : ''}</p></div><div class="luas">${c.moons.map((l) => `<span>${lua(l, n, 34)}<small>${e(l.name)}<br>${nomeDaFase(fase(l, n))}</small></span>`).join('')}</div></header>
+    d.innerHTML = `<header><div><small>${e(w.mundo.nome)}</small><h2>${c.weekdays.length ? e(c.weekdays[t.dayOfWeek]) + ', ' : ''}${hoje.d} de ${e(c.months[hoje.m].name)} de ${hoje.y} ${e(c.era)}</h2><p>${hora}${est && c.seasons.length ? ' · ' + e(est) : ''}</p></div><div class="luas">${kh ? `<span>${desenho(kh.kind, 34)}<small>${CLIMAS[kh.kind].nome}<br>${kh.graus} °C</small></span>` : ''}${c.moons.map((l) => `<span>${lua(l, n, 34)}<small>${e(l.name)}<br>${nomeDaFase(fase(l, n))}</small></span>`).join('')}</div></header>
     <nav><button type="button" data-action="mes" data-n="-1" aria-label="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button><h3>${e(c.months[this.m].name)}, ${this.y}</h3><button type="button" data-action="mes" data-n="1" aria-label="Próximo mês"><i class="fa-solid fa-chevron-right"></i></button><button type="button" data-action="hoje">Hoje</button></nav>
     <div class="grade" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${c.weekdays.map((x) => `<small>${e(x)}</small>`).join('')}${grade}</div>
+    ${ks ? `<p class="codex-dia">${desenho(ks.kind, 20)} <b>${this.sel} de ${e(c.months[this.m].name)}: ${CLIMAS[ks.kind].nome}, ${ks.graus} °C.</b> ${CLIMAS[ks.kind].texto}</p>` : ''}
     ${doDia.length ? `<ul>${doDia.map((x) => `<li>${e(x.title)}</li>`).join('')}</ul>` : ''}
+    ${gm && kh ? `<footer><label>Clima de hoje <select name="clima"><option value="">Do sorteio: ${CLIMAS[kh.sorteado].nome}</option>${Object.entries(CLIMAS).filter(([k]) => k !== kh.sorteado).map(([k, x]) => `<option value="${k}"${k === kh.kind ? ' selected' : ''}>${x.nome}</option>`).join('')}</select></label><button type="button" data-action="animar" aria-pressed="${!!ligada}"${canvas.scene ? '' : ' disabled'} title="A animação acompanha o clima de cada dia nesta cena">${ligada ? 'Desligar a animação nesta cena' : 'Animar esta cena'}</button></footer>` : ''}
     ${gm ? `<footer><button type="button" data-action="passar" data-s="3600">+1 hora</button><button type="button" data-action="passar" data-s="28800">+8 horas</button><button type="button" data-action="passar" data-s="86400">+1 dia</button><button type="button" data-action="passar" data-s="${86400 * cols}">+1 semana</button><button type="button" data-action="passar" data-s="-86400">−1 dia</button><button type="button" data-action="ir"${this.sel && !(this.sel === hoje.d && this.m === hoje.m && this.y === hoje.y) ? '' : ' disabled'}>Ir para o dia marcado</button>${trazer}</footer>` : ''}`
+    d.querySelector('[name=clima]')?.addEventListener('change', (ev) => trocarClima(ev.target.value))
     return d
   }
 }

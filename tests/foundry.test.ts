@@ -61,6 +61,13 @@ it('o arquivo do calendário só leva o que os jogadores sabem', () => {
   expect(t).toContain('Festa')
   for (const s of ['AMEACA', 'MISTERIO', 'BASTIDOR', 'TRAICAO', 'vilao']) expect(t).not.toContain(s)
 })
+it('a data sai em português na barra do D&D', () => {
+  const c = { ...CALENDARIOS[0].make(), months: [{ name: 'Janeiro', days: 31 }] }
+  const K = mod.fazerClasse(class {}, c) as any
+  const t = { year: 1000, month: 0, dayOfMonth: 0 }
+  expect(K.formatMonthDayYear(null, t)).toBe('1 de Janeiro de 1000')
+  expect(K.formatMonthDay(null, t)).toBe('1 de Janeiro')
+})
 it('as contas do módulo são iguais às do aplicativo', () => {
   const estranho = { ...CALENDARIOS[1].make(), months: [{ name: 'A', days: 1 }, { name: 'B', days: 13 }, { name: 'C', days: 400 }], weekdays: ['x', 'y', 'z'], first: 1, leap: { every: 3, m: 0 }, seasons: [{ name: 'E', m: 1, d: 5 }, { name: 'F', m: 2, d: 90 }] }
   for (const c of [CALENDARIOS[0].make(), CALENDARIOS[1].make(), estranho]) {
