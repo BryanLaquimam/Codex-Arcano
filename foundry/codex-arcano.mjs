@@ -1,4 +1,5 @@
 import { importarMapas, receberMapas } from './cenas.mjs'
+import { escolherFichas, nomeDoPacote } from './fichas.mjs'
 import { conectar, SemConexao } from './conexao.mjs'
 import { configurar, diasNoMes, fase, fazerClasse, inicioDoMes, noDia, nomeDaFase, numeroDoDia, semana } from './tempo.mjs'
 
@@ -111,19 +112,25 @@ class Janela extends foundry.applications.api.ApplicationV2 {
 
 /* ---- Importar ---- */
 let buscando = false
-/** Direto do aplicativo aberto neste computador. Mostra a lista antes, e só entra o que a pessoa marcar. */
-async function buscar() {
+/** Direto do aplicativo aberto neste computador. Mapas, calendário e fichas são escolhas separadas, e só entra o que a pessoa marcar. */
+async function buscar(oque) {
   if (buscando) return
   buscando = true
   try {
     const c = await conectar()
-    const a = await c?.mapas()
-    if (a) await importarMapas(a, c.imagem, async () => {
-      const x = await c.extras()
-      if (!x) return
-      if (x.calendario || x.fichas) await receber(x)
-      else ui.notifications.info('Este mundo ainda não tem calendário nem fichas.')
+    if (!c) return
+    oque ??= await foundry.applications.api.DialogV2.wait({
+      window: { title: 'Buscar no aplicativo' }, content: '<p>O que você quer trazer? Cada opção abre a própria lista, e nada entra antes de você confirmar.</p>', rejectClose: false,
+      buttons: [{ action: 'mapas', label: 'Mapas', icon: 'fa-solid fa-map', default: true }, { action: 'calendario', label: 'Calendário', icon: 'fa-solid fa-calendar-days' }, { action: 'fichas', label: 'Fichas', icon: 'fa-solid fa-address-card' }]
     })
+    if (oque === 'mapas') { const a = await c.mapas(); if (a) await importarMapas(a, c.imagem) }
+    if (oque === 'calendario' || oque === 'fichas') {
+      const { calendario, fichas, ...x } = (await c.extras()) ?? {}
+      if (!x.mundo) return
+      if (oque === 'calendario') { if (calendario) await receber({ ...x, calendario }); else ui.notifications.info('Este mundo ainda não tem calendário.') }
+      else if (fichas) await receber({ ...x, fichas }, false)
+      else ui.notifications.info('Este mundo ainda não tem fichas suas no Compêndio.')
+    }
   } catch (err) {
     if (err instanceof SemConexao) await foundry.applications.api.DialogV2.prompt({ window: { title: 'Codex Arcano' }, content: `<p>${e(err.message)}</p>`, ok: { label: 'Entendi' }, rejectClose: false })
     else { console.error(ID, err); ui.notifications.error('A busca parou no meio. Confira se o Codex Arcano continua aberto e tente de novo.') }
@@ -135,7 +142,7 @@ Hooks.on('renderSceneDirectory', (_, html) => {
   if (!game.user.isGM || !raiz || raiz.querySelector('.codex-buscar')) return
   const b = document.createElement('button')
   b.type = 'button'; b.className = 'codex-buscar'; b.innerHTML = '<i class="fa-solid fa-map"></i> Codex Arcano'; b.title = 'Buscar mapas no aplicativo Codex Arcano'
-  b.addEventListener('click', () => void buscar())
+  b.addEventListener('click', () => void buscar('mapas'))
   ;(raiz.querySelector('.header-actions') ?? raiz.querySelector('.directory-header'))?.append(b)
 })
 function importar() {
@@ -144,19 +151,23 @@ function importar() {
   i.addEventListener('change', async () => { const f = i.files?.[0]; if (!f) return; try { if (/\.zip$/i.test(f.name)) await receberMapas(f); else await receber(JSON.parse(await f.text())) } catch (err) { console.error(ID, err); ui.notifications.error('Não consegui ler esse arquivo. Salve de novo pelo Codex Arcano, no botão Levar para o Foundry.') } })
   i.click()
 }
-async function receber(a) {
+/** marcadas: num arquivo a pessoa já escolheu no aplicativo; pela conexão, as fichas começam desmarcadas */
+async function receber(a, marcadas = true) {
   if (a?.formato !== 'codex-arcano-foundry' || !a.mundo?.nome) throw new Error('formato')
   if (a.versao > 1) return ui.notifications.error('Este arquivo é de uma versão mais nova. Atualize o módulo Codex Arcano.')
   const docs = a.fichas?.docs ?? []
   const outro = docs.length && a.fichas.sistema && a.fichas.sistema !== game.system.id
   const D = foundry.applications.api.DialogV2
+  const lista = docs.length && !outro ? escolherFichas(docs, a.mundo.id, marcadas) : undefined
   const partes = [
     a.calendario && `<label class="codex-linha"><input type="checkbox" name="cal" checked> Calendário: ${a.calendario.cal.months.length} meses e ${a.calendario.eventos.length} acontecimentos</label><label class="codex-linha"><input type="checkbox" name="hoje" checked> Mudar a data do Foundry para a do arquivo</label>`,
-    docs.length && (outro ? '<p>As fichas foram montadas para D&D 5e, e este mundo usa outro sistema. Salve de novo como texto, no aplicativo.</p>' : `<label class="codex-linha"><input type="checkbox" name="fichas" checked> ${docs.length} fichas, em compêndios novos</label>`)
+    docs.length && (outro ? '<p>As fichas foram montadas para D&D 5e, e este mundo usa outro sistema. Salve de novo como texto, no aplicativo.</p>' : `<p>Marque as fichas que quer. Elas entram em compêndios próprios.</p>${lista.html}`)
   ].filter(Boolean)
-  const r = await D.prompt({ window: { title: `Importar ${a.mundo.nome}` }, content: partes.join(''), ok: { label: 'Importar', callback: (_, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, rejectClose: false })
+  const r = await D.prompt({ window: { title: `Importar ${a.mundo.nome}` }, content: partes.join(''), position: { width: 520 }, render: (_, d) => lista?.ligar(d.element), ok: { label: 'Importar', callback: (_, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, rejectClose: false })
   if (!r) return
-  if (r.fichas) await guardarFichas(a, D)
+  const quer = docs.filter((d) => lista?.vai.has(d.dados._id))
+  if (quer.length) await guardarFichas({ ...a, fichas: { ...a.fichas, docs: quer } }, D)
+  else if (lista && !r.cal) ui.notifications.info('Nenhuma ficha marcada. Nada mudou.')
   if (r.cal) {
     await game.settings.set(ID, 'mundo', { mundo: a.mundo, calendario: a.calendario })
     ligar()
@@ -175,7 +186,7 @@ async function guardarFichas(a, D) {
   let ok = 0; let feitas = 0; const falhas = []; let trocar
   for (const [k, l] of grupos) {
     const [tipo, grupo] = [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]
-    const name = `codex-${a.mundo.id}-${tipo}-${grupo.slugify({ strict: true })}`.toLowerCase().slice(0, 90)
+    const name = nomeDoPacote(a.mundo.id, tipo, grupo)
     const pack = game.packs.get('world.' + name) ?? await foundry.documents.collections.CompendiumCollection.createCompendium({ name, type: tipo, label: `${a.mundo.nome}: ${grupo}` })
     if (pack.locked) await pack.configure({ locked: false })
     await pack.getIndex()

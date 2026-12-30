@@ -200,9 +200,11 @@ Depois, escolha um dos dois caminhos.
 
 Serve quando o Foundry e o Codex Arcano estão abertos no mesmo computador.
 
-1. No aplicativo, entre no seu mundo, abra **Aparência** e clique em **Conexão com o Foundry**. Ligue. Um código de seis números aparece ali mesmo.
+1. No aplicativo, entre no seu mundo, clique em **Conexão com o Foundry**, o botão de tomada no fim do menu. Ligue. Um código de seis números aparece ali mesmo.
 2. No Foundry, na aba de cenas, clique em **Codex Arcano**. Na primeira vez ele pede o código.
-3. Marque os mapas que quer e clique em **Importar**. O calendário e as fichas vêm juntos se você marcar.
+3. Marque os mapas que quer e clique em **Importar**.
+
+Para o calendário e as fichas, clique no botão de calendário da barra de ferramentas e em **Buscar no aplicativo**. Ele pergunta o que você quer: **Mapas**, **Calendário** ou **Fichas**. Cada um tem a sua janela, e um nunca traz o outro junto. As fichas começam desmarcadas: marque um grupo inteiro ou uma por uma. As do SRD público não aparecem nessa lista. Se precisar delas, use o arquivo.
 
 O código vale por cinco minutos e uma vez só. Depois disso o Foundry fica lembrado naquele navegador. Para desfazer, clique em **Esquecer** no mesmo lugar. A conexão vem desligada, só funciona dentro do seu computador e só deixa ler: o Foundry não muda nada no seu mundo.
 

@@ -11,3 +11,4 @@
 .codex-corpo ul{margin:12px 0 0;padding-left:20px}.codex-corpo footer{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.codex-linha{display:flex;gap:8px;align-items:center;padding:4px 0}
 
 .codex-mapas{max-height:50vh;overflow:auto;display:grid;gap:8px;margin:8px 0}.codex-mapas fieldset{margin:0;padding:4px 10px 8px}.codex-mapas legend{font-weight:700}.codex-mapas legend label{display:flex;gap:6px;align-items:center}.codex-mapas small{opacity:.75;margin-left:6px}.codex-mapas [hidden]{display:none!important}
+.codex-mapas details{border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:4px;padding:4px 10px}.codex-mapas summary{cursor:pointer;font-weight:700}.codex-mapas summary input{vertical-align:middle}

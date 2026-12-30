@@ -175,6 +175,8 @@ Ficam no campo `cena` do mapa, em pixels da imagem original. O que veio da suges
 - **Chave:** 256 bits, presa à origem que pareou. O aplicativo guarda só o SHA-256 dela, em `conexao.json`, na pasta de dados do programa. No Foundry ela fica no navegador de quem pareou (`scope: 'client'`), então os jogadores não a recebem.
 - **Só leitura:** nenhum pedido grava no mundo. A tela responde qual mundo está aberto; sem mundo aberto, nada sai.
 
+O módulo trata mapas, calendário e fichas como escolhas separadas. `foundry/fichas.mjs` desenha as linhas só do grupo aberto, até 300 por vez, para aguentar milhares de fichas.
+
 ## Proteções
 
 O aplicativo não usa login. Sem a conexão com o Foundry, que vem desligada, nenhuma porta fica aberta. O risco do dia a dia é um conteúdo estranho, como uma imagem ou um texto colado, tentar sair da tela. As travas são estas:

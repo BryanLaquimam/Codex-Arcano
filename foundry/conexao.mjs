@@ -7,11 +7,11 @@ async function achar() {
   for (const p of PORTAS) {
     try { const r = await fetch(`http://127.0.0.1:${p}/ola`, { signal: AbortSignal.timeout(2500) }); if (r.ok && (await r.json()).app === ID) return `http://127.0.0.1:${p}` } catch { /* tenta a próxima */ }
   }
-  throw new SemConexao('Não achei o aplicativo. Abra o Codex Arcano neste computador, entre no seu mundo e ligue a Conexão com o Foundry, em Aparência.')
+  throw new SemConexao('Não achei o aplicativo. Abra o Codex Arcano neste computador, entre no seu mundo e ligue a Conexão com o Foundry, no botão de tomada do menu.')
 }
 async function parear(base) {
   const D = foundry.applications.api.DialogV2
-  let aviso = 'No aplicativo, em Aparência, abra a Conexão com o Foundry. Digite aqui o código que aparece lá.'
+  let aviso = 'No aplicativo, clique em Conexão com o Foundry, o botão de tomada no fim do menu. Digite aqui o código que aparece lá.'
   for (;;) {
     const codigo = await D.prompt({ window: { title: 'Conectar ao Codex Arcano' }, content: `<p>${aviso}</p><input type="text" name="codigo" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="000 000" aria-label="Código" autofocus>`, ok: { label: 'Conectar', callback: (_, b) => b.form.elements.codigo.value.replace(/\D/g, '') }, rejectClose: false })
     if (codigo === null || codigo === undefined) return ''

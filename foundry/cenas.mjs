@@ -145,7 +145,7 @@ export async function receberMapas(arquivo) {
   await importarMapas(a, (nome) => { const abre = zip.get('imagens/' + nome); if (!abre) throw new Error(`Falta a imagem ${nome}`); return abre() })
 }
 /** A lista por pasta, com o que já existe desmarcado. Nada é criado antes de a pessoa confirmar. */
-function listar(a, av, cegos, extras) {
+function listar(a, av, cegos) {
   const pastas = new Map()
   for (const c of a.cenas) { const k = c.pasta.join(' › '); pastas.set(k, [...(pastas.get(k) ?? []), c]) }
   const linhas = [...pastas].sort(([x], [y]) => x.localeCompare(y, 'pt-BR')).map(([k, l]) => `<fieldset data-pasta><legend><label><input type="checkbox" data-tudo> ${e(k)}</label></legend>${l.sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')).map((c) => { const ja = game.scenes.has(c.id); return `<label class="codex-linha" data-nome="${e(norma(`${c.nome} ${k}`))}"><input type="checkbox" name="cena_${c.id}"${ja ? '' : ' checked'}> <span>${e(c.nome)}${c.niveis.length > 1 ? ` <small>${c.niveis.length} andares</small>` : ''}${ja ? ' <small>já existe, marque para atualizar</small>' : ''}</span></label>` }).join('')}</fieldset>`).join('')
@@ -155,8 +155,7 @@ function listar(a, av, cegos, extras) {
     ${temJa ? '<p><small>Atualizar refaz as paredes, luzes e áreas que vieram do Codex Arcano. Tokens e o que você acrescentou ficam.</small></p>' : ''}
     ${av.lista.map((x) => `<p class="notification warning">${e(x)}</p>`).join('')}
     ${a.cenas.length && cegos.length ? `<p class="notification warning">Estes personagens estão com a visão desligada e vão enxergar o mapa inteiro: ${e(cegos.slice(0, 6).map((x) => x.name).join(', '))}${cegos.length > 6 ? '…' : ''}. Você liga em cada um, no token do personagem.</p>` : ''}
-    ${a.cenas.length ? `<label class="codex-linha"><input type="checkbox" name="barra" checked> Na barra de cenas, deixar só as do Codex marcadas para a próxima sessão (${a.proximas.length})</label>` : ''}
-    ${extras ? '<label class="codex-linha"><input type="checkbox" name="extras"> Trazer também o calendário e as fichas</label>' : ''}`
+    ${a.cenas.length ? `<label class="codex-linha"><input type="checkbox" name="barra" checked> Na barra de cenas, deixar só as do Codex marcadas para a próxima sessão (${a.proximas.length})</label>` : ''}`
 }
 function ligarLista(raiz) {
   const grupos = [...raiz.querySelectorAll('[data-pasta]')].map((g) => ({ g, tudo: g.querySelector('[data-tudo]'), l: [...g.querySelectorAll('[name^="cena_"]')] }))
@@ -165,8 +164,8 @@ function ligarLista(raiz) {
   raiz.querySelector('[data-procura]')?.addEventListener('input', (ev) => { const q = norma(ev.target.value); grupos.forEach(({ g, l }) => { l.forEach((x) => { const r = x.closest('label'); r.hidden = !r.dataset.nome.includes(q) }); g.hidden = l.every((x) => x.closest('label').hidden) }) })
   ver()
 }
-/** abre(nome) devolve a imagem, venha ela do arquivo ou do aplicativo. extras, se houver, busca calendário e fichas. */
-export async function importarMapas(a, abre, extras) {
+/** abre(nome) devolve a imagem, venha ela do arquivo ou do aplicativo. */
+export async function importarMapas(a, abre) {
   const D = foundry.applications.api.DialogV2
   const sistema = game.system.grid
   const av = avisos({ ...a, cenas: Array.isArray(a.cenas) ? a.cenas : [] }, { geracao: game.release.generation, sistema, titulo: game.system.title })
@@ -176,7 +175,7 @@ export async function importarMapas(a, abre, extras) {
   if (!game.user.can('FILES_UPLOAD')) return void ui.notifications.error('Seu usuário não pode enviar arquivos neste Foundry. Nada foi criado.')
   const cegos = game.actors.filter((x) => x.hasPlayerOwner && x.prototypeToken?.sight?.enabled === false)
   const r = await D.prompt({
-    window: { title: `Mapas de ${a.mundo.nome}` }, position: { width: 560 }, content: listar(a, av, cegos, !!extras), render: (_, d) => ligarLista(d.element),
+    window: { title: `Mapas de ${a.mundo.nome}` }, position: { width: 560 }, content: listar(a, av, cegos), render: (_, d) => ligarLista(d.element),
     ok: { label: av.lista.length ? 'Importar assim mesmo' : 'Importar', callback: (_, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, rejectClose: false
   })
   if (!r) return
@@ -188,7 +187,6 @@ export async function importarMapas(a, abre, extras) {
     const muda = game.scenes.filter((s) => s.getFlag(ID, 'mundo') === a.mundo.id && s.navigation !== quer.has(s.id)).map((s) => ({ _id: s.id, navigation: quer.has(s.id) }))
     if (muda.length) await foundry.documents.Scene.implementation.updateDocuments(muda)
   }
-  if (r.extras) await extras()
 }
 async function criar(a, cenas, abre, sistema, FP) {
   const barra = ui.notifications.info('Preparando os mapas…', { progress: true })
