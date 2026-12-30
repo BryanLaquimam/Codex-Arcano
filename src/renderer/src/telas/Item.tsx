@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { fmtMin, relsOf, sectionOf, SECTIONS, type Entity, type Kind, type Scene } from '@shared/modelo'
+import { fmtMin, LACOS, relsOf, type Laco, sectionOf, SECTIONS, type Entity, type Kind, type Pin, type Scene } from '@shared/modelo'
 import { img, plain, useStore } from '../estado'
+import { brief } from './Lista'
 import { Area, Chip, Confirm, Face, ImageDrop, Pick, WhoKnows } from '../pecas/pecas'
+import { anteriormente } from '@shared/mostrar'
+import { Mostrar } from '../mostrar'
 import { Refs } from '../pecas/Ficha'
 import { Icone } from '../pecas/Icone'
 import { Texto } from '../pecas/Texto'
@@ -20,11 +23,12 @@ export function Item({ e }: { e: Entity }) {
   const fields = [...e.fields.map((f, i) => ({ ...f, i, hint: sec.fields.find((d) => d.label === f.label)?.hint })), ...missing.map((d) => ({ label: d.label, value: '', i: -1, hint: d.hint }))]
   const setField = (i: number, label: string, value: string) => s.change(e.id, (x) => { const k = i >= 0 ? i : x.fields.findIndex((f) => f.label === label); return { fields: k >= 0 ? swap(x.fields, k, { label, value }) : [...x.fields, { label, value }] } })
   const rels = relsOf(e, s.ents)
+  const lacos = e.kind === 'personagem' || e.kind === 'faccao'
   const wide = e.kind === 'nota' || e.kind === 'musica' || e.kind === 'sessao'
   return (
     <article className={'item k-' + e.kind + (wide ? ' largo' : '')}>
       {!wide && e.kind !== 'mapa' && (
-        <div className="retrato"><ImageDrop name={e.name} onImage={(image) => set({ image })}><Face e={e} full /><span className="troca">{e.image ? 'Trocar imagem' : 'Colocar imagem'}</span></ImageDrop></div>
+        <div className="retrato"><ImageDrop name={e.name} onImage={(image) => set({ image })}><Face e={e} full /><span className="troca">{e.image ? 'Trocar imagem' : 'Colocar imagem'}</span></ImageDrop>{e.image && <Mostrar small p={{ kind: 'imagem', image: e.image, title: e.name }} what={e.name} />}</div>
       )}
       <div className="dados">
         <header>
@@ -47,6 +51,7 @@ export function Item({ e }: { e: Entity }) {
           </div>
         )}
         {e.kind !== 'mapa' && e.kind !== 'nota' && <form className="maiscampo" onSubmit={(x) => { x.preventDefault(); const n = custom.trim(); if (n && !e.fields.some((f) => f.label === n)) set({ fields: [...e.fields, { label: n, value: '' }] }); setCustom('') }}><input className="input" placeholder="Nome de outro campo" aria-label="Nome de outro campo" value={custom} onChange={(x) => setCustom(x.target.value)} /><button className="btn" disabled={!custom.trim()}>Adicionar campo</button></form>}
+        {e.kind === 'sessao' && <Recap e={e} />}
         {e.kind === 'sessao' && <Cenas e={e} />}
         {['personagem', 'lugar', 'faccao', 'historia'].includes(e.kind) && (
           <section><h2>O que há para descobrir</h2>
@@ -55,15 +60,16 @@ export function Item({ e }: { e: Entity }) {
           </section>
         )}
         <section><h2>Ligações</h2>
-          <div className="ligas">
+          <div className={'ligas' + (lacos ? ' tipos' : '')}>
             {rels.map((r) => { const o = s.get(r.id); return o && (
               <div className="liga" key={(r.mine ? 'm' : 'o') + r.id + r.index}><button className="quem" onClick={() => s.open(o.id)}><Face e={o} /><b>{o.name}</b></button>
-                {r.mine ? <><Area label={`Por que se liga a ${o.name}`} hint="Qual é a ligação?" value={r.why} onChange={(why) => set({ links: swap(e.links, r.index, { ...e.links[r.index], why }) })} /><button className="x" aria-label={`Desligar de ${o.name}`} onClick={() => set({ links: cut(e.links, r.index) })}><Icone n="fechar" /></button></> : <span className="mute">{r.why}</span>}
+                {r.mine ? <>{lacos && <select className="input laco" aria-label={`Tipo de ligação com ${o.name}`} value={r.tipo ?? ''} onChange={(x) => set({ links: swap(e.links, r.index, { ...e.links[r.index], tipo: (x.target.value || undefined) as Laco | undefined }) })}><option value="">Ligação</option>{Object.entries(LACOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}<Area label={`Por que se liga a ${o.name}`} hint="Qual é a ligação?" value={r.why} onChange={(why) => set({ links: swap(e.links, r.index, { ...e.links[r.index], why }) })} /><button className="x" aria-label={`Desligar de ${o.name}`} onClick={() => set({ links: cut(e.links, r.index) })}><Icone n="fechar" /></button></> : <span className="mute">{r.tipo && <b>{LACOS[r.tipo]}. </b>}{r.why}</span>}
               </div>) })}
           </div>
           <Pick label="Ligar a alguma coisa" skip={[e.id]} create="personagem" onPick={(o) => s.change(e.id, (x) => ({ links: [...x.links, { to: o.id, why: '', who: [] }] }))} />
         </section>
         <section><h2>Do compêndio</h2><Refs refs={e.refs ?? []} onChange={(refs) => set({ refs })} /></section>
+        {!!e.log?.length && <section><h2>Anotações da mesa</h2>{e.log.map((a, i) => <div className="anotada" key={a.at + '-' + i}><small className="mute">{new Date(a.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small><Area label="Anotação" value={a.text} onChange={(text) => set({ log: swap(e.log!, i, { ...a, text }) })} /><button className="x" aria-label="Tirar anotação" onClick={() => set({ log: cut(e.log!, i) })}><Icone n="fechar" /></button></div>)}<button className="btn small" onClick={() => set({ body: (e.body.trim() ? e.body.trimEnd() + '\n\n' : '') + e.log!.map((a) => '- ' + a.text.replace(/\n+/g, ' ')).join('\n'), log: undefined })}>Passar tudo para “Como foi”</button></section>}
         <section><h2>{e.kind === 'sessao' ? 'Como foi' : 'Anotações'}</h2><Texto label="Anotações" self={e.id} hint={e.kind === 'sessao' ? 'Escreva o que aconteceu na sessão' : 'Escreva à vontade'} value={e.body} onChange={(body) => set({ body })} /></section>
         <footer className="fim">
           <label>Seção <select className="input" value={e.kind} onChange={(x) => s.move(e.id, x.target.value as Kind)}>{SECTIONS.map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}</select></label>
@@ -75,6 +81,13 @@ export function Item({ e }: { e: Entity }) {
   )
 }
 
+function Recap({ e }: { e: Entity }) {
+  const s = useStore()
+  const last = s.ents.filter((x) => x.kind === 'sessao' && x.id !== e.id && (x.number ?? 0) < (e.number ?? 0)).sort((a, b) => (b.number ?? 0) - (a.number ?? 0))[0]
+  const notes = last ? anteriormente(last) : ''
+  if (!last && !e.recap) return null
+  return <section><h2>Anteriormente…</h2><Texto label="Anteriormente" self={e.id} hint={`Escreva o que aconteceu${last ? ` em ${last.name}` : ''}`} value={e.recap ?? ''} onChange={(recap) => s.change(e.id, { recap: recap || undefined })} /><div className="chips">{!e.recap?.trim() && notes && <button className="btn small" onClick={() => s.change(e.id, { recap: notes })}><Icone n="nota" />Usar minhas notas de {last.name}</button>}{!!e.recap?.trim() && <><Mostrar small p={{ kind: 'texto', title: 'Anteriormente…', text: e.recap }} what="O resumo" /><span className="mute">Confira se não ficou nenhum segredo antes de mostrar.</span></>}</div></section>
+}
 function Cenas({ e }: { e: Entity }) {
   const s = useStore()
   const scenes = e.scenes ?? []
@@ -105,21 +118,30 @@ function Cenas({ e }: { e: Entity }) {
   )
 }
 
+/** Marcadores levam a lugares, pessoas ou outros mapas. Os secretos somem quando você esconde os segredos. */
 function Mapa({ e }: { e: Entity }) {
   const s = useStore()
   const [mark, setMark] = useState(false)
+  const [hide, setHide] = useState(false)
   const [sel, setSel] = useState<number>()
   const pins = e.pins ?? []
   const p = sel === undefined ? undefined : pins[sel]
+  const put = (n: Partial<Pin>) => s.change(e.id, { pins: swap(pins, sel!, { ...p!, ...n }) })
+  const inside = s.ents.filter((m) => m.kind === 'mapa' && m.id !== e.id && m.pins?.some((x) => x.to === e.id))
   if (!e.image) return <ImageDrop name={e.name} className="mapavazio" onImage={(image) => s.change(e.id, { image })}>Coloque a imagem do mapa: clique, arraste ou cole</ImageDrop>
   return (
     <div className="mapa">
-      <div className="tools"><button className="btn" aria-pressed={mark} onClick={() => setMark(!mark)}><Icone n="mapa" />{mark ? 'Clique no mapa para marcar' : 'Marcar um lugar'}</button><ImageDrop name={e.name} className="btn" onImage={(image) => s.change(e.id, { image })}>Trocar imagem</ImageDrop></div>
+      <div className="tools"><button className="btn" aria-pressed={mark} onClick={() => setMark(!mark)}><Icone n="mapa" />{mark ? 'Clique no mapa para marcar' : 'Marcar um ponto'}</button>{pins.some((x) => x.secret) && <button className="btn" aria-pressed={hide} onClick={() => { setHide(!hide); setSel(undefined) }}><Icone n="segredo" />{hide ? 'Mostrar segredos' : 'Esconder segredos'}</button>}<ImageDrop name={e.name} className="btn" onImage={(image) => s.change(e.id, { image })}>Trocar imagem</ImageDrop><Mostrar p={{ kind: 'imagem', image: e.image, pins: pins.filter((x) => !x.secret).map((x) => ({ x: x.x, y: x.y, label: s.get(x.to)?.name ?? x.label })) }} what={e.name} />{inside.map((m) => <button key={m.id} className="btn" onClick={() => s.open(m.id)}><Icone n="cima" />Fica em {m.name}</button>)}</div>
+      {p && sel !== undefined && <div className="pinform">{s.get(p.to) ? <><Chip e={s.get(p.to)!} onDrop={() => put({ to: undefined })} /><button className="btn small primary" onClick={() => s.open(p.to!)}>{s.get(p.to)!.kind === 'mapa' ? 'Entrar neste mapa' : 'Abrir página'}</button></> : <><input className="input" aria-label="Nome do marcador" value={p.label} onChange={(x) => put({ label: x.target.value })} /><Pick label="Ligar a um lugar" create="lugar" kinds={PONTOS} skip={[e.id]} onPick={(o) => put({ to: o.id, label: o.name })} /><Pick label="Abrir outro mapa" create="mapa" kinds={MAPAS} skip={[e.id]} onPick={(o) => put({ to: o.id, label: o.name })} /></>}<button className="btn small" aria-pressed={!!p.secret} onClick={() => put({ secret: p.secret ? undefined : true })}><Icone n="segredo" />{p.secret ? 'Só você vê' : 'Deixar secreto'}</button><button className="btn small perigo" onClick={() => { s.change(e.id, { pins: cut(pins, sel) }); setSel(undefined) }}><Icone n="excluir" />Tirar marcador</button></div>}
       <div className={'folha' + (mark ? ' mira' : '')} onClick={(x) => { if (!mark) return; const r = x.currentTarget.getBoundingClientRect(); s.change(e.id, { pins: [...pins, { x: ((x.clientX - r.left) / r.width) * 100, y: ((x.clientY - r.top) / r.height) * 100, label: 'Novo marcador' }] }); setSel(pins.length); setMark(false) }}>
         <img src={img(s.world.id, e.image)} alt={e.name} />
-        {pins.map((q, i) => <button key={i} className={'pino' + (i === sel ? ' on' : '')} style={{ left: q.x + '%', top: q.y + '%' }} onClick={(x) => { x.stopPropagation(); setSel(i === sel ? undefined : i) }}><span>{s.get(q.to)?.name ?? q.label}</span></button>)}
+        {pins.map((q, i) => { const o = s.get(q.to); const side = (q.x > 60 ? ' esq' : '') + (q.y > 60 ? ' alto' : ''); return hide && q.secret ? null : (
+          <button key={i} className={`pino${i === sel ? ' on' : ''}${q.secret ? ' oculto' : ''}${o?.kind === 'mapa' ? ' submapa' : ''}`} style={{ left: q.x + '%', top: q.y + '%' }} aria-label={o?.name ?? q.label} onClick={(x) => { x.stopPropagation(); setSel(i === sel ? undefined : i) }} onDoubleClick={() => o && s.open(o.id)}>
+            <span className={'dica' + side}>{o?.image && <Face e={o} />}<b>{o?.name ?? q.label}</b>{o && brief(o) && <small>{brief(o)}</small>}{q.secret && <small><Icone n="segredo" /> Só você</small>}</span>
+          </button>) })}
       </div>
-      {p && sel !== undefined && <div className="pinform">{s.get(p.to) ? <Chip e={s.get(p.to)!} onDrop={() => s.change(e.id, { pins: swap(pins, sel, { ...p, to: undefined }) })} /> : <><input className="input" aria-label="Nome do marcador" value={p.label} onChange={(x) => s.change(e.id, { pins: swap(pins, sel, { ...p, label: x.target.value }) })} /><Pick label="Ligar a um lugar" create="lugar" skip={[e.id]} onPick={(o) => s.change(e.id, { pins: swap(pins, sel, { ...p, to: o.id, label: o.name }) })} /></>}<button className="btn small perigo" onClick={() => { s.change(e.id, { pins: cut(pins, sel) }); setSel(undefined) }}><Icone n="excluir" />Tirar marcador</button></div>}
     </div>
   )
 }
+const PONTOS: Kind[] = ['lugar', 'personagem', 'faccao', 'historia', 'sessao']
+const MAPAS: Kind[] = ['mapa']

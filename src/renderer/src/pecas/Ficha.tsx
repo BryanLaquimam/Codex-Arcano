@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { acharFichas, type Ficha } from '@shared/compendio'
 import { sectionOf } from '@shared/modelo'
 import { useComp } from '../acervo'
-import { formAberto, useStore } from '../estado'
+import { useStore } from '../estado'
 import { Icone } from './Icone'
-import { Confirm, Face, Modal } from './pecas'
+import { Face, Modal, useSair } from './pecas'
 import { Rich } from './Texto'
 
 const swap = <T,>(l: T[], i: number, v: T) => l.map((x, k) => (k === i ? v : x))
@@ -25,13 +25,10 @@ export function FichaForm({ start, title, onClose, onSaved }: { start: Ficha; ti
   const c = useComp()
   const seed = useMemo(() => { const want = start.fields.length ? [] : c.acervo.cats.find((x) => x.id === start.cat)?.fields ?? []; return { ...start, fields: [...start.fields, ...want.filter((l) => !start.fields.some((f) => f.label === l)).map((label) => ({ label, value: '' }))] } }, [start, c.acervo.cats])
   const [f, setF] = useState(seed)
-  const [ask, setAsk] = useState(false)
   const [busy, setBusy] = useState(false)
   const [extra, setExtra] = useState('')
   const set = (p: Partial<Ficha>) => setF((x) => ({ ...x, ...p }))
-  const dirty = JSON.stringify(f) !== JSON.stringify(seed)
-  useEffect(() => { formAberto.current = dirty; return () => { formAberto.current = false } }, [dirty])
-  const leave = () => (dirty ? setAsk(true) : onClose())
+  const [leave, asking] = useSair(JSON.stringify(f) !== JSON.stringify(seed), onClose)
   const setCat = (cat: string) => { const want = start.fields.length ? [] : c.acervo.cats.find((x) => x.id === cat)?.fields ?? []; set({ cat, fields: [...f.fields.filter((x) => x.value.trim()), ...want.filter((l) => !f.fields.some((x) => x.label === l && x.value.trim())).map((label) => ({ label, value: '' }))] }) }
   const save = async () => {
     if (!f.name.trim() || busy) return
@@ -50,7 +47,7 @@ export function FichaForm({ start, title, onClose, onSaved }: { start: Ficha; ti
         <div className="duo"><label>De onde veio<input className="input" value={f.source} onChange={(e) => set({ source: e.target.value })} /></label><label>Página<input className="input" type="number" min={1} value={f.page ?? ''} onChange={(e) => set({ page: Number(e.target.value) || undefined })} /></label></div>
         <footer><button type="button" className="btn" onClick={leave}>Cancelar</button><button className="btn primary" disabled={!f.name.trim() || busy}><Icone n="feito" />Salvar</button></footer>
       </form>
-      {ask && <Confirm title="Sair sem salvar?" text="O que você mudou nesta ficha se perde." ok="Não salvar" onYes={onClose} onClose={() => setAsk(false)} />}
+      {asking}
     </Modal>
   )
 }

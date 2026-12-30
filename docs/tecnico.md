@@ -94,6 +94,14 @@ Fica em `<mundo>/compendio/`: `compendio.json` (categorias, livros e créditos),
 - O PDF é desenhado pelo `pdfjs-dist`. As tabelas de letras vão para `out/renderer/pdf` na montagem e chegam pelo canal `pdf:dado`. O WebAssembly fica desligado por causa da CSP.
 - A tela só lê o compêndio quando alguém abre uma página que precisa dele.
 
+## Tela dos jogadores
+
+É outra janela (`jogadores.html`), com um preload próprio que só recebe. Ela não alcança os canais do mundo. `vMostra` monta de novo cada pedido, campo por campo, então nada além do que é mostrado chega lá.
+
+## Tempo, pistas e cartas
+
+O calendário, os acontecimentos, as ameaças, os mistérios, as cartas e as posições do quadro de relações ficam em `mundo.json`. As contas de datas estão em `shared/tempo.ts` e usam um número corrido de dias, que vale também para anos negativos.
+
 ## Proteções
 
 O aplicativo não usa JWT nem login porque não há servidor para acessar: nenhuma porta fica aberta. O risco real é um conteúdo estranho, como uma imagem ou um texto colado, tentar sair da tela. As travas são estas:

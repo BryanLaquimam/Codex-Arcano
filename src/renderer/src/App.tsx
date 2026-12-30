@@ -3,6 +3,13 @@ import { sectionOf, SECTIONS, type Entity, type World } from '@shared/modelo'
 import { acharFichas } from '@shared/compendio'
 import { CompStore, useComp } from './acervo'
 import { Compendio, PaginaFicha } from './telas/Compendio'
+import { Geradores } from './telas/Geradores'
+import { Quadro } from './telas/Quadro'
+import { Calendar } from './telas/Tempo'
+import { Entregas } from './telas/Entregas'
+import { Pistas } from './telas/Pistas'
+import { Anotar } from './pecas/Anotar'
+import { TelaDosJogadores } from './mostrar'
 import { Livro } from './telas/Livro'
 import { flushNow, formAberto, img, mayLeave, plain, saveWorldNow, saveWorldSoon, useStore, WorldStore } from './estado'
 import { Area, Face, ImageDrop, Modal, search } from './pecas/pecas'
@@ -10,7 +17,8 @@ import { Icone } from './pecas/Icone'
 import type { Nome } from './icones'
 import { Janela } from './pecas/Janela'
 import { useVivo, Vivo } from './pecas/Vivo'
-import { colorVars, Mundos, remember, ThemePick } from './telas/Mundos'
+import { Mundos, remember, ThemePick } from './telas/Mundos'
+import { colorVars } from './temas/cor'
 import { Card, Lista } from './telas/Lista'
 import { Item } from './telas/Item'
 import { Mesa } from './telas/Mesa'
@@ -41,9 +49,11 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
   const s = useStore()
   const { route: r, world } = s
   const [find, setFind] = useState(false)
+  const [note, setNote] = useState(false)
+  const [tv, setTv] = useState(false)
   const [look, setLook] = useState(false)
   const [alive, setAlive] = useVivo()
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setFind(true) } if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (s.draft) s.saveDraft() } if (e.altKey && e.key === 'ArrowLeft') s.back?.() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [s])
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setFind(true) } if (e.ctrlKey && e.key.toLowerCase() === 'j') { e.preventDefault(); if (!document.querySelector('dialog[open]')) setNote(true) } if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (s.draft) s.saveDraft() } if (e.altKey && e.key === 'ArrowLeft') s.back?.() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [s])
   const e = s.get(r.id)
   const kind = r.view === 'lista' ? r.kind : r.view === 'item' ? e?.kind : r.view === 'mesa' ? 'sessao' : undefined
   const count = useMemo(() => { const m: Record<string, number> = {}; s.ents.forEach((x) => (m[x.kind] = (m[x.kind] ?? 0) + 1)); return m }, [s.ents])
@@ -57,20 +67,27 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
         <nav aria-label="Seções">
           {nav('Início', 'inicio', r.view === 'inicio', () => s.go({ view: 'inicio' }))}
           {SECTIONS.map((x) => nav(x.label, x.icon, kind === x.kind, () => s.go({ view: 'lista', kind: x.kind }), count[x.kind] ?? 0))}
+          {nav('Relações', 'alianca', r.view === 'relacoes', () => s.go({ view: 'relacoes' }))}
+          {nav('Calendário', 'calendario', r.view === 'calendario', () => s.go({ view: 'calendario' }))}
+          {nav('Pistas', 'duvida', r.view === 'pistas', () => s.go({ view: 'pistas' }))}
+          {nav('Cartas', 'pergaminho', r.view === 'entregas', () => s.go({ view: 'entregas' }))}
           {nav('Compêndio', 'compendio', ['compendio', 'ficha', 'livro'].includes(r.view), () => s.go({ view: 'compendio' }))}
+          {nav('Geradores', 'brilho', r.view === 'geradores', () => s.go({ view: 'geradores' }))}
           {nav('Mapa da lore', 'lore', r.view === 'lore', () => s.go({ view: 'lore' }))}
         </nav>
-        <div className="pe"><button onClick={() => setFind(true)}><span><Icone n="procurar" />Procurar</span> <kbd>Ctrl K</kbd></button><button onClick={() => setLook(true)}><span><Icone n="aparencia" />Aparência</span></button><button onClick={() => void onLeave()}><span><Icone n="mundo" />Trocar de mundo</span></button></div>
+        <div className="pe"><button title="Anotar" onClick={() => setNote(true)}><span><Icone n="nota" /><em>Anotar</em></span> <kbd>Ctrl J</kbd></button><button title="Tela dos jogadores" onClick={() => setTv(true)}><span><Icone n="jogadores" /><em>Tela dos jogadores</em></span></button><button title="Procurar" onClick={() => setFind(true)}><span><Icone n="procurar" /><em>Procurar</em></span> <kbd>Ctrl K</kbd></button><button title="Aparência" onClick={() => setLook(true)}><span><Icone n="aparencia" /><em>Aparência</em></span></button><button title="Trocar de mundo" onClick={() => void onLeave()}><span><Icone n="mundo" /><em>Trocar de mundo</em></span></button></div>
       </aside>
       <Vivo on={alive} />
       <main className="main">
         <div className="barra">{s.back ? <button className="btn small" onClick={s.back}><Icone n="voltar" />Voltar</button> : <span />}{s.draft && s.draft === r.id ? <span className="rascunho"><span>Ainda não salvo</span><button className="btn small" onClick={() => void s.remove(s.draft!)}><Icone n="fechar" />Descartar</button><button className="btn small primary" onClick={s.saveDraft}><Icone n="feito" />Salvar</button></span> : <span className={'salvo ' + s.status}>{s.status === 'erro' ? <button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button> : s.status === 'salvando' ? 'Salvando…' : 'Tudo salvo'}</span>}</div>
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
-          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && <Lista kind={r.kind} />}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
+          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && <Lista kind={r.kind} />}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas />}{r.view === 'entregas' && <Entregas />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
           {r.view === 'item' && (e ? <Item e={e} /> : <p className="mute">Isso não existe mais.</p>)}{r.view === 'mesa' && e && <Mesa e={e} />}
         </div>
       </main>
       {s.asking && <Rascunho name={s.get(s.draft ?? '')?.name ?? ''} {...s.asking} />}
+      {note && <Anotar onClose={() => setNote(false)} />}
+      {tv && <TelaDosJogadores onClose={() => setTv(false)} />}
       {find && <Busca onClose={() => setFind(false)} />}
       {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label></Modal>}
     </div>

@@ -75,6 +75,12 @@ No modo mesa e no painel do mapa da lore, o que a mesa não sabe fica coberto at
 5. Abra a cena para escrever o roteiro.
 6. Adicione **objetivos** do grupo ou de um jogador.
 
+## Anotar e lembrar
+
+Durante o jogo, aperte **Ctrl+J** em qualquer lugar, escreva e aperte Enter. A anotação vai para a sessão que está sendo jogada.
+
+Na sessão seguinte, **Anteriormente…** monta um começo de resumo com o que você escreveu e marcou na anterior. Edite, leia em voz alta ou mostre aos jogadores. Confira antes: suas anotações podem ter segredos.
+
 ## Jogar com o modo mesa
 
 <img src="fotos/mesa.webp" width="760" alt="Modo mesa">
@@ -88,6 +94,34 @@ Clique em **Abrir na mesa**.
 - Fechar o aplicativo pausa o relógio. Depois é só clicar em **Continuar**.
 
 Quando a sessão acabar, marque **Já jogada** e conte o que aconteceu em **Como foi**.
+
+## Relações
+
+O quadro mostra quem é aliado, inimigo, da família, quem deve e quem trabalha para quem. Arraste as pessoas para arrumar, use a roda do mouse para aproximar e clique em alguém para mudar as ligações dele.
+
+As linhas tracejadas são as que a mesa ainda não sabe. **Só o que a mesa sabe** esconde essas.
+
+## Calendário
+
+Monte os meses, os dias da semana, as luas e as estações do seu mundo. Depois:
+
+- **Mês:** mostra a data de hoje no mundo, a fase das luas e o que aconteceu em cada dia. **Passar um dia** e **Passar uma semana** fazem o tempo andar.
+- **Linha do tempo:** tudo o que aconteceu, em ordem. O que você não marcar como **Os jogadores sabem** fica só com você.
+- **Ameaças:** o relógio do vilão. Escreva o que ele faz em cada passo se ninguém impedir, e avance quando for a hora.
+
+## Pistas e segredos
+
+Cada mistério é uma pergunta com pistas. Marque as que o grupo já achou. O aplicativo avisa quando um mistério só tem uma pista, porque se ela passar batida a história trava.
+
+Em **O que a mesa não sabe** ficam todos os fatos secretos do mundo, para você decidir quando contar.
+
+## Cartas e cartazes
+
+Escreva uma carta, um bilhete, um cartaz ou uma página de jornal. Dá para mostrar na tela dos jogadores ou imprimir.
+
+## Tela dos jogadores
+
+É uma segunda janela para a TV, outro monitor ou a transmissão. Ela só mostra o que você mandar com o botão **Mostrar aos jogadores**, que aparece em imagens, mapas, cartas, no calendário e no resumo da sessão. Marcadores secretos do mapa não vão junto. Clique nela e aperte F11 para ocupar a tela toda, e Esc para sair.
 
 ## Compêndio
 
@@ -108,6 +142,12 @@ Para ligar uma ficha a um personagem, lugar ou sessão, use **Do compêndio** na
 
 O que você traz fica só no seu computador.
 
+## Geradores
+
+- **Nomes:** inventados na hora. Se o mundo já tem vários nomes, dá para gerar outros com o mesmo som.
+- **Suas tabelas:** cada ficha da categoria **Tabelas para sortear** vira uma tabela. Escreva uma opção por linha. Para dar mais chance a uma, comece com a faixa: `1-3 Chuva`.
+- **Encontros e tesouros:** sorteia criaturas, itens ou qualquer categoria do compêndio, com os filtros que você escolher. Dá para guardar o resultado numa sessão.
+
 ## Mapa da lore
 
 <img src="fotos/lore.webp" width="760" alt="Mapa da lore">
@@ -121,7 +161,9 @@ Está vazio? Crie histórias e marque **De um jogador** nos personagens.
 
 ## Mapas
 
-Coloque a imagem, clique em **Marcar um lugar** e depois no ponto do mapa. O marcador pode levar direto à página de um lugar.
+Coloque a imagem, clique em **Marcar um lugar** e depois no ponto do mapa. O marcador pode levar a um lugar, a uma pessoa ou a **outro mapa**: assim a cidade abre a partir do mapa do continente. Pare o mouse em cima para ver um resumo, e dê dois cliques para abrir.
+
+Em **Deixar secreto**, o marcador fica só para você. O botão **Esconder segredos** tira todos da tela antes de mostrar o mapa a alguém.
 
 ## Trilha sonora
 

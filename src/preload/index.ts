@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Acervo, Categoria, Ficha, Livro } from '../shared/compendio'
 import type { SrdId, SrdKind } from '../shared/importar'
+import type { Mostra } from '../shared/mostrar'
 import type { Paginas } from '../shared/livro'
 import type { Entity, Kind, World } from '../shared/modelo'
 
@@ -33,6 +34,9 @@ const api = {
   setBook: (w: string, b: Livro) => call<void>('livro:mudar', w, b),
   dropBook: (w: string, id: string) => call<void>('livro:tirar', w, id),
   pdfData: (kind: string, name: string) => call<Uint8Array<ArrayBuffer>>('pdf:dado', kind, name),
+  showPlayers: (m: Mostra) => call<void>('jogadores:abrir', m),
+  closePlayers: () => call<void>('jogadores:fechar'),
+  onPlayers: (cb: (open: boolean) => void) => { ipcRenderer.on('jogadores:aberta', (_, on: boolean) => cb(on)) },
   openUrl: (url: string) => call<void>('link:abrir', url),
   windowColors: (color: string, symbols: string) => call<void>('janela:cor', color, symbols),
   version: () => call<string>('app:versao'),

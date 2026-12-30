@@ -1,6 +1,8 @@
 import type { Categoria, Ficha, Livro } from './compendio'
 import type { Linha, Paginas } from './livro'
-import { isKind, SECTIONS, type Entity, type World } from './modelo'
+import type { Mostra } from './mostrar'
+import { PAPEIS, type Ameaca, type Calendario, type Data, type Entrega, type Evento, type Misterio, type Papel } from './tempo'
+import { isKind, LACOS, SECTIONS, type Laco, type Entity, type World } from './modelo'
 
 /**
  * Confere tudo o que a tela manda para o sistema. A tela é tratada como não confiável:
@@ -29,6 +31,25 @@ const who = (v: unknown) => (v === 'mesa' ? ('mesa' as const) : list(v, 'quem sa
 const name = (v: unknown) => text(v, 'nome', 300)
 const drop = <T extends object>(o: T): T => { for (const k of Object.keys(o) as (keyof T)[]) if (o[k] === undefined) delete o[k]; return o }
 
+const int = (v: unknown, w: string, min: number, max: number): number => { const n = num(v, w); return Number.isInteger(n) && n >= min && n <= max ? n : bad(w) }
+const date = (v: unknown): Data => { const o = obj(v, 'data'); return { y: int(o.y, 'ano', -100_000, 100_000), m: int(o.m, 'mês', 0, 59), d: int(o.d, 'dia', 1, 500) } }
+const cor = (v: unknown) => (/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : bad('cor'))
+export function vCalendar(v: unknown): Calendario {
+  const o = obj(v, 'calendário')
+  const months = list(o.months, 'meses', (m) => { const x = obj(m, 'mês'); return { name: name(x.name), days: int(x.days, 'dias do mês', 1, 400) } })
+  if (!months.length || months.length > 60) bad('meses')
+  return drop<Calendario>({
+    era: name(o.era), months, weekdays: list(o.weekdays, 'dias da semana', name).slice(0, 30), first: int(o.first, 'dia da semana', 0, 30),
+    moons: list(o.moons, 'luas', (l) => { const x = obj(l, 'lua'); const cycle = num(x.cycle, 'ciclo da lua'); return { name: name(x.name), cycle: cycle >= 1 && cycle <= 5000 ? cycle : bad('ciclo da lua'), shift: num(x.shift, 'lua'), color: cor(x.color) } }),
+    seasons: list(o.seasons, 'estações', (s) => { const x = obj(s, 'estação'); return { name: name(x.name), m: int(x.m, 'estação', 0, months.length - 1), d: int(x.d, 'estação', 1, 401) } }),
+    leap: opt(o.leap, (l) => { const x = obj(l, 'ano bissexto'); return { every: int(x.every, 'ano bissexto', 2, 1000), m: int(x.m, 'ano bissexto', 0, months.length - 1) } }), today: date(o.today)
+  })
+}
+const evento = (v: unknown): Evento => { const o = obj(v, 'acontecimento'); return drop({ id: vId(o.id), date: date(o.date), title: name(o.title), text: text(o.text, 'acontecimento'), known: opt(o.known, bool), yearly: opt(o.yearly, bool), to: opt(o.to, vId) }) }
+const ameaca = (v: unknown): Ameaca => { const o = obj(v, 'ameaça'); const steps = list(o.steps, 'passos', (x) => text(x, 'passo', 5000)); return drop({ id: vId(o.id), name: name(o.name), steps, done: int(o.done, 'passo', 0, steps.length), to: opt(o.to, vId) }) }
+const misterio = (v: unknown): Misterio => { const o = obj(v, 'mistério'); return drop({ id: vId(o.id), title: name(o.title), truth: text(o.truth, 'mistério'), done: opt(o.done, bool), clues: list(o.clues, 'pistas', (c) => { const x = obj(c, 'pista'); return drop({ id: vId(x.id), text: text(x.text, 'pista', 20_000), to: opt(x.to, vId), found: opt(x.found, bool) }) }) }) }
+const entrega = (v: unknown): Entrega => { const o = obj(v, 'carta'); return drop({ id: vId(o.id), paper: Object.hasOwn(PAPEIS, String(o.paper)) ? (o.paper as Papel) : bad('papel'), title: name(o.title), text: text(o.text, 'carta'), sign: name(o.sign), image: opt(o.image, vImage) }) }
+
 export function vWorldNew(v: unknown): Omit<World, 'id' | 'created'> {
   const o = obj(v, 'mundo')
   if (!name(o.name).trim()) bad('o mundo precisa de um nome')
@@ -36,7 +57,12 @@ export function vWorldNew(v: unknown): Omit<World, 'id' | 'created'> {
 }
 export function vWorld(v: unknown): World {
   const o = obj(v, 'mundo')
-  return { ...vWorldNew(o), id: vId(o.id), created: num(o.created, 'data') }
+  return drop({
+    ...vWorldNew(o), id: vId(o.id), created: num(o.created, 'data'),
+    calendar: opt(o.calendar, vCalendar), events: opt(o.events, (l) => list(l, 'acontecimentos', evento)), threats: opt(o.threats, (l) => list(l, 'ameaças', ameaca)),
+    mysteries: opt(o.mysteries, (l) => list(l, 'mistérios', misterio)), handouts: opt(o.handouts, (l) => list(l, 'cartas', entrega)),
+    board: opt(o.board, (b) => Object.fromEntries(list(Object.entries(obj(b, 'quadro')), 'quadro', (e) => { const [k, p] = e as [string, unknown]; return [vId(k), Array.isArray(p) && p.length === 2 ? [num(p[0], 'quadro'), num(p[1], 'quadro')] : bad('quadro')] as [string, [number, number]] })))
+  })
 }
 
 export function vEntity(v: unknown): Entity {
@@ -46,13 +72,15 @@ export function vEntity(v: unknown): Entity {
     tags: list(o.tags, 'etiquetas', name), pj: opt(o.pj, bool),
     fields: list(o.fields, 'campos', (f) => { const x = obj(f, 'campo'); return { label: name(x.label), value: text(x.value, 'campo') } }),
     facts: list(o.facts, 'fatos', (f) => { const x = obj(f, 'fato'); return { text: text(x.text, 'fato'), who: who(x.who) } }),
-    links: list(o.links, 'ligações', (l) => { const x = obj(l, 'ligação'); return { to: vId(x.to), why: text(x.why, 'ligação', 5000), who: who(x.who) } }),
+    links: list(o.links, 'ligações', (l) => { const x = obj(l, 'ligação'); return drop({ to: vId(x.to), why: text(x.why, 'ligação', 5000), who: who(x.who), tipo: opt(x.tipo, (t) => (Object.hasOwn(LACOS, String(t)) ? (t as Laco) : bad('ligação'))) }) }),
     refs: opt(o.refs, (r) => list(r, 'compêndio', (x) => { const s = text(x, 'compêndio', 200); return /^([a-z0-9-]+\/[a-z0-9-]+|livro:[a-z0-9-]+:\d+)$/.test(s) ? s : bad('compêndio') })),
     body: text(o.body, 'texto'), updated: num(o.updated, 'data'), number: opt(o.number, (n) => num(n, 'número')), done: opt(o.done, bool),
     scenes: opt(o.scenes, (s) => list(s, 'cenas', (c) => { const x = obj(c, 'cena'); return drop({ id: vId(x.id), title: name(x.title), minutes: opt(x.minutes, (n) => num(n, 'minutos')), notes: text(x.notes, 'cena'), cast: list(x.cast, 'elenco', vId), music: list(x.music, 'músicas', vId), done: opt(x.done, bool) }) })),
     goals: opt(o.goals, (s) => list(s, 'objetivos', (g) => { const x = obj(g, 'objetivo'); return drop({ text: text(x.text, 'objetivo', 2000), detail: opt(x.detail, (d) => text(d, 'objetivo')), pj: opt(x.pj, vId), done: opt(x.done, bool) }) })),
     play: opt(o.play, (p) => { const x = obj(p, 'relógio'); return drop({ scene: opt(x.scene, vId), elapsedMs: num(x.elapsedMs, 'relógio'), since: opt(x.since, (n) => num(n, 'relógio')), target: num(x.target, 'relógio') }) }),
-    pins: opt(o.pins, (s) => list(s, 'marcadores', (p) => { const x = obj(p, 'marcador'); return drop({ x: num(x.x, 'posição'), y: num(x.y, 'posição'), to: opt(x.to, vId), label: name(x.label) }) })),
+    pins: opt(o.pins, (s) => list(s, 'marcadores', (p) => { const x = obj(p, 'marcador'); return drop({ x: num(x.x, 'posição'), y: num(x.y, 'posição'), to: opt(x.to, vId), label: name(x.label), secret: opt(x.secret, bool) }) })),
+    recap: opt(o.recap, (r) => text(r, 'resumo')),
+    log: opt(o.log, (l) => list(l, 'anotações', (a) => { const x = obj(a, 'anotação'); return drop({ at: num(x.at, 'hora'), text: text(x.text, 'anotação', 20_000), scene: opt(x.scene, vId) }) })),
     url: opt(o.url, (u) => (u === '' ? '' : text(u, 'endereço', 2000)))
   })
 }
@@ -76,6 +104,14 @@ export function vBook(v: unknown): Livro {
   return drop<Livro>({ id: vId(o.id), name: name(o.name), pages: num(o.pages, 'páginas'), last: opt(o.last, (n) => num(n, 'página')), marks: list(o.marks, 'marcadores', (m) => { const x = obj(m, 'marcador'); return { page: num(x.page, 'página'), note: name(x.note) } }) })
 }
 export const vPages = (v: unknown): Paginas => list(v, 'páginas', (p) => list(p, 'linhas', (l) => (Array.isArray(l) && l.length === 4 ? ([text(l[0], 'linha', 20_000), num(l[1], 'linha'), text(l[2], 'linha', 200), l[3] ? 1 : 0] as Linha) : bad('linha'))))
+export function vMostra(v: unknown): Mostra {
+  const o = obj(v, 'tela dos jogadores')
+  const base = { theme: vId(o.theme), color: cor(o.color) }
+  if (o.kind === 'imagem') return drop({ ...base, kind: 'imagem' as const, world: vId(o.world), image: vImage(o.image), title: opt(o.title, name), pins: opt(o.pins, (l) => list(l, 'marcadores', (p) => { const x = obj(p, 'marcador'); return { x: num(x.x, 'posição'), y: num(x.y, 'posição'), label: name(x.label) } })) })
+  if (o.kind === 'papel') return { ...base, kind: 'papel', world: vId(o.world), paper: entrega(o.paper) }
+  if (o.kind === 'texto') return { ...base, kind: 'texto', title: name(o.title), text: text(o.text, 'texto', 200_000) }
+  return { ...base, kind: 'nada' }
+}
 /** Confere o começo do arquivo: só passa imagem de verdade (nada de SVG, que pode ter código) */
 export function imageExt(b: Uint8Array): string | null {
   const s = (from: number, n: number) => String.fromCharCode(...b.slice(from, from + n))

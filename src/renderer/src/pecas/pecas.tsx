@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fold, sectionOf, toggleWho, type Entity, type Kind, type Who } from '@shared/modelo'
-import { useStore } from '../estado'
+import { formAberto, useStore } from '../estado'
 import { Foto } from './Foto'
 import { Icone } from './Icone'
 
@@ -30,6 +30,12 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
       {children}
     </dialog>
   )
+}
+/** Sair de um formulário com mudanças pergunta antes */
+export function useSair(dirty: boolean, onClose: () => void): [() => void, ReactNode] {
+  const [ask, setAsk] = useState(false)
+  useEffect(() => { formAberto.current = dirty; return () => { formAberto.current = false } }, [dirty])
+  return [() => (dirty ? setAsk(true) : onClose()), ask && <Confirm title="Sair sem salvar?" text="O que você mudou aqui se perde." ok="Não salvar" onYes={onClose} onClose={() => setAsk(false)} />]
 }
 export function Confirm({ title, text, ok, onYes, onClose }: { title: string; text: string; ok: string; onYes: () => void; onClose: () => void }) {
   return <Modal title={title} onClose={onClose}><p>{text}</p><footer><button className="btn" autoFocus onClick={onClose}>Cancelar</button><button className="btn danger" onClick={() => { onClose(); onYes() }}><Icone n="excluir" />{ok}</button></footer></Modal>

@@ -1,4 +1,5 @@
 import YAML from 'yaml'
+import type { Ameaca, Anotada, Calendario, Entrega, Evento, Misterio } from './tempo'
 
 /** O que existe num mundo. Cada coisa é um arquivo próprio, escrito só pelo aplicativo. */
 export type Kind = 'personagem' | 'lugar' | 'faccao' | 'historia' | 'sessao' | 'mapa' | 'musica' | 'nota'
@@ -8,10 +9,13 @@ export type Who = 'mesa' | string[]
 
 export interface Field { label: string; value: string }
 export interface Fact { text: string; who: Who }
-export interface Link { to: string; why: string; who: Who }
+export interface Link { to: string; why: string; who: Who; tipo?: Laco }
+/** Que tipo de ligação é, para o quadro de relações */
+export type Laco = 'aliado' | 'inimigo' | 'familia' | 'amor' | 'divida' | 'serve' | 'segredo'
+export const LACOS: Record<Laco, string> = { aliado: 'Aliados', inimigo: 'Inimigos', familia: 'Família', amor: 'Amor', divida: 'Dívida', serve: 'Trabalha para', segredo: 'Segredo' }
 export interface Scene { id: string; title: string; minutes?: number; notes: string; cast: string[]; music: string[]; done?: boolean }
 export interface Goal { text: string; detail?: string; pj?: string; done?: boolean }
-export interface Pin { x: number; y: number; to?: string; label: string }
+export interface Pin { x: number; y: number; to?: string; label: string; secret?: boolean }
 export interface Play { scene?: string; elapsedMs: number; since?: number; target: number }
 
 export interface Entity {
@@ -35,6 +39,10 @@ export interface Entity {
   scenes?: Scene[]
   goals?: Goal[]
   play?: Play
+  /** Anotações rápidas feitas durante o jogo */
+  log?: Anotada[]
+  /** "Anteriormente...", para ler no começo da sessão */
+  recap?: string
   /** Mapa */
   pins?: Pin[]
   /** Música */
@@ -50,6 +58,13 @@ export interface World {
   color: string
   cover?: string
   created: number
+  /** Onde cada um ficou no quadro de relações */
+  board?: Record<string, [number, number]>
+  calendar?: Calendario
+  events?: Evento[]
+  threats?: Ameaca[]
+  mysteries?: Misterio[]
+  handouts?: Entrega[]
 }
 
 export interface Section { kind: Kind; label: string; one: string; add: string; icon: Kind; fields: { label: string; hint: string }[] }
@@ -116,7 +131,7 @@ export function fromFile(text: string): Entity {
     tags: arr<string>(d.tags).map(str),
     fields: arr<Field>(d.fields).map((f) => ({ label: str(f.label), value: str(f.value) })),
     facts: arr<Fact>(d.facts).map((f) => ({ text: str(f.text), who: who(f.who) })),
-    links: arr<Link>(d.links).map((l) => ({ to: str(l.to), why: str(l.why), who: who(l.who) })),
+    links: arr<Link>(d.links).map((l) => ({ to: str(l.to), why: str(l.why), who: who(l.who), ...(l.tipo && Object.hasOwn(LACOS, l.tipo) ? { tipo: l.tipo } : {}) })),
     body: m[2],
     updated: Number(d.updated) || 0,
     ...(d.kind === 'sessao' ? { goals: arr<Goal>(d.goals), scenes: arr<Scene>(d.scenes).map((s) => ({ ...s, notes: str(s.notes), cast: arr<string>(s.cast), music: arr<string>(s.music) })) } : {}),
@@ -131,11 +146,11 @@ export function toggleWho(w: Who, pj: string, all: string[]): Who {
   return all.length > 1 && all.every((x) => next.includes(x)) ? 'mesa' : next
 }
 
-export interface Rel { id: string; why: string; who: Who; mine: boolean; index: number }
+export interface Rel { id: string; why: string; who: Who; mine: boolean; index: number; tipo?: Laco }
 /** Ligações dos dois lados: as que ele aponta e as que apontam para ele */
 export function relsOf(e: Entity, all: Entity[]): Rel[] {
-  const out = e.links.map((l, index): Rel => ({ id: l.to, why: l.why, who: l.who, mine: true, index }))
-  for (const o of all) if (o.id !== e.id) o.links.forEach((l, index) => l.to === e.id && out.push({ id: o.id, why: l.why, who: l.who, mine: false, index }))
+  const out = e.links.map((l, index): Rel => ({ id: l.to, why: l.why, who: l.who, mine: true, index, tipo: l.tipo }))
+  for (const o of all) if (o.id !== e.id) o.links.forEach((l, index) => l.to === e.id && out.push({ id: o.id, why: l.why, who: l.who, mine: false, index, tipo: l.tipo }))
   return out
 }
 

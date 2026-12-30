@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, ipcMain, net, protocol, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
 import { spawn } from 'child_process'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { promises as fs } from 'fs'
@@ -7,8 +7,9 @@ import { pathToFileURL } from 'url'
 import { download, look, type Update } from './atualizar'
 import { Compendio } from './acervo'
 import { Biblioteca } from './biblioteca'
+import type { Mostra } from '@shared/mostrar'
 import { SRD, SRD_KINDS, type SrdId, type SrdKind } from '@shared/importar'
-import { imageExt, vBook, vCats, vEntity, vFicha, vFichas, vIds, vPages, vId, vImage, vKind, vUrl, vWorld, vWorldNew } from '@shared/validar'
+import { imageExt, vBook, vCats, vEntity, vMostra, vFicha, vFichas, vIds, vPages, vId, vImage, vKind, vUrl, vWorld, vWorldNew } from '@shared/validar'
 
 // Sem servidor e sem porta aberta: a tela só fala com o sistema por estes canais, dentro deste processo.
 protocol.registerSchemesAsPrivileged([{ scheme: 'mundo', privileges: { standard: true, secure: true } }])
@@ -54,6 +55,29 @@ async function install(): Promise<void> {
     setTimeout(() => win?.close(), 800)
   } catch (e) { updating = false; throw e }
 }
+
+/** Tela dos jogadores: outra janela, que só recebe o que o mestre manda. Não tem acesso aos canais do mundo. */
+let jog: BrowserWindow | null = null
+let showing: Mostra | null = null
+function players(m: Mostra): void {
+  showing = m
+  if (jog) { jog.webContents.send('jogadores:mostrar', m); return }
+  const mine = win && screen.getDisplayMatching(win.getBounds())
+  const other = screen.getAllDisplays().find((d) => d.id !== mine?.id)
+  const area = (other ?? mine ?? screen.getPrimaryDisplay()).workArea
+  const [width, height] = [Math.round(area.width * 0.7), Math.round(area.height * 0.7)]
+  const w = new BrowserWindow({ x: area.x + Math.round((area.width - width) / 2), y: area.y + Math.round((area.height - height) / 2), width, height, show: false, backgroundColor: '#07080a', autoHideMenuBar: true, title: 'Codex Arcano: tela dos jogadores', icon: join(__dirname, '../../build/icon.png'), webPreferences: { preload: join(__dirname, '../preload/jogadores.js'), sandbox: true, contextIsolation: true, nodeIntegration: false } })
+  jog = w
+  const home = DEV ? DEV.replace(/\/$/, '') + '/jogadores.html' : pathToFileURL(join(__dirname, '../renderer/jogadores.html')).toString()
+  w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  w.webContents.on('will-navigate', (e) => e.preventDefault())
+  w.webContents.on('before-input-event', (_, k) => { if (k.type !== 'keyDown') return; if (k.key === 'F11') w.setFullScreen(!w.isFullScreen()); if (k.key === 'Escape') w.setFullScreen(false) })
+  w.once('ready-to-show', () => { if (other) w.maximize(); w.showInactive() })
+  w.on('closed', () => { jog = null; showing = null; if (win && !win.isDestroyed()) win.webContents.send('jogadores:aberta', false) })
+  void w.loadURL(home)
+  win?.webContents.send('jogadores:aberta', true)
+}
+ipcMain.on('jogadores:pronta', (e) => { if (jog && e.sender === jog.webContents && showing) jog.webContents.send('jogadores:mostrar', showing) })
 
 function routes(): void {
   handle('janela:cor', (color, symbolColor) => {
@@ -120,6 +144,8 @@ function routes(): void {
     if (!dir || typeof name !== 'string' || !/^[\w-]+(\.\w+)*$/.test(name)) throw new Error('Pedido recusado')
     return fs.readFile(join(__dirname, '../renderer/pdf', dir, name))
   })
+  handle('jogadores:abrir', (m) => players(vMostra(m)))
+  handle('jogadores:fechar', () => jog?.close())
   handle('link:abrir', (u) => shell.openExternal(vUrl(u)))
 }
 
@@ -160,7 +186,7 @@ function createWindow(): void {
     late = setTimeout(() => win?.destroy(), 5000)
     win.webContents.send('app:fechando')
   })
-  win.on('closed', () => (win = null))
+  win.on('closed', () => { win = null; jog?.destroy() })
   if (DEV) void win.loadURL(DEV)
   else void win.loadURL(PAGE)
 }

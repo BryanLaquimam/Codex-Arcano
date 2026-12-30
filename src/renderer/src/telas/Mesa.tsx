@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fmtMin, playedMs, relsOf, type Entity } from '@shared/modelo'
 import { useStore } from '../estado'
 import { Face, Secret } from '../pecas/pecas'
+import { Mostrar } from '../mostrar'
 import { Refs } from '../pecas/Ficha'
 import { Icone } from '../pecas/Icone'
 import { Rich } from '../pecas/Texto'
@@ -14,7 +15,7 @@ export function Relance({ e, onClose }: { e: Entity; onClose: () => void }) {
   const line = (r: (typeof rels)[number]) => <p className="par" key={(r.mine ? 'm' : 'o') + r.id + r.index}><button className="link" onClick={() => s.open(r.id)}>{s.get(r.id)?.name}</button> {r.why}</p>
   return (
     <aside className="relance" aria-label={e.name}>
-      <button className="btn round fecha" aria-label="Fechar" onClick={onClose}><Icone n="fechar" /></button><Face e={e} full /><h2>{e.name}</h2><p className="mute">{e.subtitle}</p>
+      <button className="btn round fecha" aria-label="Fechar" onClick={onClose}><Icone n="fechar" /></button><Face e={e} full /><h2>{e.name}</h2><p className="mute">{e.subtitle}</p>{e.image && <Mostrar small p={{ kind: 'imagem', image: e.image, title: e.name }} what={e.name} />}
       {e.fields.filter((f) => f.value.trim()).map((f, i) => (/^segredo/i.test(f.label) ? <Secret key={i} what={f.label}>{f.value}</Secret> : <div className="par" key={i}><b>{f.label}</b><p>{f.value}</p></div>))}
       {e.facts.filter((f) => f.text).map((f, i) => (f.who === 'mesa' ? <p key={'f' + i} className="par">{f.text}</p> : <Secret key={'f' + i} what={f.who.length ? `Só ${f.who.map((x) => s.get(x)?.name).filter(Boolean).join(', ')} sabe` : 'Segredo'}>{f.text}</Secret>))}
       {rels.filter(known).map(line)}
@@ -47,6 +48,7 @@ export function Mesa({ e }: { e: Entity }) {
     <section className={'mesa' + (person ? ' com' : '')}>
       <header><button className="btn" onClick={() => s.open(e.id)}><Icone n="voltar" />Sair da mesa</button><h1>{e.name}</h1>
         <div className="relogio"><button className="btn primary" onClick={run}><Icone n={play.since ? 'pausa' : 'tocar'} />{play.since ? 'Pausar' : ms ? 'Continuar' : 'Começar'}</button><strong>{fmtMin(ms / 60000)}</strong><label className="mute">de <input className="input mini" type="number" min={10} step={10} aria-label="Duração em minutos" value={play.target} onChange={(x) => s.change(e.id, { play: { ...play, target: Number(x.target.value) || 0 } })} /> min</label>{plan > 0 && over > 10 && <span className="alerta">Vai passar {fmtMin(over)}</span>}{ms > 0 && !play.since && <button className="btn small" onClick={() => s.change(e.id, { play: { ...play, elapsedMs: 0 } })}><Icone n="refazer" />Zerar</button>}</div></header>
+      {e.recap?.trim() && ms < 30 * 60000 && <details className="recap"><summary>Anteriormente…</summary><Rich text={e.recap} /><Mostrar small p={{ kind: 'texto', title: 'Anteriormente…', text: e.recap }} what="O resumo" /></details>}
       <nav className="trilho" aria-label="Cenas">{scenes.map((x, i) => <button key={x.id} aria-current={x.id === c?.id} className={x.done ? 'feita' : ''} onClick={() => s.change(e.id, { play: { ...play, scene: x.id } })}><span className="num">{x.done ? <Icone n="feito" /> : i + 1}</span>{x.title || 'Sem nome'}</button>)}</nav>
       {!c ? <div className="zero"><p>Esta sessão ainda não tem cenas.</p><button className="btn primary" onClick={() => s.open(e.id)}>Montar as cenas</button></div> : (
         <div className="agora">

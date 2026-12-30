@@ -104,3 +104,23 @@ describe('no disco', () => {
     expect([numero('1/4'), numero('Truque'), acharFichas([blankFicha('a', 'x', 'Bola de Fogo')], 'fogo').length]).toEqual([0.25, 0, 1])
   })
 })
+
+import { nomes, opcoes, parecidos, rolar, sortear } from '@shared/gerar'
+describe('geradores', () => {
+  const l = ['1/4', '1', '5'].map((v, i) => ({ ...blankFicha('criaturas', 'c' + i, 'C' + i), fields: [{ label: 'ND', value: v }] }))
+  it('sorteia só o que cabe no pedido, com ou sem repetir', () => {
+    const p = { cat: 'criaturas', by: {}, range: { field: 'ND', max: 1 }, n: 5, repeat: false }
+    expect(sortear(l, p).map((x) => x.f.id).sort()).toEqual(['c0', 'c1'])
+    expect(sortear(l, { ...p, repeat: true }).reduce((n, x) => n + x.n, 0)).toBe(5)
+    expect(sortear(l, { ...p, cat: 'itens' })).toEqual([])
+  })
+  it('tabelas com faixas e nomes', () => {
+    expect(opcoes('1-3 Chuva\n4: Sol\n- Neve\n00 Nada')).toEqual([{ t: 'Chuva', w: 3 }, { t: 'Sol', w: 1 }, { t: 'Neve', w: 1 }, { t: 'Nada', w: 1 }])
+    expect([rolar('1-3 a\n4 b', () => 0.7), rolar('1-3 a\n4 b', () => 0.99), rolar('')]).toEqual(['a', 'b', ''])
+    expect(nomes('duro', 8)).toHaveLength(8)
+    expect(parecidos(['Ana'], 5)).toEqual([])
+    const s = 'Mariela Corano Belmira Tormeno Liandra Sorrelo Marenia Corvane Belano Tormira Liano Sorana Marcela'.split(' ')
+    const r = parecidos(s, 5)
+    expect(r.length > 0 && r.every((x) => !s.includes(x))).toBe(true)
+  })
+})

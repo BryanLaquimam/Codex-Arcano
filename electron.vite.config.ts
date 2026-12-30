@@ -14,7 +14,7 @@ const pdf = { name: 'pdf', apply: 'build' as const, closeBundle: () => { for (co
 // Tudo vai embutido no pacote: o aplicativo pronto não precisa de node_modules
 export default defineConfig({
   main: { resolve: { alias } },
-  preload: { resolve: { alias } },
+  preload: { resolve: { alias }, build: { rollupOptions: { input: { index: resolve('src/preload/index.ts'), jogadores: resolve('src/preload/jogadores.ts') } } } },
   // Fontes sempre em arquivo: a trava de segurança não aceita nada embutido no CSS
-  renderer: { resolve: { alias }, plugins: [react(), devCsp, pdf], build: { assetsInlineLimit: 0 } }
+  renderer: { resolve: { alias }, plugins: [react(), devCsp, pdf], build: { assetsInlineLimit: 0, rollupOptions: { input: { index: resolve('src/renderer/index.html'), jogadores: resolve('src/renderer/jogadores.html') } } } }
 })
