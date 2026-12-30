@@ -21,8 +21,12 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Lembra quem sabe o quê.** Marque se um fato é da mesa toda, de um jogador ou só seu.
 - **Ajuda na hora do jogo.** O modo mesa mostra a cena, quem aparece nela, o relógio e os objetivos, com os segredos cobertos.
 - **Compêndio do seu sistema.** Magias, criaturas, itens e regras, vindos de PDF, do 5etools, do SRD ou escritos por você.
+- **Quadro de relações.** Quem é aliado, inimigo ou deve um favor a quem, num quadro que você arruma.
+- **Geradores.** Nomes, encontros, tesouros e as suas próprias tabelas.
 - **Tempo e mistério.** Calendário inventado com luas, linha do tempo, relógio das ameaças e pistas com aviso.
 - **Tela dos jogadores.** Uma segunda janela para a TV, que só mostra o que você mandar.
+- **Conversa com o Foundry.** Leva o calendário e as fichas para o Foundry 14, por um módulo próprio. No D&D 5e, ataques, danos e testes já vão montados.
+- **O mundo cabe num arquivo.** Para guardar, levar a outro computador ou mandar aos jogadores uma versão sem segredos.
 - **Salva sozinho.** Você clica em Salvar só ao criar algo novo. Depois disso, cada mudança é gravada na hora.
 - **Funciona sem internet e sem conta.** Tudo fica no seu computador. A internet só é usada quando você abre uma música ou procura uma atualização.
 
@@ -66,6 +70,14 @@ As histórias e os personagens dos jogadores, ligados pelo motivo. Marque **Só 
 | --- | --- |
 | <img src="docs/fotos/pagina.webp" alt="Página de uma personagem com aparência, fala e segredo"> | <img src="docs/fotos/mapa.webp" alt="Mapa com marcadores ligados aos lugares"> |
 
+### Tempo, pistas e relações
+
+| Calendário do mundo | Quadro de relações |
+| --- | --- |
+| <img src="docs/fotos/calendario.webp" alt="Calendário inventado, com a fase da lua e os acontecimentos do mês"> | <img src="docs/fotos/relacoes.webp" alt="Quadro com os personagens ligados por linhas"> |
+| **Pistas, com aviso quando só há uma** | **Cartas para mostrar ou imprimir** |
+| <img src="docs/fotos/pistas.webp" alt="Um mistério com as pistas e onde cada uma está"> | <img src="docs/fotos/carta.webp" alt="Uma carta em papel envelhecido com selo de cera"> |
+
 ## Quatro temas
 
 Cada mundo usa o seu, e dá para trocar quando quiser em **Aparência**. A tela **Seus mundos** acompanha o tema do último mundo aberto, ou fica com o que você escolher. Até a barra de cima da janela muda de cor. O fundo de todos se mexe: luzes que sobem no céu, riscos de luz, poeira dourada ou brasas. Se preferir parado, é só desligar na mesma janela.
@@ -79,7 +91,7 @@ Cada mundo usa o seu, e dá para trocar quando quiser em **Aparência**. A tela 
 ## Perguntas rápidas
 
 **Onde ficam meus mundos?**
-Em `Documentos`, na pasta `Codex Arcano`. Para fazer backup, copie essa pasta.
+Em `Documentos`, na pasta `Codex Arcano`. Para fazer backup, copie essa pasta ou use **Salvar o mundo em um arquivo**, em **Aparência**.
 
 **Se eu desinstalar, perco tudo?**
 Não. O aplicativo sai e os seus mundos ficam.
@@ -92,6 +104,9 @@ Não. Ele só procura e instala uma versão nova quando você clica em **Procura
 
 **Funciona com qual sistema de RPG?**
 Com qualquer um. Você também pode criar os seus próprios campos.
+
+**Posso usar com o Foundry?**
+Sim, com o Foundry 14. O [guia](docs/guia.md#levar-para-o-foundry) mostra como instalar o módulo. O aplicativo também funciona sem ele.
 
 **Tem para Mac ou celular?**
 Ainda não. Por enquanto, Windows e Linux.

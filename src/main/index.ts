@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, net, protocol, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, net, protocol, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
 import { spawn } from 'child_process'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { promises as fs } from 'fs'
@@ -7,6 +7,7 @@ import { pathToFileURL } from 'url'
 import { download, look, type Update } from './atualizar'
 import { Compendio } from './acervo'
 import { Biblioteca } from './biblioteca'
+import { guardarMundo, trazerMundo } from './pacote'
 import type { Mostra } from '@shared/mostrar'
 import { SRD, SRD_KINDS, type SrdId, type SrdKind } from '@shared/importar'
 import { imageExt, vBook, vCats, vEntity, vMostra, vFicha, vFichas, vIds, vPages, vId, vImage, vKind, vUrl, vWorld, vWorldNew } from '@shared/validar'
@@ -79,6 +80,10 @@ function players(m: Mostra): void {
 }
 ipcMain.on('jogadores:pronta', (e) => { if (jog && e.sender === jog.webContents && showing) jog.webContents.send('jogadores:mostrar', showing) })
 
+async function onde(name: string, label: string, ext: string): Promise<string | undefined> {
+  const r = await dialog.showSaveDialog(win!, { defaultPath: join(app.getPath('documents'), name), filters: [{ name: label, extensions: [ext] }] })
+  return r.canceled ? undefined : r.filePath
+}
 function routes(): void {
   handle('janela:cor', (color, symbolColor) => {
     if (![color, symbolColor].every((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c))) throw new Error('Cor inválida')
@@ -143,6 +148,25 @@ function routes(): void {
     const dir = kind === 'cMapUrl' ? 'cmaps' : kind === 'standardFontDataUrl' ? 'standard_fonts' : ''
     if (!dir || typeof name !== 'string' || !/^[\w-]+(\.\w+)*$/.test(name)) throw new Error('Pedido recusado')
     return fs.readFile(join(__dirname, '../renderer/pdf', dir, name))
+  })
+  // A tela diz o quê; quem escolhe o lugar é a pessoa, na janela do sistema
+  handle('arquivo:texto', async (n, t) => {
+    if (typeof t !== 'string' || t.length > 400e6 || typeof n !== 'string' || !/^[a-z0-9-]{1,90}\.json$/.test(n)) throw new Error('Arquivo inválido')
+    const path = await onde(n, 'Arquivo do Foundry', 'json')
+    if (path) await fs.writeFile(path, t)
+    return !!path
+  })
+  handle('mundos:arquivo', async (w, o) => {
+    const id = vId(w)
+    const x = (o ?? {}) as { jogadores?: unknown; livros?: unknown }
+    const jogadores = x.jogadores === undefined ? undefined : vIds(x.jogadores)
+    const path = await onde(id + (jogadores ? '-jogadores' : '') + '.codex', 'Mundo do Codex Arcano', 'codex')
+    if (path) await guardarMundo(lib, id, path, { jogadores, livros: x.livros === true })
+    return !!path
+  })
+  handle('mundos:trazer', async () => {
+    const r = await dialog.showOpenDialog(win!, { title: 'Trazer um mundo', properties: ['openFile'], filters: [{ name: 'Mundo do Codex Arcano', extensions: ['codex'] }] })
+    return r.canceled || !r.filePaths[0] ? null : trazerMundo(lib, r.filePaths[0])
   })
   handle('jogadores:abrir', (m) => players(vMostra(m)))
   handle('jogadores:fechar', () => jog?.close())

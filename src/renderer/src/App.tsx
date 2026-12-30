@@ -8,6 +8,7 @@ import { Quadro } from './telas/Quadro'
 import { Calendar } from './telas/Tempo'
 import { Entregas } from './telas/Entregas'
 import { Pistas } from './telas/Pistas'
+import { SalvarMundo } from './pecas/Levar'
 import { Anotar } from './pecas/Anotar'
 import { TelaDosJogadores } from './mostrar'
 import { Livro } from './telas/Livro'
@@ -51,6 +52,7 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
   const [find, setFind] = useState(false)
   const [note, setNote] = useState(false)
   const [tv, setTv] = useState(false)
+  const [pack, setPack] = useState(false)
   const [look, setLook] = useState(false)
   const [alive, setAlive] = useVivo()
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setFind(true) } if (e.ctrlKey && e.key.toLowerCase() === 'j') { e.preventDefault(); if (!document.querySelector('dialog[open]')) setNote(true) } if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (s.draft) s.saveDraft() } if (e.altKey && e.key === 'ArrowLeft') s.back?.() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [s])
@@ -87,9 +89,10 @@ function Shell({ onLeave }: { onLeave: () => Promise<void> }) {
       </main>
       {s.asking && <Rascunho name={s.get(s.draft ?? '')?.name ?? ''} {...s.asking} />}
       {note && <Anotar onClose={() => setNote(false)} />}
+      {pack && <SalvarMundo onClose={() => setPack(false)} />}
       {tv && <TelaDosJogadores onClose={() => setTv(false)} />}
       {find && <Busca onClose={() => setFind(false)} />}
-      {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label></Modal>}
+      {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><button className="btn" onClick={() => { setLook(false); setPack(true) }}><Icone n="pasta" />Salvar o mundo em um arquivo</button><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label></Modal>}
     </div>
     </Janela>
   )

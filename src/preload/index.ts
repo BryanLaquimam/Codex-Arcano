@@ -34,6 +34,10 @@ const api = {
   setBook: (w: string, b: Livro) => call<void>('livro:mudar', w, b),
   dropBook: (w: string, id: string) => call<void>('livro:tirar', w, id),
   pdfData: (kind: string, name: string) => call<Uint8Array<ArrayBuffer>>('pdf:dado', kind, name),
+  /** Devolvem false quando a pessoa desiste de escolher o lugar */
+  saveText: (name: string, text: string) => call<boolean>('arquivo:texto', name, text),
+  saveWorldFile: (w: string, o: { jogadores?: string[]; livros?: boolean }) => call<boolean>('mundos:arquivo', w, o),
+  bringWorld: () => call<World | null>('mundos:trazer'),
   showPlayers: (m: Mostra) => call<void>('jogadores:abrir', m),
   closePlayers: () => call<void>('jogadores:fechar'),
   onPlayers: (cb: (open: boolean) => void) => { ipcRenderer.on('jogadores:aberta', (_, on: boolean) => cb(on)) },

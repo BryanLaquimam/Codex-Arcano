@@ -238,7 +238,14 @@ export function doOpen5e(kind: SrdKind, id: SrdId, results: unknown[]): Ficha[] 
         Sentidos: [['darkvision_range', 'darkvision'], ['blindsight_range', 'blindsight'], ['tremorsense_range', 'tremorsense'], ['truesight_range', 'truesight']].filter(([k]) => o[k]).map(([k, l]) => `${l} ${s(o[k])} ft.`).concat(o.passive_perception ? [`passive Perception ${s(o.passive_perception)}`] : []).join(', '), Idiomas: isObj(o.languages) ? s(o.languages.as_string) : '' })
       const block = (t: string, l: string[]) => (l.length ? [(t ? `## ${t}\n\n` : '') + l.join('\n\n')] : [])
       text = [...block('', arr(o.traits).filter(isObj).map((t) => `**${s(t.name)}.** ${s(t.desc)}`)), ...block('Actions', act('ACTION')), ...block('Bonus Actions', act('BONUS_ACTION')), ...block('Reactions', act('REACTION')), ...block('Legendary Actions', act('LEGENDARY_ACTION'))].join('\n\n')
-    } else fields = F({ Tipo: nm(o.category), Raridade: nm(o.rarity), Sintonização: o.requires_attunement ? s(o.attunement_detail) || 'Sim' : '', Peso: Number(o.weight) ? `${Number(o.weight)} ${s(o.weight_unit)}.` : '', Valor: Number(o.cost) ? `${Number(o.cost)} gp` : '' })
+    } else {
+      const w = isObj(o.weapon) ? o.weapon : null
+      const a = isObj(o.armor) ? o.armor : null
+      const ps = arr(w?.properties).filter(isObj).map((p) => ({ n: nm(p.property), d: s(p.detail), m: isObj(p.property) && p.property.type === 'Mastery' }))
+      const two = ps.find((p) => p.n === 'Versatile')?.d
+      fields = F({ Tipo: nm(o.category) + (w ? `, ${w.is_simple ? 'simple' : 'martial'} ${nm(w)}` : a ? `, ${s(a.category)} ${a.category === 'shield' ? '' : 'armor '}(${nm(a)})` : ''),
+        Dano: w && s(w.damage_dice) ? `${s(w.damage_dice)} ${nm(w.damage_type).toLowerCase()}${two ? ` (${two} two-handed)` : ''}` : '', CA: a ? s(a.ac_display) || s(a.ac_base) : '', Alcance: ps.map((p) => p.d.match(/\d+\/\d+/)?.[0]).find(Boolean) ?? '', Propriedades: ps.filter((p) => !p.m).map((p) => p.n.toLowerCase()).join(', '), Maestria: ps.filter((p) => p.m).map((p) => p.n).join(', '), Raridade: nm(o.rarity), Sintonização: o.requires_attunement ? s(o.attunement_detail) || 'Sim' : '', Peso: Number(o.weight) ? `${Number(o.weight)} ${s(o.weight_unit)}.` : '', Valor: Number(o.cost) ? `${Number(o.cost)} gp` : '' })
+    }
     return { id: '', cat: SRD_KINDS[kind], name: s(o.name), fields, text, source: SRD[id], updated: Date.now(), raw: { src: 'open5e' as const, kind, data: o } }
   }).filter((f) => f.name)
 }

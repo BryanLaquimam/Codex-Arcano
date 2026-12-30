@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { freeId } from '@shared/modelo'
 import { ajustar, CALENDARIOS, compara, curta, diasNoMes, estacao, fase, noDia, nomeDaFase, numeroDoDia, porExtenso, semana, somar, type Ameaca, type Calendario, type Data, type Evento } from '@shared/tempo'
 import { useStore } from '../estado'
+import { LevarFoundry } from '../pecas/Levar'
 import { Mostrar } from '../mostrar'
 import { Icone } from '../pecas/Icone'
 import { Area, Chip, Confirm, Modal, Pick, useSair } from '../pecas/pecas'
@@ -21,10 +22,11 @@ export function Calendar() {
   const c = s.world.calendar
   const [tab, setTab] = useState<'mes' | 'linha' | 'ameacas'>('mes')
   const [edit, setEdit] = useState<Calendario>()
+  const [levar, setLevar] = useState(false)
   if (!c) return <section><header className="topo"><h1>Calendário</h1></header><div className="zero"><h2>Como o tempo passa neste mundo?</h2><p>Escolha por onde começar. Meses, semanas, luas e estações mudam como você quiser.</p><div className="opcoes">{CALENDARIOS.map((k) => <button className="btn" key={k.name} onClick={() => setEdit(k.make())}><b>{k.name}</b><small>{k.about}</small></button>)}</div></div>{edit && <Montar start={edit} onClose={() => setEdit(undefined)} />}</section>
   return (
     <section className="tempo">
-      <header className="topo"><h1>Calendário</h1><button className="btn" onClick={() => setEdit(c)}><Icone n="nota" />Mudar o calendário</button></header>
+      <header className="topo"><h1>Calendário</h1><button className="btn" onClick={() => setEdit(c)}><Icone n="nota" />Mudar o calendário</button><button className="btn" onClick={() => setLevar(true)}><Icone n="mapa" />Levar para o Foundry</button></header>{levar && <LevarFoundry cal onClose={() => setLevar(false)} />}
       <div className="filtros"><button aria-pressed={tab === 'mes'} onClick={() => setTab('mes')}>Mês</button><button aria-pressed={tab === 'linha'} onClick={() => setTab('linha')}>Linha do tempo</button><button aria-pressed={tab === 'ameacas'} onClick={() => setTab('ameacas')}>Ameaças</button></div>
       {tab === 'mes' && <Mes c={c} />}{tab === 'linha' && <Linha c={c} />}{tab === 'ameacas' && <Ameacas />}
       {edit && <Montar start={edit} onClose={() => setEdit(undefined)} />}

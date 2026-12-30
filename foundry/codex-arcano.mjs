@@ -1,0 +1,173 @@
+import { configurar, diasNoMes, fase, fazerClasse, inicioDoMes, noDia, nomeDaFase, numeroDoDia, semana } from './tempo.mjs'
+
+const ID = 'codex-arcano'
+const VALOR = 'codex-arcano'
+const e = (t) => foundry.utils.escapeHTML(String(t ?? ''))
+const mundo = () => { try { return game.settings.get(ID, 'mundo') } catch { return null } }
+const temas = ['arte', 'livro', 'jogo', 'viajante']
+
+/* ---- Ajustes ---- */
+let feito = false
+function registrar() {
+  if (feito) return
+  feito = true
+  game.settings.register(ID, 'mundo', { scope: 'world', config: false, type: Object, default: {}, onChange: () => { ligar(); game.time.initializeCalendar(); janela?.voltar() } })
+  game.settings.registerMenu(ID, 'abrir', { name: 'Calendário e fichas', label: 'Abrir', hint: 'Abra o calendário do mundo ou importe um arquivo do Codex Arcano.', icon: 'fa-solid fa-calendar-days', type: Janela, restricted: true })
+  game.keybindings.register(ID, 'abrir', { name: 'Abrir o calendário', editable: [], onDown: () => { alternar(); return true } })
+}
+/** No dnd5e o calendário entra na lista do próprio sistema, e quem escolhe é o ajuste de lá. Nos outros, vale direto. */
+function ligar() {
+  const w = mundo()
+  const c = w?.calendario?.cal
+  if (!c) return
+  const Base = CONFIG.DND5E ? (globalThis.dnd5e?.dataModels?.calendar?.CalendarData5e ?? CONFIG.time.worldCalendarClass) : foundry.data.CalendarData
+  const config = configurar(c, w.mundo.nome)
+  const classe = fazerClasse(Base, c)
+  const lista = CONFIG.DND5E?.calendar?.calendars
+  if (lista) {
+    const item = { value: VALOR, label: `${w.mundo.nome} (Codex Arcano)`, config, class: classe }
+    const i = lista.findIndex((x) => x.value === VALOR)
+    if (i < 0) lista.push(item); else lista[i] = item
+    if (game.settings.get('dnd5e', 'calendar') !== VALOR) return
+  }
+  CONFIG.time.worldCalendarConfig = config
+  CONFIG.time.worldCalendarClass = classe
+}
+const valendo = () => !CONFIG.DND5E?.calendar || game.settings.get('dnd5e', 'calendar') === VALOR
+Hooks.on('dnd5e.setupCalendar', () => { registrar(); ligar() })
+Hooks.once('init', () => { registrar(); ligar() })
+Hooks.on('updateWorldTime', () => janela?.voltar(true))
+Hooks.on('getSceneControlButtons', (controls) => {
+  const t = controls.tokens?.tools
+  if (t && (game.user.isGM || mundo()?.calendario)) t[ID] = { name: ID, title: 'Calendário do mundo', icon: 'fa-solid fa-calendar-days', order: Object.keys(t).length, button: true, onChange: () => alternar() }
+})
+
+/* ---- Janela ---- */
+let janela = null
+function alternar() { if (janela?.rendered) janela.close(); else (janela = new Janela()).render({ force: true }) }
+
+class Janela extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = {
+    id: ID, classes: [ID], window: { title: 'Calendário do mundo', icon: 'fa-solid fa-calendar-days', resizable: true }, position: { width: 660, height: 'auto' },
+    actions: {
+      mes(_, el) { this.mudarMes(Number(el.dataset.n)) }, hoje() { this.voltar() }, dia(_, el) { this.sel = Number(el.dataset.d); this.render() },
+      passar(_, el) { if (game.user.isGM) return game.time.advance(Number(el.dataset.s)) },
+      ir() { if (game.user.isGM) return this.irPara() }, importar() { if (game.user.isGM) importar() }
+    }
+  }
+  constructor(...a) { super(...a); janela = this; this.zerar() }
+  zerar() { const t = game.time.components; this.y = t.year; this.m = t.month; this.sel = t.dayOfMonth + 1 }
+  voltar(suave) { if (!this.rendered) return; const t = this.ultimo; if (!suave || (t && t.y === this.y && t.m === this.m)) this.zerar(); this.render() }
+  mudarMes(n) { const c = mundo().calendario.cal; this.m += n; while (this.m < 0) { this.y--; this.m += c.months.length } while (this.m >= c.months.length) { this.y++; this.m -= c.months.length } this.sel = 0; this.render() }
+  async irPara() {
+    const c = mundo().calendario.cal
+    const t = game.time.components
+    if (!this.sel) return
+    await game.time.set(numeroDoDia(c, { y: this.y, m: this.m, d: this.sel }) * 86400 + (t.hour * 60 + t.minute) * 60 + t.second)
+  }
+  _replaceHTML(novo, onde) { onde.replaceChildren(novo) }
+  async _renderHTML() {
+    const w = mundo()
+    const d = document.createElement('div')
+    d.className = 'codex-corpo'
+    d.dataset.tema = temas.includes(w?.mundo?.tema) ? w.mundo.tema : 'arte'
+    if (/^#[0-9a-f]{6}$/i.test(w?.mundo?.cor ?? '')) d.style.setProperty('--cor', w.mundo.cor)
+    const gm = game.user.isGM
+    const trazer = gm ? '<button type="button" data-action="importar"><i class="fa-solid fa-file-import"></i> Importar arquivo</button>' : ''
+    if (!w?.calendario || !valendo()) {
+      d.innerHTML = `<h2>Codex Arcano</h2><p>${w?.calendario ? 'O calendário já foi importado, mas o D&D está usando outro. Escolha o do seu mundo nas configurações de calendário do sistema.' : 'Traga o arquivo que você salvou no aplicativo, em Calendário ou Compêndio, com o botão Levar para o Foundry.'}</p><footer>${trazer}</footer>`
+      return d
+    }
+    const { cal: c, eventos } = w.calendario
+    const t = game.time.components
+    const hoje = { y: t.year, m: t.month, d: t.dayOfMonth + 1 }
+    this.ultimo = hoje
+    const n = numeroDoDia(c, hoje)
+    const est = game.time.calendar.seasons.values[t.season]?.name
+    const lua = (l, dia, px) => { const f = fase(l, dia); const x = Math.cos(f * 2 * Math.PI) * 9; const lit = /^#[0-9a-f]{6}$/i.test(l.color) ? l.color : '#dfe6f0'; const nome = `${e(l.name)}: ${nomeDaFase(f).toLowerCase()}`; return `<svg viewBox="0 0 20 20" width="${px}" height="${px}" role="img" aria-label="${nome}"><title>${nome}</title><circle cx="10" cy="10" r="9" class="sombra"/><path fill="${lit}" d="M10 1A9 9 0 0 ${f < 0.5 ? 1 : 0} 10 19A${Math.abs(x)} 9 0 0 ${(f < 0.5) === (x > 0) ? 0 : 1} 10 1"/></svg>` }
+    const cols = c.weekdays.length || 7
+    const dias = diasNoMes(c, this.y, this.m)
+    const pula = c.weekdays.length ? semana(c, numeroDoDia(c, { y: this.y, m: this.m, d: 1 })) : 0
+    let grade = ''
+    for (let i = 1; i <= dias; i++) {
+      const num = numeroDoDia(c, { y: this.y, m: this.m, d: i })
+      const ev = noDia(eventos, this.y, this.m, i)
+      const marco = c.moons.map((l) => { const f = fase(l, num); const passo = 0.5 / l.cycle; return Math.abs(f - 0.5) < passo || f < passo || f >= 1 - passo ? lua(l, num, 13) : '' }).join('')
+      grade += `<button type="button" data-action="dia" data-d="${i}" class="${num === n ? 'hj' : ''}" aria-pressed="${i === this.sel}"${i === 1 && pula ? ` style="grid-column-start:${pula + 1}"` : ''}><b>${i}</b><i>${marco}</i>${ev.map((x) => `<span>${e(x.title)}</span>`).join('')}</button>`
+    }
+    const doDia = this.sel ? noDia(eventos, this.y, this.m, this.sel) : []
+    const hora = `${String(t.hour).padStart(2, '0')}:${String(t.minute).padStart(2, '0')}`
+    d.innerHTML = `<header><div><small>${e(w.mundo.nome)}</small><h2>${c.weekdays.length ? e(c.weekdays[t.dayOfWeek]) + ', ' : ''}${hoje.d} de ${e(c.months[hoje.m].name)} de ${hoje.y} ${e(c.era)}</h2><p>${hora}${est && c.seasons.length ? ' · ' + e(est) : ''}</p></div><div class="luas">${c.moons.map((l) => `<span>${lua(l, n, 34)}<small>${e(l.name)}<br>${nomeDaFase(fase(l, n))}</small></span>`).join('')}</div></header>
+    <nav><button type="button" data-action="mes" data-n="-1" aria-label="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button><h3>${e(c.months[this.m].name)}, ${this.y}</h3><button type="button" data-action="mes" data-n="1" aria-label="Próximo mês"><i class="fa-solid fa-chevron-right"></i></button><button type="button" data-action="hoje">Hoje</button></nav>
+    <div class="grade" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${c.weekdays.map((x) => `<small>${e(x)}</small>`).join('')}${grade}</div>
+    ${doDia.length ? `<ul>${doDia.map((x) => `<li>${e(x.title)}</li>`).join('')}</ul>` : ''}
+    ${gm ? `<footer><button type="button" data-action="passar" data-s="3600">+1 hora</button><button type="button" data-action="passar" data-s="28800">+8 horas</button><button type="button" data-action="passar" data-s="86400">+1 dia</button><button type="button" data-action="passar" data-s="${86400 * cols}">+1 semana</button><button type="button" data-action="passar" data-s="-86400">−1 dia</button><button type="button" data-action="ir"${this.sel && !(this.sel === hoje.d && this.m === hoje.m && this.y === hoje.y) ? '' : ' disabled'}>Ir para o dia marcado</button>${trazer}</footer>` : ''}`
+    return d
+  }
+}
+
+/* ---- Importar ---- */
+function importar() {
+  const i = document.createElement('input')
+  i.type = 'file'; i.accept = '.json,application/json'
+  i.addEventListener('change', async () => { const f = i.files?.[0]; if (!f) return; try { await receber(JSON.parse(await f.text())) } catch (err) { console.error(ID, err); ui.notifications.error('Não consegui ler esse arquivo. Salve de novo pelo Codex Arcano, no botão Levar para o Foundry.') } })
+  i.click()
+}
+async function receber(a) {
+  if (a?.formato !== 'codex-arcano-foundry' || !a.mundo?.nome) throw new Error('formato')
+  if (a.versao > 1) return ui.notifications.error('Este arquivo é de uma versão mais nova. Atualize o módulo Codex Arcano.')
+  const docs = a.fichas?.docs ?? []
+  const outro = docs.length && a.fichas.sistema && a.fichas.sistema !== game.system.id
+  const D = foundry.applications.api.DialogV2
+  const partes = [
+    a.calendario && `<label class="codex-linha"><input type="checkbox" name="cal" checked> Calendário: ${a.calendario.cal.months.length} meses e ${a.calendario.eventos.length} acontecimentos</label><label class="codex-linha"><input type="checkbox" name="hoje" checked> Mudar a data do Foundry para a do arquivo</label>`,
+    docs.length && (outro ? '<p>As fichas foram montadas para D&D 5e, e este mundo usa outro sistema. Salve de novo como texto, no aplicativo.</p>' : `<label class="codex-linha"><input type="checkbox" name="fichas" checked> ${docs.length} fichas, em compêndios novos</label>`)
+  ].filter(Boolean)
+  const r = await D.prompt({ window: { title: `Importar ${a.mundo.nome}` }, content: partes.join(''), ok: { label: 'Importar', callback: (_, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, rejectClose: false })
+  if (!r) return
+  if (r.fichas) await guardarFichas(a, D)
+  if (r.cal) {
+    await game.settings.set(ID, 'mundo', { mundo: a.mundo, calendario: a.calendario })
+    ligar()
+    const trocou = CONFIG.DND5E?.calendar && !valendo()
+    if (trocou) await game.settings.set('dnd5e', 'calendar', VALOR)
+    ligar(); game.time.initializeCalendar()
+    if (r.hoje) await game.time.set(numeroDoDia(a.calendario.cal, a.calendario.hoje) * 86400 + 8 * 3600)
+    if (trocou) await foundry.applications.settings.SettingsConfig.reloadConfirm({ world: true })
+    ui.controls?.render({ reset: true })
+    janela?.voltar()
+  }
+}
+async function guardarFichas(a, D) {
+  const grupos = Map.groupBy(a.fichas.docs, (d) => d.tipo + '/' + d.grupo)
+  const barra = ui.notifications.info('Importando fichas…', { progress: true })
+  let ok = 0; let feitas = 0; const falhas = []; let trocar
+  for (const [k, l] of grupos) {
+    const [tipo, grupo] = [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]
+    const name = `codex-${a.mundo.id}-${tipo}-${grupo.slugify({ strict: true })}`.toLowerCase().slice(0, 90)
+    const pack = game.packs.get('world.' + name) ?? await foundry.documents.collections.CompendiumCollection.createCompendium({ name, type: tipo, label: `${a.mundo.nome}: ${grupo}` })
+    if (pack.locked) await pack.configure({ locked: false })
+    await pack.getIndex()
+    const ja = l.filter((d) => pack.index.has(d.dados._id)).map((d) => d.dados._id)
+    // Quem mexeu numa ficha dentro do Foundry decide se ela é trocada
+    if (ja.length && trocar === undefined) trocar = await D.confirm({ window: { title: 'Fichas que já existem' }, content: '<p>Algumas fichas já estão no Foundry. Trocar pelas do arquivo? O que você mudou nelas por aqui se perde.</p>', yes: { label: 'Trocar' }, no: { label: 'Deixar como estão', default: true }, rejectClose: false }) ?? false
+    const tem = new Set(ja)
+    const novas = l.filter((d) => !tem.has(d.dados._id) || trocar).map((d) => d.dados)
+    const cls = foundry.utils.getDocumentClass(tipo)
+    const opt = { pack: pack.collection, keepId: true, keepEmbeddedIds: true }
+    for (let i = 0; i < novas.length; i += 40) {
+      for (const dados of [novas.slice(i, i + 40)]) {
+        const lote = []
+        // Cada ficha é conferida antes: uma com problema não derruba as outras nem apaga a que já existia
+        for (const x of dados) { try { new cls(foundry.utils.deepClone(x), { strict: true, pack: pack.collection }); lote.push(x) } catch (err) { console.warn(ID, x.name, err); falhas.push(x.name) } }
+        const sai = lote.filter((x) => tem.has(x._id)).map((x) => x._id)
+        if (sai.length) await cls.deleteDocuments(sai, { pack: pack.collection })
+        if (lote.length) ok += (await cls.createDocuments(lote, opt)).length
+      }
+      barra.update({ pct: Math.min(0.99, (feitas + i + 40) / a.fichas.docs.length) })
+    }
+    feitas += l.length
+  }
+  barra.update({ pct: 1, message: `${ok} fichas importadas` })
+  if (falhas.length) ui.notifications.warn(`${falhas.length} fichas não entraram: ${falhas.slice(0, 5).join(', ')}${falhas.length > 5 ? '…' : ''}`, { permanent: true })
+}

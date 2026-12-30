@@ -27,14 +27,22 @@ src/
   shared/validar.ts     confere todo pedido que vem da tela
   main/index.ts         janela, canais internos e travas de segurança
   main/biblioteca.ts    grava e lê os mundos no disco
+  shared/tempo.ts       datas do calendário inventado, ameaças e pistas
+  shared/compendio.ts   fichas, categorias e busca
+  shared/foundry.ts     monta o arquivo que o módulo do Foundry lê
+  shared/jogadores.ts   a cópia do mundo sem segredos
+  main/acervo.ts        grava e lê o compêndio
+  main/pacote.ts        o mundo em um arquivo (zip.ts faz o ZIP)
   main/atualizar.ts     procura, baixa e confere a versão nova
   main/cofre.ts         chaves de API (ainda sem uso)
   preload/index.ts      a única ponte entre a tela e o sistema
+  preload/jogadores.ts  a da tela dos jogadores, que só recebe
   renderer/src/
     estado.tsx          mundo aberto, gravação automática, navegação
     telas/              uma tela por arquivo
     pecas/              partes usadas em várias telas
     temas/              um CSS por tema
+foundry/                o módulo do Foundry, em JavaScript puro
 build/                  logo e ícones (logo-pequeno.svg é o desenho até 48 px)
 tests/
   fumaca.mjs            abre o programa pronto e confere se ele grava
@@ -102,6 +110,22 @@ Fica em `<mundo>/compendio/`: `compendio.json` (categorias, livros e créditos),
 
 O calendário, os acontecimentos, as ameaças, os mistérios, as cartas e as posições do quadro de relações ficam em `mundo.json`. As contas de datas estão em `shared/tempo.ts` e usam um número corrido de dias, que vale também para anos negativos.
 
+## O mundo em um arquivo
+
+`main/pacote.ts` cria um ZIP com `codex.json` (formato e versão), `mundo.json`, os `.md`, as imagens e o compêndio. Na volta, cada nome precisa bater com uma lista fechada, cada conteúdo passa pelo `validar.ts` e a soma de verificação é conferida. Tudo é montado numa pasta à parte e só vira mundo no fim, com identificador novo.
+
+`shared/jogadores.ts` monta a versão sem segredos copiando só campos permitidos. Um campo novo no modelo fica de fora até alguém incluir ali.
+
+## Foundry
+
+O aplicativo salva um `.json` e o módulo em `foundry/` importa. Não há conexão entre os dois.
+
+- **Calendário:** `foundry/tempo.mjs` repete as contas de `shared/tempo.ts`, e um teste confere que dão o mesmo resultado. A classe estende a `CalendarData` do Foundry (ou a do dnd5e) para aceitar anos negativos.
+- **Fichas:** `shared/foundry.ts` lê o texto, frase por frase, em inglês ou português. Cada ataque ou teste abre uma ação e o dano seguinte é dela. Os campos seguem o dnd5e 6.1. Uma arma de criatura só usa o atributo quando a conta fecha com o texto. Senão, valem os números escritos.
+- **Identificadores:** saem do nome do mundo e da ficha, então importar de novo encontra as mesmas.
+
+O módulo não usa Midi-QOL nem Plutonium.
+
 ## Proteções
 
 O aplicativo não usa JWT nem login porque não há servidor para acessar: nenhuma porta fica aberta. O risco real é um conteúdo estranho, como uma imagem ou um texto colado, tentar sair da tela. As travas são estas:
@@ -161,11 +185,11 @@ Nas listas, `Face` mostra uma cópia pequena da imagem (`mundo://<mundo>/<imagem
 
 ## Publicar uma versão
 
-1. Aumente `version` no `package.json`.
+1. Aumente `version` no `package.json` e no `foundry/module.json`. Um teste confere se são iguais.
 2. Envie a mudança para o GitHub.
-3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.2.2` e `git push origin v0.2.2`.
+3. Crie e envie uma etiqueta com o mesmo número: `git tag v0.3.0` e `git push origin v0.3.0`.
 
-O GitHub testa, gera o instalador do Windows e o AppImage do Linux e publica os dois em **Releases**. No Windows ele também instala, abre e desinstala o programa, para conferir se os mundos continuam lá.
+O GitHub testa, gera o instalador do Windows e o AppImage do Linux e publica os dois em **Releases**, junto com o módulo do Foundry (`module.json` e `codex-arcano-foundry.zip`). No Windows ele também instala, abre e desinstala o programa, para conferir se os mundos continuam lá.
 
 Quem já tem o aplicativo recebe a versão pelo botão **Procurar atualização**. Ele lê o `versao.json`, que o GitHub cria junto, e procura estes nomes exatos: `Instalar-Codex-Arcano.exe` e `Codex-Arcano.AppImage`. A versão 0.2.0 ainda usa a API do GitHub, com os mesmos nomes. Se mudar um deles ou publicar sem o `versao.json`, os aplicativos antigos param de achar a atualização.
 

@@ -5,6 +5,7 @@ import { freeId, type World } from '@shared/modelo'
 import { useComp, type Filtro } from '../acervo'
 import { plain, useStore } from '../estado'
 import { FichaCorpo, FichaForm, UsadaEm } from '../pecas/Ficha'
+import { LevarFoundry } from '../pecas/Levar'
 import { Icone } from '../pecas/Icone'
 import { Confirm, Modal } from '../pecas/pecas'
 
@@ -25,7 +26,7 @@ export function Compendio() {
   const s = useStore()
   useEffect(() => c.load(), [c])
   const [f, setF] = useState<Filtro>(c.filtro.current)
-  const [modal, setModal] = useState<'trazer' | 'cats' | 'nova' | 'modelos'>()
+  const [modal, setModal] = useState<'trazer' | 'cats' | 'nova' | 'modelos' | 'levar'>()
   const box = useRef<HTMLElement>(null)
   const put = (p: Partial<Filtro>) => setF((x) => ({ ...x, n: 200, top: 0, ...p }))
   // Volta para onde estava na lista
@@ -48,7 +49,7 @@ export function Compendio() {
   const add = () => (c.acervo.cats.length ? setModal('nova') : setModal('modelos'))
   return (
     <section className="lista compendio" ref={box}>
-      <header className="topo"><h1>Compêndio</h1>{c.fichas.length > 0 && <input className="input" type="search" placeholder="Procurar no compêndio" aria-label="Procurar no compêndio" value={f.q} onChange={(e) => put({ q: e.target.value })} />}<button className="btn" onClick={() => setModal('trazer')}><Icone n="pasta" />Trazer material</button><button className="btn primary" onClick={add}><Icone n="mais" />Nova ficha</button></header>
+      <header className="topo"><h1>Compêndio</h1>{c.fichas.length > 0 && <input className="input" type="search" placeholder="Procurar no compêndio" aria-label="Procurar no compêndio" value={f.q} onChange={(e) => put({ q: e.target.value })} />}<button className="btn" onClick={() => setModal('trazer')}><Icone n="pasta" />Trazer material</button>{c.fichas.length > 0 && <button className="btn" onClick={() => setModal('levar')}><Icone n="mapa" />Levar para o Foundry</button>}<button className="btn primary" onClick={add}><Icone n="mais" />Nova ficha</button></header>
       {!c.ready ? <p className="mute">Abrindo…</p> : <>
         {c.acervo.books.length > 0 && <div className="livros">{c.acervo.books.map((b) => <button key={b.id} className="btn" onClick={() => s.go({ view: 'livro', id: b.id, page: b.last })}><Icone n="historia" />{b.name}<small className="mute">{b.pages} páginas</small></button>)}</div>}
         {c.acervo.cats.length > 0 && <div className="filtros"><button aria-pressed={!f.cat} onClick={() => put({ cat: '', by: {} })}>Tudo</button>{c.acervo.cats.map((x) => <button key={x.id} aria-pressed={f.cat === x.id} onClick={() => put({ cat: x.id, by: {} })}>{x.label} <small>{count[x.id] ?? 0}</small></button>)}<button onClick={() => setModal('cats')}><Icone n="nota" />Categorias</button></div>}
@@ -60,6 +61,7 @@ export function Compendio() {
         {c.acervo.credits.length > 0 && <footer className="creditos mute">{c.acervo.credits.map((t) => <p key={t}>{t}</p>)}</footer>}
       </>}
       {modal === 'trazer' && <Trazer onClose={() => setModal(undefined)} />}
+      {modal === 'levar' && <LevarFoundry onClose={() => setModal(undefined)} />}
       {modal === 'cats' && <Categorias onClose={() => setModal(undefined)} />}
       {modal === 'modelos' && <Modelos onClose={() => setModal(undefined)} onDone={() => setModal('nova')} />}
       {modal === 'nova' && <FichaForm title="Nova ficha" start={blankFicha(f.cat || c.acervo.cats[0].id, '', '')} onClose={() => setModal(undefined)} onSaved={(n) => { setModal(undefined); s.go({ view: 'ficha', id: n.cat + '/' + n.id }) }} />}
@@ -118,6 +120,7 @@ export function PaginaFicha({ id }: { id: string }) {
   const c = useComp()
   const s = useStore()
   const [edit, setEdit] = useState(false)
+  const [levar, setLevar] = useState(false)
   const [ask, setAsk] = useState(false)
   useEffect(() => c.load(), [c])
   const f = c.find(id)
@@ -126,7 +129,8 @@ export function PaginaFicha({ id }: { id: string }) {
     <article className="item largo pagficha"><div className="dados">
       <header><h1>{f.name}</h1><p className="mute">{c.acervo.cats.find((x) => x.id === f.cat)?.one}</p></header>
       <FichaCorpo f={f} /><UsadaEm r={id} />
-      <footer className="fim"><button className="btn" onClick={() => setEdit(true)}><Icone n="nota" />Editar</button><button className="btn perigo" onClick={() => setAsk(true)}><Icone n="excluir" />Excluir</button></footer></div>
+      <footer className="fim"><button className="btn" onClick={() => setEdit(true)}><Icone n="nota" />Editar</button><button className="btn" onClick={() => setLevar(true)}><Icone n="mapa" />Levar para o Foundry</button><button className="btn perigo" onClick={() => setAsk(true)}><Icone n="excluir" />Excluir</button></footer></div>
+      {levar && <LevarFoundry only={id} onClose={() => setLevar(false)} />}
       {edit && <FichaForm title={`Editar ${f.name}`} start={f} onClose={() => setEdit(false)} onSaved={(n) => { setEdit(false); const r = n.cat + '/' + n.id; if (r !== id) { s.ents.filter((e) => e.refs?.includes(id)).forEach((e) => s.change(e.id, { refs: e.refs!.map((x) => (x === id ? r : x)) })); s.go({ view: 'ficha', id: r }) } }} />}
       {ask && <Confirm title={`Excluir ${f.name}?`} text="Sai do compêndio deste mundo. A versão anterior fica guardada na pasta .historico." ok="Excluir" onClose={() => setAsk(false)} onYes={() => { s.go({ view: 'compendio' }); void c.drop([f]) }} />}
     </article>

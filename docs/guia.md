@@ -7,7 +7,16 @@
 - [A página de cada coisa](#a-página-de-cada-coisa)
 - [Quem sabe o quê](#quem-sabe-o-quê)
 - [Preparar uma sessão](#preparar-uma-sessão)
+- [Anotar e lembrar](#anotar-e-lembrar)
 - [Jogar com o modo mesa](#jogar-com-o-modo-mesa)
+- [Relações](#relações)
+- [Calendário](#calendário)
+- [Pistas e segredos](#pistas-e-segredos)
+- [Cartas e cartazes](#cartas-e-cartazes)
+- [Tela dos jogadores](#tela-dos-jogadores)
+- [Compêndio](#compêndio)
+- [Geradores](#geradores)
+- [Levar para o Foundry](#levar-para-o-foundry)
 - [Mapa da lore](#mapa-da-lore)
 - [Mapas](#mapas)
 - [Trilha sonora](#trilha-sonora)
@@ -148,6 +157,26 @@ O que você traz fica só no seu computador.
 - **Suas tabelas:** cada ficha da categoria **Tabelas para sortear** vira uma tabela. Escreva uma opção por linha. Para dar mais chance a uma, comece com a faixa: `1-3 Chuva`.
 - **Encontros e tesouros:** sorteia criaturas, itens ou qualquer categoria do compêndio, com os filtros que você escolher. Dá para guardar o resultado numa sessão.
 
+## Levar para o Foundry
+
+Precisa do Foundry 14. Primeiro instale o módulo, uma vez só:
+
+1. No Foundry, abra **Módulos** e clique em **Instalar Módulo**.
+2. No campo do manifesto, cole `https://github.com/BryanLaquimam/Codex-Arcano/releases/latest/download/module.json`.
+3. Entre no seu mundo e ative o **Codex Arcano** na lista de módulos.
+
+Depois, no aplicativo, clique em **Levar para o Foundry**, no **Calendário**, no **Compêndio** ou numa ficha. Escolha o que vai e salve o arquivo. No Foundry, clique no botão de calendário da barra de ferramentas e em **Importar arquivo**.
+
+**Calendário:** funciona em qualquer sistema e abre numa janela com o tema do seu mundo. Vão os meses, as luas, as estações, a data de hoje e só o título dos acontecimentos marcados como **Os jogadores sabem**. A janela mostra a lista antes de salvar. No D&D 5e ele também entra na lista de calendários do sistema.
+
+**Fichas:** entram em compêndios novos.
+
+- **No D&D 5e**, vão montadas: ataque, dano, teste de resistência, área, usos, recarga e condições que o texto deixa claros. O que o texto não diz fica só escrito, então confira antes de usar.
+- **Em outros sistemas**, vão como texto para consultar.
+- As do SRD público já vêm prontas no D&D do Foundry, por isso ficam desmarcadas.
+
+O aplicativo e o Foundry não ficam ligados. Se você mudar algo aqui, salve o arquivo e importe de novo. O módulo pergunta antes de trocar fichas que já existem.
+
 ## Mapa da lore
 
 <img src="fotos/lore.webp" width="760" alt="Mapa da lore">
@@ -183,9 +212,12 @@ As letras e os ícones também mudam com o tema. Se você escrever um emoji num 
 
 Seus mundos ficam em `Documentos`, na pasta `Codex Arcano`, uma pasta para cada mundo.
 
-- **Backup:** feche o aplicativo e copie a pasta para um pendrive ou para a nuvem.
-- **Outro computador:** instale o aplicativo lá e coloque a pasta do mundo no mesmo lugar.
-- **Mandar um mundo para um amigo:** envie a pasta daquele mundo. Ela leva todos os segredos junto.
+Para salvar um mundo em um arquivo só, abra **Aparência** e clique em **Salvar o mundo em um arquivo**:
+
+- **Tudo, com segredos:** serve de backup e para abrir em outro computador. Você decide se os livros em PDF vão junto.
+- **Só o que os jogadores sabem:** você marca quem e o que eles já conhecem. Vão o nome, a imagem, a aparência e os fatos marcados como **A mesa sabe**. Textos livres, notas, sessões, pistas, ameaças, cartas e o compêndio ficam de fora.
+
+Para abrir, clique em **Trazer mundo** na tela **Seus mundos**. Ele entra sempre como um mundo novo e nunca passa por cima de outro. O arquivo `.codex` é um ZIP comum.
 
 Não abra o mesmo mundo em dois computadores ao mesmo tempo.
 
@@ -201,9 +233,6 @@ Esse botão existe a partir da versão 0.2.0. Se o seu aplicativo é mais antigo
 
 **No Linux, dei dois cliques e nada abriu.**
 Confira se o arquivo tem permissão para executar. Se tiver, abra pelo terminal com `./Codex-Arcano.AppImage --appimage-extract-and-run`, que funciona em sistemas sem o FUSE.
-
-**No Linux, as letras parecem diferentes das fotos.**
-Os temas usam fontes que vêm com o Windows. Sem elas, o sistema escolhe outras parecidas.
 
 **A atualização não funcionou.**
 Confira a internet e clique em **Tentar de novo**. Se continuar, baixe a versão nova na [página de versões](../../../releases/latest) e instale por cima. Seus mundos ficam.

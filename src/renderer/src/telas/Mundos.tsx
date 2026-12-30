@@ -36,6 +36,10 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
   const fix = (t: string) => { localStorage.setItem(LOBBY, t); setFixed(t) }
   const last = worlds.find((x) => x.id === localStorage.getItem(LAST)) ?? worlds[0]
   const theme = fixed ? themeOf(fixed) : last ? themeOf(last.theme) : 'arte'
+  const bring = async () => {
+    setBusy(true)
+    try { const n = await window.api.bringWorld(); if (n) { await reload(); say(`${n.name} entrou na lista`) } } catch (e) { say(plain(e), true) } finally { setBusy(false) }
+  }
   const make = async () => {
     setBusy(true)
     try {
@@ -52,7 +56,7 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
     <div className={`app lobby${alive ? '' : ' parado'}`} data-theme={theme} style={{ ...colorVars(last?.color ?? '#d9a441'), '--capa': last?.cover ? `url("${img(last.id, last.cover)}")` : 'none' } as CSSProperties}>
     <Vivo on={alive} />
     <main className="main mundos">
-      <header><div className="logo"><img src={logo} alt="" /><h1>{worlds.length ? 'Seus mundos' : 'Codex Arcano'}</h1></div><div className="chips"><button className="btn" onClick={() => setLook(true)}><Icone n="aparencia" />Aparência</button>{worlds.length > 0 && <button className="btn primary" onClick={() => setMaking(true)}><Icone n="mais" />Criar mundo</button>}</div></header>
+      <header><div className="logo"><img src={logo} alt="" /><h1>{worlds.length ? 'Seus mundos' : 'Codex Arcano'}</h1></div><div className="chips"><button className="btn" onClick={() => setLook(true)}><Icone n="aparencia" />Aparência</button><button className="btn" disabled={busy} onClick={() => void bring()}><Icone n="pasta" />Trazer mundo</button>{worlds.length > 0 && <button className="btn primary" onClick={() => setMaking(true)}><Icone n="mais" />Criar mundo</button>}</div></header>
       {worlds.length === 0 ? (
         <div className="zero"><h2>Todo mundo começa com um nome.</h2><p>Crie o primeiro e vá colocando gente, lugares e histórias dentro dele. Fica tudo guardado só neste computador.</p><button className="btn primary big" onClick={() => setMaking(true)}>Criar meu primeiro mundo</button></div>
       ) : (
@@ -60,7 +64,7 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
           {worlds.map((x) => (
             <article key={x.id} style={colorVars(x.color)}>
               <button className="porta" onClick={() => onOpen(x)}>{x.cover ? <img src={img(x.id, x.cover)} alt="" /> : <span className="semcapa">{x.name.slice(0, 1)}</span>}<span className="nome"><strong>{x.name}</strong><span>{x.tagline || x.system || 'Sem descrição ainda'}</span></span></button>
-              <div className="opcoes"><button className="btn small" onClick={() => void window.api.showFolder(x.id)}><Icone n="pasta" />Abrir pasta</button><button className="btn small perigo" onClick={() => setGone(x)}><Icone n="excluir" />Excluir</button></div>
+              <div className="chips"><button className="btn small" onClick={() => void window.api.showFolder(x.id)}><Icone n="pasta" />Abrir pasta</button><button className="btn small perigo" onClick={() => setGone(x)}><Icone n="excluir" />Excluir</button></div>
             </article>
           ))}
         </div>

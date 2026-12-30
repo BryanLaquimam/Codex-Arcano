@@ -1,0 +1,14 @@
+{
+  "id": "codex-arcano",
+  "title": "Codex Arcano",
+  "description": "Traz para o Foundry o calendário do seu mundo e as fichas do compêndio criados no aplicativo Codex Arcano.",
+  "version": "0.3.0",
+  "compatibility": { "minimum": "14", "verified": "14" },
+  "authors": [{ "name": "Bryan Laquimam", "url": "https://github.com/BryanLaquimam" }],
+  "url": "https://github.com/BryanLaquimam/Codex-Arcano",
+  "license": "LICENSE",
+  "manifest": "https://github.com/BryanLaquimam/Codex-Arcano/releases/latest/download/module.json",
+  "download": "https://github.com/BryanLaquimam/Codex-Arcano/releases/latest/download/codex-arcano-foundry.zip",
+  "esmodules": ["codex-arcano.mjs"],
+  "styles": [{ "src": "codex-arcano.css" }]
+}

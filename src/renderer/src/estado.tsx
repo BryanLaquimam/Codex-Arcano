@@ -27,6 +27,8 @@ export interface Store {
   say: (msg: string, bad?: boolean) => void
   status: 'salvo' | 'salvando' | 'erro'
   retry: () => void
+  /** Espera tudo o que mudou chegar ao disco */
+  flush: () => Promise<void>
 }
 const Ctx = createContext<Store>(null as unknown as Store)
 export const useStore = () => useContext(Ctx)
@@ -156,7 +158,7 @@ export function WorldStore({ world, setWorld, initial, say, children }: { world:
     const map = new Map(ents.map((e) => [e.id, e]))
     return {
       world, setWorld, ents, get: (id) => (id ? map.get(id) : undefined), pjs: ents.filter((e) => e.pj && e.kind === 'personagem'), route: trail[trail.length - 1], go, open: (id) => go({ view: 'item', id }),
-      back: trail.length > 1 ? () => { const id = draft.current?.id; guard(() => setTrail((t) => (t.length > 1 && (!id || t[t.length - 1].id === id) ? t.slice(0, -1) : t))) } : undefined, change, create, start, draft: draftId, saveDraft, asking: asking ? { stay: () => setAsking(null), drop: () => { setAsking(null); dropDraft(false); asking() }, keep: () => { setAsking(null); saveDraft(); asking() } } : undefined, move, remove, addImage, say, status, retry: () => void flush()
+      back: trail.length > 1 ? () => { const id = draft.current?.id; guard(() => setTrail((t) => (t.length > 1 && (!id || t[t.length - 1].id === id) ? t.slice(0, -1) : t))) } : undefined, flush: async () => { await saveWorldNow(); await flush(); if (queue.current.size) throw new Error('Ainda há mudanças que não consegui salvar') }, change, create, start, draft: draftId, saveDraft, asking: asking ? { stay: () => setAsking(null), drop: () => { setAsking(null); dropDraft(false); asking() }, keep: () => { setAsking(null); saveDraft(); asking() } } : undefined, move, remove, addImage, say, status, retry: () => void flush()
     }
   }, [world, setWorld, ents, trail, status, draftId, asking, dropDraft, guard, start, saveDraft, go, change, create, move, remove, addImage, say, flush])
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
