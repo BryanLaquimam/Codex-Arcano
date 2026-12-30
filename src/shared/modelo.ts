@@ -46,7 +46,7 @@ export interface Entity {
   recap?: string
   /** Mapa */
   pins?: Pin[]
-  /** Mapa, nota ou música: em que pasta (ou clima) fica. Sem isso vale a primeira etiqueta; vazio é "Sem pasta" */
+  /** Mapa, nota, música ou personagem: em que pasta (ou clima, ou álbum) fica. Sem isso vale a primeira etiqueta; vazio é "Sem pasta" */
   pasta?: string
   /** Mapa preparado para o Foundry: grade, paredes e luzes */
   cena?: Cena
@@ -148,20 +148,20 @@ export function fromFile(text: string): Entity {
 }
 
 /** As seções que se organizam em pastas. Na trilha, a pasta é o clima e aparece como disco. */
-export type ComPasta = 'mapa' | 'musica' | 'nota'
-export const temPasta = (k: Kind): k is ComPasta => k === 'mapa' || k === 'musica' || k === 'nota'
+export type ComPasta = 'mapa' | 'musica' | 'nota' | 'personagem'
+export const temPasta = (k: Kind): k is ComPasta => k === 'mapa' || k === 'musica' || k === 'nota' || k === 'personagem'
 export const eSessao = (etiqueta: string) => /^sessao\b/.test(fold(etiqueta.trim()))
-/** A escolhida pela pessoa ou, sem escolha, a primeira etiqueta. Na trilha, "Sessão 01" diz quando tocar e não que clima tem: não conta. */
-export const pastaDoItem = (e: Entity) => (e.pasta ?? (e.kind === 'musica' ? e.tags.find((t) => !eSessao(t)) : e.tags[0]) ?? '').trim()
+/** A escolhida pela pessoa ou, sem escolha, a primeira etiqueta. Na trilha e nos personagens, "Sessão 01" diz quando aparece e não o que é: não conta. */
+export const pastaDoItem = (e: Entity) => (e.pasta ?? (e.kind === 'musica' || e.kind === 'personagem' ? e.tags.find((t) => !eSessao(t)) : e.tags[0]) ?? '').trim()
 export interface Pasta { key: string; nome: string; itens: Entity[] }
-/** Os itens de uma seção separados em pastas, em ordem. Acento e maiúscula não criam pasta nova, e os sem pasta (key vazia) ficam no fim. */
+/** Os itens de uma seção separados em pastas, em ordem. Acento e maiúscula não criam pasta nova, e os sem pasta (key vazia) ficam no fim. Personagem de jogador não entra em álbum: fica sempre à vista. */
 export function pastasDe(ents: Entity[], kind: ComPasta): Pasta[] {
   const m = new Map<string, Pasta>()
   for (const e of ents) {
-    if (e.kind !== kind) continue
+    if (e.kind !== kind || (kind === 'personagem' && e.pj)) continue
     const nome = pastaDoItem(e), key = fold(nome), p = m.get(key)
     if (p) p.itens.push(e)
-    else m.set(key, { key, nome: nome || (kind === 'musica' ? 'Sem clima' : 'Sem pasta'), itens: [e] })
+    else m.set(key, { key, nome: nome || (kind === 'musica' ? 'Sem clima' : kind === 'personagem' ? 'Sem álbum' : 'Sem pasta'), itens: [e] })
   }
   return [...m.values()].sort((a, b) => Number(!a.key) - Number(!b.key) || a.nome.localeCompare(b.nome, 'pt-BR'))
 }

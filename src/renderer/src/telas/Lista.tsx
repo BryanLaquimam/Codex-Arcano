@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode, type Ref } from 'react'
 import { sectionOf, type Entity, type Kind } from '@shared/modelo'
 import { useStore } from '../estado'
 import { TERRENOS } from '@shared/cena'
@@ -24,20 +24,24 @@ export function Linha({ e, onde }: { e: Entity; onde?: string }) {
     </div>
   )
 }
+/** Cartões em grade e, no tema que usa, o escolhido em tamanho grande ao lado */
+export function Galeria({ kind, l, onde, grade }: { kind: Kind; l: Entity[]; onde?: (e: Entity) => string | undefined; grade?: Ref<HTMLDivElement> }) {
+  const [hover, setHover] = useState<string>()
+  const star = l.find((e) => e.id === hover) ?? l[0]
+  return <div className={'palco k-' + kind}><div className="grade" ref={grade}>{l.map((e) => <Card key={e.id} e={e} onde={onde?.(e)} onHover={() => setHover(e.id)} />)}</div>{star && <aside className="vitrine" aria-hidden key={star.id}><Face e={star} full /><div><b>{star.name}</b><span>{brief(star)}</span></div></aside>}</div>
+}
 export function Lista({ kind, troca }: { kind: Kind; troca?: ReactNode }) {
   const s = useStore()
   const sec = sectionOf(kind)
   const [q, setQ] = useState('')
   const [tag, setTag] = useState('')
-  const [hover, setHover] = useState<string>()
-  useEffect(() => { setQ(''); setTag(''); setHover(undefined) }, [kind])
+  useEffect(() => { setQ(''); setTag('') }, [kind])
   const [all, aviso] = useTrancadas(useMemo(() => s.ents.filter((e) => e.kind === kind), [s.ents, kind]))
   const tags = useMemo(() => { const m = new Map<string, number>(); all.forEach((e) => e.tags.forEach((t) => m.set(t, (m.get(t) ?? 0) + 1))); return [...m].sort((a, b) => b[1] - a[1]) }, [all])
   const shown = useMemo(() => {
     const base = all.filter((e) => !tag || (tag === '\0pj' ? e.pj : e.tags.includes(tag)))
     return q.trim() ? search(base, q) : base.sort((a, b) => (kind === 'sessao' ? (b.number ?? 0) - (a.number ?? 0) : 0) || Number(!!b.pj) - Number(!!a.pj) || Number(!!b.image) - Number(!!a.image) || a.name.localeCompare(b.name, 'pt-BR'))
   }, [all, tag, q, kind])
-  const star = shown.find((e) => e.id === hover) ?? shown[0]
   const add = () => { const n = Math.max(0, ...all.map((e) => e.number ?? 0)) + 1; s.start(kind, kind === 'sessao' ? `Sessão ${n}` : sec.add, kind === 'sessao' ? { number: n } : {}) }
   const rows = kind === 'nota' || kind === 'musica' || kind === 'sessao'
   return (
@@ -50,7 +54,7 @@ export function Lista({ kind, troca }: { kind: Kind; troca?: ReactNode }) {
       {!all.length ? !aviso && <div className="zero"><p>Nada em {sec.label} ainda.</p></div> : !shown.length ? <p className="mute">Nada encontrado. Tente outra palavra.</p> : rows ? (
         <div className="linhas">{shown.map((e) => <Linha key={e.id} e={e} />)}</div>
       ) : (
-        <div className={'palco k-' + kind}><div className="grade">{shown.map((e) => <Card key={e.id} e={e} onHover={() => setHover(e.id)} />)}</div>{star && <aside className="vitrine" aria-hidden key={star.id}><Face e={star} full /><div><b>{star.name}</b><span>{brief(star)}</span></div></aside>}</div>
+        <Galeria key={kind} kind={kind} l={shown} />
       )}
     </section>
   )

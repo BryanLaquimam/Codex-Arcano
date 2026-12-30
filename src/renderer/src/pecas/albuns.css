@@ -1,0 +1,29 @@
+/* Álbuns de personagens: capa dura com um retrato na janela. As cores são as das pastas (--p-*), mais --p-fio para a moldura */
+.albuns{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:28px 26px;padding:4px 8px 20px 4px}
+.album{--p-t:var(--p-tras,color-mix(in oklab,var(--c) 55%,#000));position:relative;display:block;width:100%;aspect-ratio:4/5;perspective:1100px}
+.a-dentro,.a-capa{position:absolute;inset:0;border-radius:4px 10px 10px 4px}
+.a-dentro{display:grid;grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:8px;padding:14px 12px 14px 22px;overflow:hidden;background:#f3ecdb;box-shadow:3px 3px 0 -1px #d9cdb2,6px 6px 0 -2px #f3ecdb,6px 6px 0 -1px #b9aa88,0 8px 20px #0005}
+.a-dentro .face{border:3px solid #fff;box-shadow:0 1px 4px #0005;border-radius:2px;font-size:22px}
+.a-capa{display:flex;flex-direction:column;align-items:center;gap:9px;padding:15px 12px 13px 24px;background:linear-gradient(90deg,var(--p-t) 0 12px,#0003 12px 14px,transparent 14px),var(--p-frente,var(--c));color:var(--p-tx,var(--on-c));text-align:center;box-shadow:0 2px 6px #0004;transform-origin:left;transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+.a-janela{flex:1;min-height:0;max-width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:50%;box-shadow:0 0 0 3px var(--p-fio,currentColor),0 0 0 6px var(--p-t)}
+.a-capa b{max-width:100%;margin-top:3px;font-family:var(--hf);font-size:20px;line-height:1.12;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.a-capa small{color:inherit;font-size:14px;line-height:1.1}
+.album:is(:hover,:focus-visible) .a-capa{transform:rotateY(-34deg)}.album.abre .a-capa{transform:rotateY(-88deg)}
+.album.fechando .a-capa{animation:a-fecha .32s cubic-bezier(.2,.8,.2,1)}@keyframes a-fecha{from{transform:rotateY(-88deg)}}
+.album.solta{--p-t:var(--pan2);--p-frente:var(--pan);--p-tx:var(--tx);--p-fio:var(--line)}
+
+.a-titulo{margin:0 0 12px}
+.turma{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:0 0 24px}
+.turma button{display:flex;align-items:center;gap:11px;min-width:0;padding:7px 12px 7px 7px;background:var(--pan);border:1px solid var(--line);border-radius:var(--rad)}.turma button:hover{border-color:var(--hi)}
+.turma .face{width:50px;height:50px;flex:none;border-radius:50%;font-size:20px}.turma span:last-child{min-width:0}.turma b{display:block;line-height:1.2;overflow-wrap:anywhere}.turma small{line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.a-dica{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:11px 15px;margin:0 0 20px;background:var(--pan);border:1px solid var(--line);border-radius:var(--rad)}.a-dica p{flex:1 1 280px}
+
+.a-grupos{display:grid;gap:10px;max-height:46vh;overflow:auto;margin:12px 0;padding-right:6px}
+.modal .a-grupos section{margin:0;padding:10px 13px;border:1px solid var(--line);border-radius:var(--rad)}.modal .a-grupos .check{margin:0;align-items:center}
+.a-cab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.a-cab .check{flex:1}.a-grupos summary{width:max-content;margin-top:6px;color:var(--mu);font-size:14px;cursor:pointer}
+.a-grupos ul{list-style:none;display:grid;gap:7px;padding:8px 0 2px 26px}.a-grupos li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}.a-grupos .face{width:32px;height:32px;flex:none;border-radius:50%;font-size:14px}
+
+[data-theme='livro'] .album{--p-tras:#4a2a19;--p-frente:#6d3d22;--p-tx:#f8edd2;--p-fio:#c99a3e}[data-theme='livro'] .album.solta{--p-t:#a58a5c;--p-frente:#d8c294;--p-tx:#33241a}[data-theme='livro'] .a-capa::after{content:"";position:absolute;inset:6px 6px 6px 19px;border:1px solid #c99a3e;pointer-events:none}[data-theme='livro'] .album .face{filter:sepia(.22)}
+[data-theme='jogo'] .album{--p-tras:#17307c;--p-frente:#0e2160;--p-tx:#eff4ff;--p-fio:#6df3e5;transform:skewX(-4deg)}[data-theme='jogo'] :is(.a-dentro,.a-capa,.a-janela){border-radius:2px}[data-theme='jogo'] .a-capa{border:1px solid #3c62c4;font-style:italic}[data-theme='jogo'] .album:is(:hover,:focus-visible) .a-capa{border-color:var(--hi);box-shadow:0 0 22px #5ff0e277}[data-theme='jogo'] .a-dentro{background:#17307c;box-shadow:0 0 0 1px #3c62c4,5px 5px 0 #0e2160,5px 5px 0 1px #3c62c4}[data-theme='jogo'] .a-dentro .face{border-color:#6df3e5}
+[data-theme='viajante'] .album{--p-tras:#c9ac74;--p-frente:#ece5d8;--p-tx:#3b4255;--p-fio:#d3bc8e}[data-theme='viajante'] .album.solta{--p-t:#4d5a7d;--p-frente:#34405f;--p-tx:#f4eee0}[data-theme='viajante'] :is(.a-capa,.a-dentro){border-radius:4px 10px 26px 4px}
+[data-theme='arte'] .album.solta{--p-t:#2f383d;--p-frente:#20272b;--p-fio:#4a565c}
+@media(max-width:560px){.albuns{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}}

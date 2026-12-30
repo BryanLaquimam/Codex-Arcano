@@ -20,6 +20,8 @@ import { Area, Face, ImageDrop, Modal, search, useTrancadas } from './pecas/peca
 import { Icone } from './pecas/Icone'
 import type { Nome } from './icones'
 import { Janela, Salvo } from './pecas/Janela'
+import { BotaoDoMenu, useMenu } from './pecas/Menu'
+import { useVoltarPeloMouse } from './pecas/voltar'
 import { useVivo, Vivo } from './pecas/Vivo'
 import { Mundos, remember, ThemePick } from './telas/Mundos'
 import { colorVars } from './temas/cor'
@@ -72,6 +74,8 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
   const [folder, setFolder] = useState(false)
   const [look, setLook] = useState(false)
   const [alive, setAlive] = useVivo()
+  const menu = useMenu()
+  useVoltarPeloMouse(s.back)
   const [liga, setLiga] = useState(false)
   useAtende()
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setFind(true) } if (e.ctrlKey && e.key.toLowerCase() === 'j') { e.preventDefault(); if (!document.querySelector('dialog[open]')) setNote(true) } if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); if (s.draft) s.saveDraft() } if (e.altKey && e.key === 'ArrowLeft') s.back?.() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [s])
@@ -94,9 +98,9 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
   const cover = world.cover ? `url("${img(world.id, world.cover)}")` : 'none'
   const nav = (label: string, icon: Nome, on: boolean, act: () => void, n?: number) => <button key={label} aria-current={on ? 'page' : undefined} onClick={act}><span className="ico" aria-hidden><Icone n={icon} /></span><span className="txt">{label}</span><i aria-hidden /><small>{n ?? ''}</small></button>
   return (
-    <Janela theme={themeOf(world.theme)} style={colorVars(world.color)} tools={<>{s.back ? <button className="btn small" onClick={s.back}><Icone n="voltar" />Voltar</button> : null}{s.draft && s.draft === r.id ? <span className="rascunho"><span>Ainda não salvo</span><button className="btn small" onClick={() => void s.remove(s.draft!)}><Icone n="fechar" />Descartar</button><button className="btn small primary" onClick={s.saveDraft}><Icone n="feito" />Salvar</button></span> : s.status === 'erro' ? <span className="rascunho"><button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button></span> : null}</>}>
-    <div className={`app v-${r.view}${world.cover ? '' : ' semfoto'}${alive ? '' : ' parado'}`} data-theme={themeOf(world.theme)} style={{ ...colorVars(world.color), '--capa': cover } as React.CSSProperties}>
-      <aside className="nav">
+    <Janela theme={themeOf(world.theme)} style={colorVars(world.color)} tools={<><BotaoDoMenu {...menu} />{s.draft && s.draft === r.id ? <span className="rascunho"><span>Ainda não salvo</span><button className="btn small" onClick={() => void s.remove(s.draft!)}><Icone n="fechar" />Descartar</button><button className="btn small primary" onClick={s.saveDraft}><Icone n="feito" />Salvar</button></span> : s.status === 'erro' ? <span className="rascunho"><button className="btn small danger" onClick={s.retry}>Não salvou. Tentar de novo</button></span> : null}</>}>
+    <div className={`app v-${r.view}${world.cover ? '' : ' semfoto'}${alive ? '' : ' parado'}${menu.oculto ? ' semmenu' : ''}`} data-theme={themeOf(world.theme)} style={{ ...colorVars(world.color), '--capa': cover } as React.CSSProperties}>
+      <aside className="nav" id="menu-lateral">
         <button className="marca" onClick={() => s.go({ view: 'inicio' })}>{world.name}</button>
         <nav aria-label="Seções">
           {nav('Início', 'inicio', r.view === 'inicio', () => s.go({ view: 'inicio' }))}
@@ -113,7 +117,7 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
       <Vivo on={alive} />
       <main className="main">
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
-          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && (r.kind === 'mapa' ? <Pastas kind="mapa" pasta={r.pasta} /> : r.kind === 'nota' || r.kind === 'musica' ? <PastasOuLista kind={r.kind} pasta={r.pasta} /> : <Lista kind={r.kind} />)}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio onde={r.pasta} />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas onde={r.pasta} />}{r.view === 'entregas' && <Entregas />}{r.view === 'cena' && r.id && <Cena key={r.id} id={r.id} />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
+          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && (r.kind === 'mapa' ? <Pastas kind="mapa" pasta={r.pasta} /> : r.kind === 'nota' || r.kind === 'musica' || r.kind === 'personagem' ? <PastasOuLista key={r.kind} kind={r.kind} pasta={r.pasta} /> : <Lista kind={r.kind} />)}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio onde={r.pasta} />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas onde={r.pasta} />}{r.view === 'entregas' && <Entregas />}{r.view === 'cena' && r.id && <Cena key={r.id} id={r.id} />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
           {r.view === 'item' && (e ? <Item e={e} /> : <p className="mute">Isso não existe mais.</p>)}{r.view === 'mesa' && e && <Mesa e={e} />}
         </div>
       </main>

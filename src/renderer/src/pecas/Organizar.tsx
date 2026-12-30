@@ -6,11 +6,12 @@ import { Face, Modal, search, useTrancadas } from './pecas'
 
 const NOVA = '*nova'
 interface Falas { um: string; muitos: string; procurar: string; organizar: string; nova: string; sem: string; nome: string; exemplo: string; de: string; todas: string; nada: string; renomear: string; juntas: string }
-/** Na trilha a pasta se chama clima: mesma peça, outras palavras */
+/** Na trilha a pasta se chama clima e nos personagens, álbum: mesma peça, outras palavras */
 export const FALAS: Record<ComPasta, Falas> = {
   mapa: { um: 'mapa', muitos: 'mapas', procurar: 'Procurar nos mapas', organizar: 'Organizar em pastas', nova: 'Uma pasta nova', sem: 'Sem pasta', nome: 'Nome da pasta', exemplo: 'Batalha, viagem, cidades…', de: 'Mostrar mapas de', todas: 'Todas as pastas', nada: 'Nenhum mapa aqui.', renomear: 'Renomear pasta', juntas: 'Os mapas das duas vão ficar juntos.' },
   nota: { um: 'nota', muitos: 'notas', procurar: 'Procurar nas notas', organizar: 'Organizar em pastas', nova: 'Uma pasta nova', sem: 'Sem pasta', nome: 'Nome da pasta', exemplo: 'Regras, ideias, segredos…', de: 'Mostrar notas de', todas: 'Todas as pastas', nada: 'Nenhuma nota aqui.', renomear: 'Renomear pasta', juntas: 'As notas das duas vão ficar juntas.' },
-  musica: { um: 'música', muitos: 'músicas', procurar: 'Procurar na trilha', organizar: 'Organizar por clima', nova: 'Um clima novo', sem: 'Sem clima', nome: 'Nome do clima', exemplo: 'Calmo, tensão, batalha…', de: 'Mostrar músicas de', todas: 'Todos os climas', nada: 'Nenhuma música aqui.', renomear: 'Renomear clima', juntas: 'As músicas dos dois vão ficar juntas.' }
+  musica: { um: 'música', muitos: 'músicas', procurar: 'Procurar na trilha', organizar: 'Organizar por clima', nova: 'Um clima novo', sem: 'Sem clima', nome: 'Nome do clima', exemplo: 'Calmo, tensão, batalha…', de: 'Mostrar músicas de', todas: 'Todos os climas', nada: 'Nenhuma música aqui.', renomear: 'Renomear clima', juntas: 'As músicas dos dois vão ficar juntas.' },
+  personagem: { um: 'personagem', muitos: 'personagens', procurar: 'Procurar em personagens', organizar: 'Organizar em álbuns', nova: 'Um álbum novo', sem: 'Sem álbum', nome: 'Nome do álbum', exemplo: 'Uma cidade, uma facção, vilões…', de: 'Mostrar personagens de', todas: 'Todos os álbuns', nada: 'Nenhum personagem aqui.', renomear: 'Renomear álbum', juntas: 'Os personagens dos dois vão ficar juntos.' }
 }
 export const quantos = (kind: ComPasta, n: number) => (n === 1 ? `1 ${FALAS[kind].um}` : `${n} ${FALAS[kind].muitos}`)
 
@@ -45,7 +46,7 @@ export function Organizar({ kind, de, onClose }: { kind: ComPasta; de?: string; 
       </div>
       {aviso}
       {!lista.length ? !aviso && <p className="mute">{f.nada}</p> : <div className="arvore"><div>
-        <label className="check"><input type="checkbox" checked={lista.every((e) => sel.has(e.id))} onChange={(e) => marca(lista.map((x) => x.id), e.target.checked)} /> <b>Marcar {kind === 'mapa' ? 'todos' : 'todas'}</b></label>
+        <label className="check"><input type="checkbox" checked={lista.every((e) => sel.has(e.id))} onChange={(e) => marca(lista.map((x) => x.id), e.target.checked)} /> <b>Marcar {kind === 'mapa' || kind === 'personagem' ? 'todos' : 'todas'}</b></label>
         <ul>{lista.map((e) => <li key={e.id}><label className="check"><input type="checkbox" checked={sel.has(e.id)} onChange={(x) => marca([e.id], x.target.checked)} /> <Face e={e} /> {e.name}</label><small className="mute">{pastaDoItem(e) || f.sem}</small></li>)}</ul>
       </div></div>}
       <footer><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={!pode} onClick={move}><Icone n="feito" />{sel.size ? `Mover ${quantos(kind, sel.size)}` : 'Mover'}</button></footer>

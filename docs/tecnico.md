@@ -31,6 +31,7 @@ src/
   shared/compendio.ts   fichas, categorias e busca
   shared/estante.ts     como as fichas viram livros: agrupamento, famílias e filtros
   shared/segredos.ts    o que a mesa não sabe: maços por tipo, envelopes por dono e filtros
+  shared/albuns.ts      sugestão de álbuns para os personagens, pelas ligações
   shared/foundry.ts     monta o arquivo que o módulo do Foundry lê
   shared/cena.ts        o mapa preparado: grade, paredes, luzes, pastas e o que vai no arquivo
   shared/sugerir.ts     palpite de paredes e luzes a partir da pintura
@@ -96,8 +97,8 @@ Anotações livres.
 ```
 
 - `who` é `mesa` (todos sabem) ou uma lista de personagens dos jogadores. Lista vazia quer dizer que só o mestre sabe.
-- `pasta`, nos mapas, nas notas e nas músicas, é o nome da pasta; na trilha, do clima. Sem o campo, vale a primeira etiqueta (na trilha, a primeira que não é de sessão, ver `eSessao`); vazio quer dizer sem pasta. As pastas não são guardadas em lugar nenhum: `pastasDe`, em `shared/modelo.ts`, monta a lista a partir dos itens.
-- `telas/Pastas.tsx` serve às três seções. As palavras de cada uma ficam em `FALAS` (`pecas/Organizar.tsx`), as capas em `pecas/Capas.tsx` e as animações em `pecas/voar.ts`, que mexe só no que está à vista, com `translate`, `scale`, `transform` e `opacity`. A escolha entre pastas e lista fica no `localStorage` (`ver-em-lista-nota` e `ver-em-lista-musica`).
+- `pasta`, nos mapas, nas notas, nas músicas e nos personagens, é o nome da pasta; na trilha, do clima; nos personagens, do álbum. Sem o campo, vale a primeira etiqueta (na trilha e nos personagens, a primeira que não é de sessão, ver `eSessao`); vazio quer dizer sem pasta. As pastas não são guardadas em lugar nenhum: `pastasDe`, em `shared/modelo.ts`, monta a lista a partir dos itens.
+- `telas/Pastas.tsx` serve às quatro seções. As palavras de cada uma ficam em `FALAS` (`pecas/Organizar.tsx`), as capas em `pecas/Capas.tsx` e as animações em `pecas/voar.ts`, que mexe só no que está à vista, com `translate`, `scale`, `transform` e `opacity`. A escolha entre pastas e lista fica no `localStorage` (`ver-em-lista-nota`, `ver-em-lista-musica` e `ver-em-lista-personagem`).
 - O cadeado das pastas de notas fica em `locks`, no `mundo.json`: uma lista com os nomes sem acento nem maiúscula. É só discrição, nada é cifrado. A pasta aberta agora fica só na memória (`livre`, em `estado.tsx`) e tranca quando a rota sai dela. Toda lista nova que mostre notas deve passar por `useTrancadas` (`pecas/pecas.tsx`), que esconde as trancadas e devolve o aviso. `locks` não vai na versão dos jogadores.
 - As ligações usam o `id`, então mudar o nome não quebra nada.
 - Item novo é um rascunho (`start`, em `estado.tsx`): fica só na memória até a pessoa salvar. Quem troca de tela, sai do mundo ou fecha a janela passa por `mayLeave`, que pergunta antes. `create` grava na hora e serve para importações.
@@ -142,6 +143,22 @@ O calendário, os acontecimentos, as ameaças, os mistérios, as cartas e as pos
 - **Tamanhos:** abaixo de `POUCOS` tudo fica aberto. Com um tipo só, os maços são pulados. A tela desenha 100 por vez.
 - **Desfazer** confere se o texto do fato naquela posição ainda é o mesmo antes de devolver quem sabia.
 - As animações usam `voar`, de `pecas/voar.ts`.
+
+## Álbuns de personagens
+
+A tela é a de `telas/Pastas.tsx`, com a capa, a fila dos jogadores e a conferência em `pecas/Albuns.tsx`. `pastasDe` deixa de fora quem é de um jogador.
+
+- **Sugestão:** `sugerirAlbuns`, em `shared/albuns.ts`, olha as ligações com lugares e facções dos dois lados. Só entra quem não tem álbum: `pasta` vazia quer dizer que a pessoa quis assim. Laços `inimigo` e `segredo` tiram aquele par, para um segredo não virar nome de capa.
+- **Quando aparece:** sem nenhum álbum, a tela de álbuns só abre a partir de `POUCOS` personagens e com algo a sugerir. **Agora não** guarda no `localStorage` quantos eram (`albuns-agora-nao-<mundo>`).
+- **Desfazer** tira o campo `pasta` só de quem ainda está onde a sugestão pôs.
+
+## Menu lateral
+
+`pecas/Menu.tsx` esconde e mostra o menu. A classe `semmenu`, no `.app`, muda a grade uma vez só, e o movimento é `translate` no menu e na tela. A escolha fica no `localStorage` (`menu-oculto`).
+
+## Voltar pelo mouse
+
+`pecas/voltar.ts` escuta o botão 3 do mouse. Com um `dialog` aberto ele dispara `cancel`, o mesmo caminho do Esc; sem janela, chama `back`, de `estado.tsx`. Os botões laterais são barrados antes de chegar às telas, para não desenharem no mapa nem arrastarem o quadro.
 
 ## O mundo em um arquivo
 
@@ -252,7 +269,7 @@ A barra de cima (`pecas/Janela.tsx`) é desenhada pelo aplicativo, com as cores 
 
 As letras (`--hf` nos títulos, `--bf` no texto) são livres, com licença OFL, e vão dentro do aplicativo. Para usar outra, instale o pacote `@fontsource/...`, acrescente em `temas/fontes.css` e junte a licença em `public/licencas-das-fontes.txt`.
 
-O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento. As pastas aceitam `--p-tras`, `--p-frente`, `--p-tx`, `--p-r` e `--p-b`; use cores sólidas. Os discos aceitam `--d-l` (claridade), `--d-c` (força da cor) e `--d-r` (cantos); a cor de cada capa sai do nome do clima. A estante do compêndio usa as cores `--e-*`, no fim de `pecas/estante.css`; sem um bloco próprio, o tema novo fica com as do Arte. Os envelopes dos segredos aceitam `--v-papel`, `--v-aba`, `--v-borda`, `--v-tx`, `--v-selo` e `--v-carta`.
+O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento. As pastas aceitam `--p-tras`, `--p-frente`, `--p-tx`, `--p-r` e `--p-b`; use cores sólidas. Os álbuns usam as três primeiras e `--p-fio`, a moldura do retrato, no fim de `pecas/albuns.css`. Os discos aceitam `--d-l` (claridade), `--d-c` (força da cor) e `--d-r` (cantos); a cor de cada capa sai do nome do clima. A estante do compêndio usa as cores `--e-*`, no fim de `pecas/estante.css`; sem um bloco próprio, o tema novo fica com as do Arte. Os envelopes dos segredos aceitam `--v-papel`, `--v-aba`, `--v-borda`, `--v-tx`, `--v-selo` e `--v-carta`.
 
 ## Ícones
 

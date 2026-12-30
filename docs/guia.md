@@ -20,6 +20,7 @@
 - [Levar para o Foundry](#levar-para-o-foundry)
 - [Preparar um mapa para o Foundry](#preparar-um-mapa-para-o-foundry)
 - [Mapa da lore](#mapa-da-lore)
+- [Personagens](#personagens)
 - [Mapas](#mapas)
 - [Notas](#notas)
 - [Trilha sonora](#trilha-sonora)
@@ -88,12 +89,12 @@ Colocou na seção errada? No fim da página, troque em **Seção**. As ligaçõ
 
 - **Editar:** clique em cima do texto e escreva.
 - **Imagem:** clique nela para ver grande. Role para aproximar, arraste para andar, e Esc fecha. Para mudar, use **Trocar imagem** ou arraste um arquivo para cima dela. Aceita PNG, JPG, WEBP, GIF e AVIF, até 60 MB.
-- **Etiquetas:** escreva e aperte Enter. Elas viram filtros na lista. Nos mapas e nas notas, a primeira também é a [pasta](#mapas). Na trilha, ela é o [clima](#trilha-sonora).
+- **Etiquetas:** escreva e aperte Enter. Elas viram filtros na lista. Nos mapas e nas notas, a primeira também é a [pasta](#mapas). Na trilha, ela é o [clima](#trilha-sonora), e nos personagens, o [álbum](#personagens).
 - **Outro campo:** precisa de "Classe" ou "Dívidas"? Escreva o nome e clique em **Adicionar campo**.
 - **Ligações:** aparecem nas duas páginas. Escreva o motivo, porque ele aparece no mapa da lore.
 - **Anotações:** texto livre, com negrito, títulos e listas. Nomes que já existem no mundo viram links sozinhos.
 
-**Procurar:** `Ctrl + K` procura no mundo inteiro, também dentro dos textos. **Voltar:** `Alt + ←`, ou o botão na barra de cima da janela.
+**Procurar:** `Ctrl + K` procura no mundo inteiro, também dentro dos textos. **Voltar:** o botão lateral do mouse, como no navegador, ou `Alt + ←`. Com uma janela aberta, o botão do mouse fecha ela, como Esc. **Mais espaço:** `Ctrl + B` [esconde o menu](#mudar-a-aparência).
 
 ## Quem sabe o quê
 
@@ -317,6 +318,27 @@ Ele se desenha sozinho com as **histórias**, os **personagens dos jogadores** e
 
 Está vazio? Crie histórias e marque **De um jogador** nos personagens.
 
+## Personagens
+
+<img src="fotos/albuns.webp" width="760" alt="Álbuns de retratos, um deles entreaberto, com os personagens dos jogadores em cima">
+
+Os personagens marcados com **De um jogador** ficam em cima, sempre à vista. Os outros ficam em **álbuns**. Clique num para ver os retratos e em **Personagens**, ao lado do nome, para sair. A busca procura em todos, também nos jogadores.
+
+- **De onde vêm:** o álbum de um personagem é a primeira etiqueta dele, até você escolher outro. Cada um fica em um álbum só.
+- **Sessões viram filtro:** uma etiqueta como "Sessão 01" não cria álbum. Ela aparece em cima, para mostrar só quem é daquela sessão.
+- **Mudar vários:** clique em **Organizar**, marque os personagens e escolha o álbum. Ali também se cria um novo.
+- **Mudar um:** abra o personagem e escreva em **Álbum**. Apague o nome para deixar sem álbum.
+- **Renomear:** entre no álbum e clique em **Renomear**.
+
+**Sugestão:** quando há gente sem álbum, o aplicativo procura as ligações dela com lugares e facções. Clique em **Conferir sugestão**, desmarque o que não quiser e confirme. Nada muda antes disso, e logo depois dá para **Desfazer**.
+
+- Quem tem ligação com mais de um lugar vai para o que junta mais gente.
+- Ligações do tipo **Inimigos** e **Segredo** não contam.
+- Uma pessoa sozinha não cria álbum, mas entra num que já existe.
+- **Agora não** guarda o aviso, que só volta se aparecer mais gente para arrumar.
+
+**Ver em lista** mostra todos numa lista só. O aplicativo lembra essa escolha neste computador. Com poucos personagens e nenhum álbum, a tela já é a lista.
+
 ## Mapas
 
 Os mapas ficam em **pastas**. Clique numa para entrar e em **Mapas**, ao lado do nome, para sair. Lá dentro, as outras etiquetas viram filtros. A busca procura em todas as pastas e diz onde cada mapa está.
@@ -369,6 +391,8 @@ Clique em **Aparência**, no menu, para trocar tema, cor, capa, nome e sistema d
 A tela **Seus mundos** segue o tema do último mundo aberto. Para deixar um fixo, clique em **Aparência** nela e escolha. Essa escolha vale só neste computador e não muda nenhum mundo.
 
 Cada tema tem um fundo animado. Para parar, desmarque **Fundo animado neste computador** na mesma janela. Ele também para se as animações estiverem desligadas no seu sistema.
+
+**Ocultar o menu lateral:** clique em **Ocultar menu**, na barra de cima da janela, ou aperte `Ctrl + B`. O botão continua no mesmo lugar para trazer o menu de volta. O aplicativo lembra essa escolha neste computador.
 
 As letras e os ícones também mudam com o tema. Se você escrever um emoji num texto, ele aparece como ícone do tema. O que você escreveu continua igual, e parar o mouse em cima mostra o emoji original.
 
