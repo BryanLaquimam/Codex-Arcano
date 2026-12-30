@@ -27,6 +27,7 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Tela dos jogadores.** Uma segunda janela para a TV, que só mostra o que você mandar.
 - **Conversa com o Foundry.** Leva o calendário e as fichas para o Foundry 14, por um módulo próprio. No D&D 5e, a barra de data também ganha o tema do mundo. O clima do dia pode animar a cena com chuva, neve ou folhas ao vento. No D&D 5e, ataques, danos e testes já vão montados.
 - **Mapas e notas em pastas.** Batalha, regras, segredos: cada pasta abre com o que é dela, e a busca acha em todas. Uma pasta de notas pode ter cadeado, para nada aparecer sem querer.
+- **Segredos em envelopes.** Tudo o que a mesa ainda não sabe, num envelope lacrado para cada personagem, lugar ou história. Contou para a mesa? O segredo sai do envelope, e dá para desfazer.
 - **Trilha em discos.** Um disco por clima. Clique, ele sai da capa girando e mostra as músicas, com o botão de tocar ao lado.
 - **Mapas prontos para jogar.** Marque paredes, portas, janelas e luzes no seu mapa, com ajuda de sugestões, e ele chega ao Foundry como cena pronta, na pasta certa. O Foundry busca direto do aplicativo aberto ou de um arquivo. Serve para qualquer sistema.
 - **Traz o que você já tem.** Aponte a pasta da campanha, com textos, Word, imagens, notas do Obsidian e PDFs. O aplicativo separa, você confere, e os originais ficam como estão.
@@ -85,6 +86,12 @@ Escolha a categoria, depois o livro, e ele abre com as fichas. O aplicativo arru
 <img src="docs/fotos/estante.webp" width="840" alt="Prateleira de madeira com os itens separados em livros e um deles aberto, com o sumário e as fichas">
 
 <sub>As fichas da foto são do System Reference Document 5.1, da Wizards of the Coast, sob a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode), obtidas pelo [Open5e](https://open5e.com).</sub>
+
+### Segredos em envelopes
+
+Veja de uma vez de quem ainda há segredo, e abra só o envelope que interessa.
+
+<img src="docs/fotos/segredos.webp" width="840" alt="Envelopes de papel com lacre de cera, um para cada personagem, com o nome e a quantidade de segredos">
 
 ### Tempo, pistas e relações
 

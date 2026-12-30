@@ -30,6 +30,7 @@ src/
   shared/tempo.ts       datas do calendário inventado, ameaças e pistas
   shared/compendio.ts   fichas, categorias e busca
   shared/estante.ts     como as fichas viram livros: agrupamento, famílias e filtros
+  shared/segredos.ts    o que a mesa não sabe: maços por tipo, envelopes por dono e filtros
   shared/foundry.ts     monta o arquivo que o módulo do Foundry lê
   shared/cena.ts        o mapa preparado: grade, paredes, luzes, pastas e o que vai no arquivo
   shared/sugerir.ts     palpite de paredes e luzes a partir da pintura
@@ -132,6 +133,15 @@ Fica em `<mundo>/compendio/`: `compendio.json` (categorias, livros e créditos),
 ## Tempo, pistas e cartas
 
 O calendário, os acontecimentos, as ameaças, os mistérios, as cartas e as posições do quadro de relações ficam em `mundo.json`. As contas de datas estão em `shared/tempo.ts` e usam um número corrido de dias, que vale também para anos negativos.
+
+## Envelopes de segredos
+
+`telas/Segredos.tsx` mostra os fatos com `who` diferente de `mesa`. Nada novo é gravado: os maços e envelopes saem de `shared/segredos.ts`, pelos tipos de página de `SECTIONS`.
+
+- **Lugar:** o campo `pasta` da rota guarda `segredos`, `segredos/tipo` ou `segredos/tipo/id` (`escreverAonde` e `lerAonde`). Vazio é a aba dos mistérios.
+- **Tamanhos:** abaixo de `POUCOS` tudo fica aberto. Com um tipo só, os maços são pulados. A tela desenha 100 por vez.
+- **Desfazer** confere se o texto do fato naquela posição ainda é o mesmo antes de devolver quem sabia.
+- As animações usam `voar`, de `pecas/voar.ts`.
 
 ## O mundo em um arquivo
 
@@ -242,7 +252,7 @@ A barra de cima (`pecas/Janela.tsx`) é desenhada pelo aplicativo, com as cores 
 
 As letras (`--hf` nos títulos, `--bf` no texto) são livres, com licença OFL, e vão dentro do aplicativo. Para usar outra, instale o pacote `@fontsource/...`, acrescente em `temas/fontes.css` e junte a licença em `public/licencas-das-fontes.txt`.
 
-O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento. As pastas aceitam `--p-tras`, `--p-frente`, `--p-tx`, `--p-r` e `--p-b`; use cores sólidas. Os discos aceitam `--d-l` (claridade), `--d-c` (força da cor) e `--d-r` (cantos); a cor de cada capa sai do nome do clima. A estante do compêndio usa as cores `--e-*`, no fim de `pecas/estante.css`; sem um bloco próprio, o tema novo fica com as do Arte.
+O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento. As pastas aceitam `--p-tras`, `--p-frente`, `--p-tx`, `--p-r` e `--p-b`; use cores sólidas. Os discos aceitam `--d-l` (claridade), `--d-c` (força da cor) e `--d-r` (cantos); a cor de cada capa sai do nome do clima. A estante do compêndio usa as cores `--e-*`, no fim de `pecas/estante.css`; sem um bloco próprio, o tema novo fica com as do Arte. Os envelopes dos segredos aceitam `--v-papel`, `--v-aba`, `--v-borda`, `--v-tx`, `--v-selo` e `--v-carta`.
 
 ## Ícones
 

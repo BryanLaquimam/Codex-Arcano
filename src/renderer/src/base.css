@@ -327,3 +327,21 @@ select option:is(:hover,:focus-visible),.sugestoes li:is(:hover,[data-at]){backg
 .tocando{display:grid;grid-template-columns:290px minmax(0,1fr);gap:26px;align-items:start}.toca{position:sticky;top:12px;padding-top:4px}.toca .d-peca{width:232px}.toca .d-vinil{translate:56%}.toca .d-capa b{font-size:25px}
 @media(max-width:1080px){.tocando{grid-template-columns:minmax(0,1fr);gap:18px}.toca{position:static}.toca .d-peca{width:172px}.toca .d-capa{padding:11px 12px}.toca .d-capa b{font-size:19px}.toca .d-capa small{font-size:13px}}
 @media(max-width:560px){.discos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 10px}.d-capa{padding:11px 12px}.d-capa b{font-size:18px}}
+
+/* O que a mesa não sabe: maços, envelopes e a carta. O tema pode trocar --v-papel, --v-aba, --v-borda, --v-tx, --v-selo e --v-carta (cores sólidas) */
+.barrasegredos{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}.barrasegredos .ondeestou h2{margin:0;overflow-wrap:anywhere}.barrasegredos>.input{flex:1 1 200px;max-width:340px}
+.envelopes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 22px;padding-top:12px}.envelopes.macos{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.envelope,.v-carta{--v-1:var(--v-papel,#e4cd98);--v-2:var(--v-aba,#d6ba7c);--v-3:var(--v-borda,#a98a4e);--v-4:var(--v-tx,#3d2508)}
+.envelope{position:relative;display:flex;flex-direction:column;width:100%;color:var(--v-4);border-radius:5px;transition:translate .2s cubic-bezier(.2,.8,.2,1)}
+.envelope:is(:hover,:focus-visible){translate:0 -5px}
+.envelope.maco::before,.envelope.maco::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:5px;background:var(--v-2);border:1px solid var(--v-3);rotate:-2.2deg;transition:rotate .2s cubic-bezier(.2,.8,.2,1)}.envelope.maco::after{rotate:1.8deg}.envelope.maco:is(:hover,:focus-visible)::before{rotate:-4deg}.envelope.maco:is(:hover,:focus-visible)::after{rotate:3.6deg}.envelopes.macos{isolation:isolate}
+.v-corpo{position:relative;display:block;height:92px;background:var(--v-1);border:1px solid var(--v-3);border-bottom:0;border-radius:5px 5px 0 0}
+.v-aba{position:absolute;inset:0 0 auto;height:76px;background:var(--v-3);clip-path:polygon(0 0,100% 0,50% 100%)}.v-aba::before{content:"";position:absolute;inset:0;background:var(--v-2);clip-path:polygon(1.5% 0,98.5% 0,50% 97%)}
+.v-selo{position:absolute;left:50%;top:50px;width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;border-radius:48% 52% 50% 50%/52% 48% 53% 47%;background:var(--v-selo,#9c2f2a);--i-a:#ffe9d6;--i-ao:.22;--i-ac:#ffe9d6;--i-t:#ffe9d6;--i-s:#ffe9d6;box-shadow:inset 0 0 0 4px #0003,0 2px 4px #0005;font-size:20px}
+.v-nome{flex:1;display:block;padding:9px 15px 12px;background:var(--v-1);border:1px solid var(--v-3);border-top:0;border-radius:0 0 5px 5px}.v-nome b{display:block;font-family:var(--hf);font-size:19px;line-height:1.2;overflow-wrap:anywhere}.envelope.maco .v-nome b{font-size:22px}.v-nome small{color:inherit;font-size:14px}
+.envelope.fechando .v-aba{transform-origin:top;animation:v-lacra .3s cubic-bezier(.2,.8,.2,1)}.envelope.fechando .v-selo{animation:v-carimba .3s .12s backwards cubic-bezier(.2,.8,.2,1)}@keyframes v-lacra{from{transform:scaleY(-.6)}}@keyframes v-carimba{from{transform:scale(1.7);opacity:0}}
+.v-carta{--mu:#6b573c;--line:#b3a077;--hi:#7a4a12;max-width:860px;padding:10px 24px;background:var(--v-carta,#f4ead2);color:var(--v-carta-tx,#33241a);border:1px solid var(--v-3);border-radius:4px;box-shadow:0 8px 26px #0005}.v-carta>p{padding:14px 0}
+.v-carta .segredos{gap:0}.v-carta .segredos>.semdono{grid-template-columns:minmax(0,1fr);gap:8px;padding:15px 0;background:none;border:0;border-radius:0;font-size:16.5px}.v-carta .semdono+.semdono{border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.desfaz{position:fixed;z-index:45;left:50%;bottom:66px;translate:-50% 0;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:9px 14px;border-radius:var(--rad);background:var(--pan2);color:var(--tx);border:1px solid var(--line);box-shadow:0 8px 26px #0007}
+.maisitens{display:block;margin:20px auto 0}
+.misterio.fechado{padding-block:11px}.misterio .pergunta{flex:1;min-width:200px;overflow-wrap:anywhere}.misterio .pergunta b{display:block;font-size:17px}

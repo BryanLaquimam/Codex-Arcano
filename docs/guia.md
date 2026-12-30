@@ -151,9 +151,18 @@ Monte os meses, os dias da semana, as luas e as estações do seu mundo. Depois:
 
 ## Pistas e segredos
 
-Cada mistério é uma pergunta com pistas. Marque as que o grupo já achou. O aplicativo avisa quando um mistério só tem uma pista, porque se ela passar batida a história trava.
+Cada mistério é uma pergunta com pistas. Marque as que o grupo já achou. O aplicativo avisa quando um mistério só tem uma pista, porque se ela passar batida a história trava. Os mistérios aparecem fechados, com quantas pistas já foram achadas: clique num deles para abrir. Os resolvidos ficam no fim.
 
-Em **O que a mesa não sabe** ficam todos os fatos secretos do mundo, para você decidir quando contar.
+Em **O que a mesa não sabe** ficam todos os fatos secretos do mundo, para você decidir quando contar. São os que você escreve em **O que há para descobrir**, na página de cada coisa.
+
+1. A primeira tela mostra um maço de envelopes para cada tipo: personagens, lugares, histórias. Só aparecem os tipos que têm segredo.
+2. Clique num maço para ver os envelopes, um por dono.
+3. Clique num envelope para ler. Marque ali mesmo quem já sabe. Com **Mesa toda**, o segredo sai do envelope. Clicou sem querer? Use **Desfazer**.
+
+- **Ninguém sabe** e **Alguém sabe** filtram os segredos, e há um botão para cada personagem dos jogadores que sabe de algum.
+- **A busca** procura em todos os envelopes, no texto e no nome do dono.
+- **Ver em lista** mostra tudo em sequência. O aplicativo lembra a escolha.
+- Com menos de 12 segredos, eles aparecem direto, sem envelopes. Se todos são do mesmo tipo, os maços também somem.
 
 ## Cartas e cartazes
 
