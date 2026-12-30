@@ -1,3 +1,4 @@
+import './fontes.css'
 import './livro.css'
 import './jogo.css'
 import './viajante.css'

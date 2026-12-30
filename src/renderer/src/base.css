@@ -187,3 +187,5 @@ select.input{width:auto}select option{background:#fff;color:#222}
 /* Aviso de gravação legível quando passa por cima do texto */
 .salvo{padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--bg) 82%,transparent)}
 .rascunho{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 14px;border-radius:99px;background:var(--pan2);border:1px solid var(--hi);font-size:14px}
+/* Letras diferentes têm alturas diferentes: iguala o corpo do texto entre os temas */
+[data-theme]{font-size-adjust:.49}[data-theme] :is(h1,h2,h3,.marca,.titulo){font-size-adjust:none;font-weight:400}[data-theme='jogo'] :is(h1,h2,h3,.marca,.titulo){font-weight:700}

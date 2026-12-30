@@ -1,6 +1,5 @@
 /* Arte em destaque: escuro, com a própria capa do mundo iluminando o fundo */
-[data-theme='arte']{--faixa-bg:#0b0e0f;--faixa-tx:#d5dad6;--bg:#0f1214;--pan:#1a1f22;--pan2:#242a2e;--line:#39424700;--line:#394247;--tx:#eef0ec;--mu:#a3aeaa;--hi:color-mix(in oklab,var(--c,#d9a441) 72%,#fff);--btn:var(--c,#d9a441);--btn-tx:var(--on-c,#14110c);--hf:Bahnschrift,"Segoe UI",sans-serif;--bf:"Segoe UI Variable Text","Segoe UI",sans-serif;--rad:9px}
-[data-theme='arte'] :is(h1,h2,.marca,.titulo){font-stretch:82%}
+[data-theme='arte']{--faixa-bg:#0b0e0f;--faixa-tx:#d5dad6;--bg:#0f1214;--pan:#1a1f22;--pan2:#242a2e;--line:#39424700;--line:#394247;--tx:#eef0ec;--mu:#a3aeaa;--hi:color-mix(in oklab,var(--c,#d9a441) 72%,#fff);--btn:var(--c,#d9a441);--btn-tx:var(--on-c,#14110c);--hf:Marcellus,"Segoe UI",sans-serif;--bf:"Alegreya Sans","Segoe UI",sans-serif;--rad:9px}
 .app[data-theme='arte']{--pan:#1a1f22d9;--pan2:#2a3135cc}
 .app[data-theme='arte']::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0f1214f2,#0f1214b8),var(--capa) center/cover;filter:blur(34px) saturate(1.5);opacity:.75}
 .app[data-theme='arte']{overflow:hidden}[data-theme='arte'] .nav{overflow:hidden auto}

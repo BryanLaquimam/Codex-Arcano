@@ -17,6 +17,14 @@
     "dist:linux": "electron-vite build && electron-builder --linux --config electron-builder.yml"
   },
   "devDependencies": {
+    "@fontsource/alegreya": "^6.0.1",
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/chakra-petch": "^6.0.1",
+    "@fontsource/im-fell-english": "^6.0.0",
+    "@fontsource/marcellus": "^6.0.0",
+    "@fontsource/mulish": "^6.0.1",
+    "@fontsource/philosopher": "^6.0.1",
     "@types/d3-force": "^3.0.10",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",

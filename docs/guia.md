@@ -116,7 +116,7 @@ A tela **Seus mundos** segue o tema do último mundo aberto. Para deixar um fixo
 
 Cada tema tem um fundo animado. Para parar, desmarque **Fundo animado neste computador** na mesma janela. Ele também para se as animações estiverem desligadas no seu sistema.
 
-Os ícones também mudam com o tema. Se você escrever um emoji num texto, ele aparece como ícone do tema. O que você escreveu continua igual, e parar o mouse em cima mostra o emoji original.
+As letras e os ícones também mudam com o tema. Se você escrever um emoji num texto, ele aparece como ícone do tema. O que você escreveu continua igual, e parar o mouse em cima mostra o emoji original.
 
 ## Backup e outro computador
 

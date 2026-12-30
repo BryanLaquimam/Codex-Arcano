@@ -12,5 +12,6 @@ const devCsp = {
 export default defineConfig({
   main: { resolve: { alias } },
   preload: { resolve: { alias } },
-  renderer: { resolve: { alias }, plugins: [react(), devCsp] }
+  // Fontes sempre em arquivo: a trava de segurança não aceita nada embutido no CSS
+  renderer: { resolve: { alias }, plugins: [react(), devCsp], build: { assetsInlineLimit: 0 } }
 })

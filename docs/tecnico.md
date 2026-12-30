@@ -127,6 +127,8 @@ A tela dos mundos (`telas/Mundos.tsx`) usa as mesmas classes, com `.lobby` no lu
 
 A barra de cima (`pecas/Janela.tsx`) é desenhada pelo aplicativo, com as cores `--faixa-bg` e `--faixa-tx` do tema. Os botões de minimizar, maximizar e fechar são do sistema e recebem as mesmas cores, por isso elas precisam ser sólidas.
 
+As letras (`--hf` nos títulos, `--bf` no texto) são livres, com licença OFL, e vão dentro do aplicativo. Para usar outra, instale o pacote `@fontsource/...`, acrescente em `temas/fontes.css` e junte a licença em `public/licencas-das-fontes.txt`.
+
 O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento.
 
 ## Ícones
