@@ -46,6 +46,8 @@ export interface Entity {
   recap?: string
   /** Mapa */
   pins?: Pin[]
+  /** Em que pasta da tela de mapas ele fica. Sem isso vale a primeira etiqueta; vazio é "Sem pasta" */
+  pasta?: string
   /** Mapa preparado para o Foundry: grade, paredes e luzes */
   cena?: Cena
   /** Música */
@@ -138,8 +140,23 @@ export function fromFile(text: string): Entity {
     body: m[2],
     updated: Number(d.updated) || 0,
     ...(d.kind === 'sessao' ? { goals: arr<Goal>(d.goals), scenes: arr<Scene>(d.scenes).map((s) => ({ ...s, notes: str(s.notes), cast: arr<string>(s.cast), music: arr<string>(s.music) })) } : {}),
-    ...(d.kind === 'mapa' ? { pins: arr<Pin>(d.pins) } : {})
+    ...(d.kind === 'mapa' ? { pins: arr<Pin>(d.pins) } : {}),
+    ...(d.pasta === undefined ? {} : { pasta: str(d.pasta) })
   }
+}
+
+export const pastaDoMapa = (e: Entity) => (e.pasta ?? e.tags[0] ?? '').trim()
+export interface PastaDeMapas { key: string; nome: string; itens: Entity[] }
+/** Os mapas separados em pastas, em ordem. Acento e maiúscula não criam pasta nova, e "Sem pasta" (key vazia) fica no fim. */
+export function pastasDeMapas(ents: Entity[]): PastaDeMapas[] {
+  const m = new Map<string, PastaDeMapas>()
+  for (const e of ents) {
+    if (e.kind !== 'mapa') continue
+    const nome = pastaDoMapa(e), key = fold(nome), p = m.get(key)
+    if (p) p.itens.push(e)
+    else m.set(key, { key, nome: nome || 'Sem pasta', itens: [e] })
+  }
+  return [...m.values()].sort((a, b) => Number(!a.key) - Number(!b.key) || a.nome.localeCompare(b.nome, 'pt-BR'))
 }
 
 /** Troca de quem sabe: liga ou desliga um PJ; com todos ligados vira "mesa toda" */

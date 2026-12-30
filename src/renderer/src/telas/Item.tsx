@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { fmtMin, LACOS, relsOf, type Laco, sectionOf, SECTIONS, type Entity, type Kind, type Pin, type Scene } from '@shared/modelo'
+import { fmtMin, LACOS, pastaDoMapa, pastasDeMapas, relsOf, type Laco, sectionOf, SECTIONS, type Entity, type Kind, type Pin, type Scene } from '@shared/modelo'
 import { img, plain, useStore } from '../estado'
 import { brief } from './Lista'
 import { Ampliar } from '../pecas/Ampliar'
@@ -8,6 +8,7 @@ import { anteriormente } from '@shared/mostrar'
 import { Mostrar } from '../mostrar'
 import { Refs } from '../pecas/Ficha'
 import { Icone } from '../pecas/Icone'
+import { Sugere } from '../pecas/Sugere'
 import { Texto } from '../pecas/Texto'
 
 const swap = <T,>(l: T[], i: number, v: T) => l.map((x, k) => (k === i ? v : x))
@@ -38,6 +39,7 @@ export function Item({ e }: { e: Entity }) {
           <div className="meta">
             {e.tags.map((t, i) => <span className="tag" key={t + i}>{t}<button aria-label={`Tirar ${t}`} onClick={() => set({ tags: cut(e.tags, i) })}><Icone n="fechar" /></button></span>)}
             <input className="novatag" placeholder="+ etiqueta" aria-label="Nova etiqueta" value={tag} onChange={(x) => setTag(x.target.value)} onKeyDown={(x) => { if (x.key === 'Enter' && tag.trim()) { if (!e.tags.includes(tag.trim())) set({ tags: [...e.tags, tag.trim()] }); setTag('') } }} />
+            {e.kind === 'mapa' && <label className="check napasta"><Icone n="pasta" />Pasta <Sugere placeholder="Sem pasta" options={pastasDeMapas(s.ents).filter((p) => p.key).map((p) => p.nome)} value={e.pasta ?? pastaDoMapa(e)} onChange={(v) => set({ pasta: v.slice(0, 60) })} /></label>}
             {e.kind === 'personagem' && <label className="check"><input type="checkbox" checked={!!e.pj} onChange={(x) => set({ pj: x.target.checked || undefined })} /> De um jogador</label>}
             {e.kind === 'sessao' && <><label className="check">Número <input className="input mini" type="number" min={0} value={e.number ?? ''} onChange={(x) => set({ number: x.target.value === '' ? undefined : Number(x.target.value) })} /></label><label className="check"><input type="checkbox" checked={!!e.done} onChange={(x) => set({ done: x.target.checked || undefined })} /> Já jogada</label><button className="btn primary" onClick={() => s.go({ view: 'mesa', id: e.id })}><Icone n="sessao" />Abrir na mesa</button></>}
           </div>

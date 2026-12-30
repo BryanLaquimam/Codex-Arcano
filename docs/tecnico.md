@@ -94,6 +94,7 @@ Anotações livres.
 ```
 
 - `who` é `mesa` (todos sabem) ou uma lista de personagens dos jogadores. Lista vazia quer dizer que só o mestre sabe.
+- `pasta`, só nos mapas, é o nome da pasta na tela **Mapas**. Sem o campo, vale a primeira etiqueta; vazio quer dizer sem pasta. As pastas não são guardadas em lugar nenhum: `pastasDeMapas`, em `shared/modelo.ts`, monta a lista a partir dos mapas. `telas/Mapas.tsx` anima só os que estão à vista, com `translate`, `scale` e `opacity`.
 - As ligações usam o `id`, então mudar o nome não quebra nada.
 - Item novo é um rascunho (`start`, em `estado.tsx`): fica só na memória até a pessoa salvar. Quem troca de tela, sai do mundo ou fecha a janela passa por `mayLeave`, que pergunta antes. `create` grava na hora e serve para importações.
 - As gravações entram numa fila. Cada arquivo é escrito ao lado e trocado no fim, para nunca ficar pela metade.
@@ -226,7 +227,7 @@ A barra de cima (`pecas/Janela.tsx`) é desenhada pelo aplicativo, com as cores 
 
 As letras (`--hf` nos títulos, `--bf` no texto) são livres, com licença OFL, e vão dentro do aplicativo. Para usar outra, instale o pacote `@fontsource/...`, acrescente em `temas/fontes.css` e junte a licença em `public/licencas-das-fontes.txt`.
 
-O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento.
+O começo de `base.css` lista as cores e fontes que todo tema precisa definir. Só com elas o tema já funciona. O resto é acabamento. As pastas de mapas aceitam `--p-tras`, `--p-frente`, `--p-tx`, `--p-r` e `--p-b`; use cores sólidas.
 
 ## Ícones
 

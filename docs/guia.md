@@ -87,7 +87,7 @@ Colocou na seção errada? No fim da página, troque em **Seção**. As ligaçõ
 
 - **Editar:** clique em cima do texto e escreva.
 - **Imagem:** clique nela para ver grande. Role para aproximar, arraste para andar, e Esc fecha. Para mudar, use **Trocar imagem** ou arraste um arquivo para cima dela. Aceita PNG, JPG, WEBP, GIF e AVIF, até 60 MB.
-- **Etiquetas:** escreva e aperte Enter. Elas viram filtros na lista.
+- **Etiquetas:** escreva e aperte Enter. Elas viram filtros na lista. Nos mapas, a primeira também é a [pasta](#mapas).
 - **Outro campo:** precisa de "Classe" ou "Dívidas"? Escreva o nome e clique em **Adicionar campo**.
 - **Ligações:** aparecem nas duas páginas. Escreva o motivo, porque ele aparece no mapa da lore.
 - **Anotações:** texto livre, com negrito, títulos e listas. Nomes que já existem no mundo viram links sozinhos.
@@ -238,7 +238,7 @@ Abra um mapa e clique em **Preparar para o Foundry**. Tudo o que você marcar é
 2. **Peça sugestões.** **Sugerir paredes e luzes** funciona bem em caverna, mina e masmorra de fundo escuro. Em casa e em mapa claro, acha pouco ou nada. As sugestões ficam em laranja e só valem quando você clica em **Ficar com**.
 3. **Desenhe o resto.** **Linha** segue de ponto em ponto. **Caixa** faz as quatro paredes de uma sala. Uma porta desenhada em cima da parede abre o espaço dela.
 4. **Ponha as luzes.** Vela, tocha, lampião, lâmpada, neon, cristal e outras. O alcance é em quadrados e a cor é sua.
-5. **Diga onde fica.** Região, local e tipo decidem a pasta no Foundry e viram filtros na lista de mapas.
+5. **Diga onde fica.** Região, local e tipo decidem a pasta no Foundry e viram filtros dentro das [pastas de mapas](#mapas).
 
 | Você marca | Na mesa |
 | --- | --- |
@@ -293,6 +293,15 @@ Ele se desenha sozinho com as **histórias**, os **personagens dos jogadores** e
 Está vazio? Crie histórias e marque **De um jogador** nos personagens.
 
 ## Mapas
+
+Os mapas ficam em **pastas**. Clique numa para entrar e em **Mapas**, ao lado do nome, para sair. Lá dentro, as outras etiquetas viram filtros. A busca procura em todas as pastas e diz onde cada mapa está.
+
+- **De onde vêm:** a pasta de um mapa é a primeira etiqueta dele, até você escolher outra. Cada mapa fica em uma pasta só.
+- **Mudar vários:** clique em **Organizar**, marque os mapas e escolha a pasta. Ali também se cria uma pasta nova.
+- **Mudar um:** abra o mapa e escreva em **Pasta**. Apague o nome para deixar sem pasta.
+- **Renomear:** entre na pasta e clique em **Renomear**. Com o nome de outra que já existe, as duas se juntam.
+
+Uma pasta some quando o último mapa sai dela. As pastas daqui não mudam as do Foundry, que seguem região, local e tipo.
 
 Coloque a imagem, clique em **Marcar um lugar** e depois no ponto do mapa. O marcador pode levar a um lugar, a uma pessoa ou a **outro mapa**: assim a cidade abre a partir do mapa do continente. Pare o mouse em cima para ver um resumo, e dê dois cliques para abrir.
 

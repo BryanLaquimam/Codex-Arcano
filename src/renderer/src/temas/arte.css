@@ -15,3 +15,5 @@
 /* Lista: vidro escuro, com um fio da cor do mundo do lado do escolhido */
 [data-theme='arte']{--l-bg:#161b1e;--l-hover:#ffffff12;--l-on:color-mix(in srgb,var(--c,#d9a441) 24%,transparent);--l-on-tx:var(--hi);--l-item:6px}
 [data-theme='arte'] :is(select option:checked,.sugestoes li[aria-selected=true]){box-shadow:inset 3px 0 var(--btn)}
+/* A pasta dos sem pasta é sólida: o vidro deixaria os mapas aparecerem pela frente */
+[data-theme='arte'] .pasta.solta{--p-t:#2f383d;--p-frente:#20272b}

@@ -27,3 +27,5 @@
 /* Lista: tira de papel com fio duplo, linhas pontilhadas e um floreio no escolhido */
 [data-theme='livro']{--l-bg:#f6ecd3;--l-bd:#a9803f;--l-hover:#e0cda3;--l-on:transparent;--l-on-tx:#7c231d;--l-item:0;--l-sinal:"❧";--l-sombra:0 10px 24px #3a241766}
 [data-theme='livro'] ::picker(select){border:3px double #a9803f}[data-theme='livro'] .sugestoes{border:3px double #a9803f}[data-theme='livro'] select option:not(:last-child),[data-theme='livro'] .sugestoes li:not(:last-child){border-bottom:1px dotted #a08258}[data-theme='livro'] select option::checkmark{font-size:1.1em}
+/* Pasta de couro com fio dourado */
+[data-theme='livro'] .pasta{--p-tras:#4a2a19;--p-frente:#6d3d22;--p-tx:#f8edd2;--p-r:3px}[data-theme='livro'] .pasta.solta{--p-tras:#a58a5c;--p-frente:#d8c294;--p-tx:#33241a}[data-theme='livro'] .pasta .frente{box-shadow:inset 0 0 0 4px var(--p-frente),inset 0 0 0 5px #c99a3e}[data-theme='livro'] .pasta .face{filter:sepia(.22)}
