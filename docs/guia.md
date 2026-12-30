@@ -241,7 +241,7 @@ Em **Mapas**, clique em **Levar para o Foundry**. A janela mostra a pasta de cad
 Codex Arcano
   Lugares
     Vila das Lanternas
-      Taverna do Pavio      um local com dois mapas ou mais
+      Taverna do Pavio    um local com dois mapas ou mais
       Outros locais       os que só têm um
   Encontros prontos
     Estrada e floresta
