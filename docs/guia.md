@@ -3,6 +3,7 @@
 [← Voltar](../README.md)
 
 - [Os primeiros cinco minutos](#os-primeiros-cinco-minutos)
+- [Trazer uma pasta](#trazer-uma-pasta)
 - [As seções](#as-seções)
 - [A página de cada coisa](#a-página-de-cada-coisa)
 - [Quem sabe o quê](#quem-sabe-o-quê)
@@ -37,7 +38,34 @@ Quando você cria algo novo, ele só entra no mundo depois de clicar em **Salvar
 
 Depois de salvo, não precisa mais do botão: cada mudança é gravada sozinha, e um aviso rápido de **Salvo** aparece embaixo.
 
+## Trazer uma pasta
+
+Já tem a campanha espalhada em textos e imagens? Na tela **Seus mundos**, clique em **Trazer uma pasta**. Para colocar num mundo que já está aberto, o botão fica em **Aparência**.
+
+<img src="fotos/pasta.webp" width="760" alt="Janela para conferir os arquivos de uma pasta antes de trazer">
+
+1. Escolha a pasta. O aplicativo só lê e copia: os seus arquivos continuam onde estão.
+2. Confira a separação. Ela é feita pelo nome das pastas e dos arquivos. O que não deu para adivinhar aparece em **Sem pista**.
+3. Para mudar vários de uma vez, marque e escolha a seção em **marcados vão para**. Também dá para mudar o nome ou escolher **Não trazer**.
+4. Clique em **Trazer**. Antes disso, nada entra no mundo.
+
+| Arquivo | O que vira |
+| --- | --- |
+| `.md`, `.txt` e Word (`.docx`) | Uma página com o texto inteiro |
+| Imagem com o mesmo nome de um texto | A foto daquela página |
+| Outra imagem | Uma página nova, com a foto e o nome do arquivo |
+| PDF | Um livro no Compêndio |
+| Ligações do Obsidian (`[[assim]]`) | Ligações entre as páginas |
+
+O resto fica em **Ficam de fora**, com o motivo. Músicas em arquivo não entram, porque a trilha sonora usa links. Um `.doc` antigo precisa ser salvo como `.docx`.
+
+Tudo entra como segredo seu. Se o mundo já tem algo com o mesmo nome, aquele arquivo começa em **Ficam de fora**. Se você trouxer assim mesmo, entra ao lado, sem trocar o que existe.
+
+O aplicativo não olha o que há dentro das imagens e não divide um texto com vários personagens. Ele vira uma página só.
+
 ## As seções
+
+O menu tem quatro grupos, e abre um por vez: **Mundo**, **Trama**, **Mesa** e **Consulta**. Para deixar uma seção sempre à vista, passe o mouse nela e clique na estrela.
 
 | Seção | Para guardar |
 | --- | --- |
@@ -57,7 +85,7 @@ Colocou na seção errada? No fim da página, troque em **Seção**. As ligaçõ
 <img src="fotos/pagina.webp" width="760" alt="Página de uma personagem">
 
 - **Editar:** clique em cima do texto e escreva.
-- **Imagem:** clique no quadro, arraste um arquivo ou cole. Aceita PNG, JPG, WEBP, GIF e AVIF, até 60 MB.
+- **Imagem:** clique nela para ver grande. Role para aproximar, arraste para andar, e Esc fecha. Para mudar, use **Trocar imagem** ou arraste um arquivo para cima dela. Aceita PNG, JPG, WEBP, GIF e AVIF, até 60 MB.
 - **Etiquetas:** escreva e aperte Enter. Elas viram filtros na lista.
 - **Outro campo:** precisa de "Classe" ou "Dívidas"? Escreva o nome e clique em **Adicionar campo**.
 - **Ligações:** aparecem nas duas páginas. Escreva o motivo, porque ele aparece no mapa da lore.
@@ -98,7 +126,7 @@ Clique em **Abrir na mesa**.
 
 - **Começar** liga o relógio. Ao lado, ajuste a duração da sessão, que começa em 210 minutos.
 - Se as cenas que faltam passarem do tempo que resta em mais de 10 minutos, aparece um aviso.
-- Clique em alguém do elenco para ver a pessoa ao lado, sem sair da cena.
+- Clique em alguém do elenco para ver a pessoa ao lado, sem sair da cena. Clique na foto para ver grande.
 - **Cena feita** marca e passa para a próxima.
 - Fechar o aplicativo pausa o relógio. Depois é só clicar em **Continuar**.
 
@@ -212,12 +240,13 @@ As letras e os ícones também mudam com o tema. Se você escrever um emoji num 
 
 Seus mundos ficam em `Documentos`, na pasta `Codex Arcano`, uma pasta para cada mundo.
 
-Para salvar um mundo em um arquivo só, abra **Aparência** e clique em **Salvar o mundo em um arquivo**:
+Para tirar um mundo daqui, abra **Aparência** e clique em **Levar o mundo**:
 
 - **Tudo, com segredos:** serve de backup e para abrir em outro computador. Você decide se os livros em PDF vão junto.
 - **Só o que os jogadores sabem:** você marca quem e o que eles já conhecem. Vão o nome, a imagem, a aparência e os fatos marcados como **A mesa sabe**. Textos livres, notas, sessões, pistas, ameaças, cartas e o compêndio ficam de fora.
+- **Pasta comum:** cria uma pasta com os textos e as imagens separados por seção, para abrir no Obsidian ou em qualquer editor. Vai tudo, com segredos. Para backup, prefira a primeira opção, que guarda o mundo exatamente como ele é.
 
-Para abrir, clique em **Trazer mundo** na tela **Seus mundos**. Ele entra sempre como um mundo novo e nunca passa por cima de outro. O arquivo `.codex` é um ZIP comum.
+As duas primeiras criam um arquivo `.codex`. Para abrir, clique em **Trazer mundo** na tela **Seus mundos**. Ele entra sempre como um mundo novo e nunca passa por cima de outro. O arquivo `.codex` é um ZIP comum.
 
 Não abra o mesmo mundo em dois computadores ao mesmo tempo.
 

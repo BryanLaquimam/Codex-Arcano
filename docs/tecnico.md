@@ -33,6 +33,9 @@ src/
   shared/jogadores.ts   a cópia do mundo sem segredos
   main/acervo.ts        grava e lê o compêndio
   main/pacote.ts        o mundo em um arquivo (zip.ts faz o ZIP)
+  shared/pasta.ts       palpites e conversão dos textos de uma pasta qualquer
+  main/pasta.ts         lê a pasta escolhida e copia o que foi conferido
+  shared/comum.ts       o mundo em textos comuns (main/comum.ts grava a pasta)
   main/atualizar.ts     procura, baixa e confere a versão nova
   main/cofre.ts         chaves de API (ainda sem uso)
   preload/index.ts      a única ponte entre a tela e o sistema
@@ -115,6 +118,16 @@ O calendário, os acontecimentos, as ameaças, os mistérios, as cartas e as pos
 `main/pacote.ts` cria um ZIP com `codex.json` (formato e versão), `mundo.json`, os `.md`, as imagens e o compêndio. Na volta, cada nome precisa bater com uma lista fechada, cada conteúdo passa pelo `validar.ts` e a soma de verificação é conferida. Tudo é montado numa pasta à parte e só vira mundo no fim, com identificador novo.
 
 `shared/jogadores.ts` monta a versão sem segredos copiando só campos permitidos. Um campo novo no modelo fica de fora até alguém incluir ali.
+
+## Uma pasta qualquer
+
+`main/pasta.ts` lê a pasta e guarda os caminhos do lado do sistema. A tela recebe uma lista e devolve só números, nomes e seções, então não consegue pedir um arquivo de fora dela. Atalhos para outras pastas não são seguidos, e a pasta dos próprios mundos é recusada. O limite é de 5000 arquivos.
+
+`shared/pasta.ts` não toca no disco: `propor` dá os palpites e `montar` converte os textos e as ligações. Para reconhecer outro nome de pasta, acrescente em `PALAVRAS`.
+
+A cópia nunca escreve por cima. Um mundo novo só ganha o `mundo.json` no fim. Se algo falhar no meio, sai apenas o que esta importação criou.
+
+`shared/comum.ts` faz o caminho contrário. Ele serve para ler em outro programa, e não guarda tudo o que o `.codex` guarda, como a posição dos marcadores.
 
 ## Foundry
 

@@ -26,6 +26,7 @@ Personagens, lugares, histórias, sessões, mapas e músicas de todas as suas ca
 - **Tempo e mistério.** Calendário inventado com luas, linha do tempo, relógio das ameaças e pistas com aviso.
 - **Tela dos jogadores.** Uma segunda janela para a TV, que só mostra o que você mandar.
 - **Conversa com o Foundry.** Leva o calendário e as fichas para o Foundry 14, por um módulo próprio. No D&D 5e, ataques, danos e testes já vão montados.
+- **Traz o que você já tem.** Aponte a pasta da campanha, com textos, Word, imagens, notas do Obsidian e PDFs. O aplicativo separa, você confere, e os originais ficam como estão.
 - **O mundo cabe num arquivo.** Para guardar, levar a outro computador ou mandar aos jogadores uma versão sem segredos.
 - **Salva sozinho.** Você clica em Salvar só ao criar algo novo. Depois disso, cada mudança é gravada na hora.
 - **Funciona sem internet e sem conta.** Tudo fica no seu computador. A internet só é usada quando você abre uma música ou procura uma atualização.
@@ -91,7 +92,13 @@ Cada mundo usa o seu, e dá para trocar quando quiser em **Aparência**. A tela 
 ## Perguntas rápidas
 
 **Onde ficam meus mundos?**
-Em `Documentos`, na pasta `Codex Arcano`. Para fazer backup, copie essa pasta ou use **Salvar o mundo em um arquivo**, em **Aparência**.
+Em `Documentos`, na pasta `Codex Arcano`. Para fazer backup, copie essa pasta ou use **Levar o mundo**, em **Aparência**.
+
+**Já tenho a campanha em outra pasta. Preciso digitar tudo de novo?**
+Não. Use **Trazer uma pasta**. O [guia](docs/guia.md#trazer-uma-pasta) mostra o que entra.
+
+**E se eu quiser sair do aplicativo?**
+Em **Levar o mundo**, a opção **Pasta comum** cria textos e imagens que abrem em qualquer programa.
 
 **Se eu desinstalar, perco tudo?**
 Não. O aplicativo sai e os seus mundos ficam.
