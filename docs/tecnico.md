@@ -199,9 +199,11 @@ A tela é a de `telas/Pastas.tsx`, com a capa, a fila dos jogadores e a conferê
 
 ## Uma pasta qualquer
 
-`main/pasta.ts` lê a pasta e guarda os caminhos do lado do sistema. A tela recebe uma lista e devolve só números, nomes e seções, então não consegue pedir um arquivo de fora dela. Atalhos para outras pastas não são seguidos, e a pasta dos próprios mundos é recusada. O limite é de 5000 arquivos.
+`main/pasta.ts` lê a pasta e guarda os caminhos do lado do sistema. A tela recebe uma lista e devolve só números, nomes e seções, então não consegue pedir um arquivo de fora dela. Atalhos para outras pastas não são seguidos, e a pasta dos próprios mundos é recusada. O limite é de 30 mil arquivos (`MAX_ARQUIVOS`), e a mesma conta vale para a lista que volta da tela.
 
-`shared/pasta.ts` não toca no disco: `propor` dá os palpites e `montar` converte os textos e as ligações. Para reconhecer outro nome de pasta, acrescente em `PALAVRAS`.
+O andamento vai para a tela pelo canal `pasta:andamento`, no máximo dez vezes por segundo em cada fase. `pasta:parar` levanta uma marca que é conferida a cada arquivo, e parar segue o mesmo caminho de um erro: desfaz tudo. Os nomes livres saem de `nomeador`, em memória, porque perguntar ao disco nome por nome fica lento quando há milhares de `image.png`. Uma página que o `validar.ts` recusa fica de fora sozinha.
+
+`shared/pasta.ts` não toca no disco: `propor` dá os palpites, inclusive a pasta de origem, e `montar` converte os textos e as ligações. `resumo` monta o texto para pedir ajuda, e nada nele pode vir de um nome: extensão desconhecida vira "outro" e o erro perde o que está entre aspas e os caminhos. Para reconhecer outro nome de pasta, acrescente em `PALAVRAS`.
 
 A cópia nunca escreve por cima. Um mundo novo só ganha o `mundo.json` no fim. Se algo falhar no meio, sai apenas o que esta importação criou.
 

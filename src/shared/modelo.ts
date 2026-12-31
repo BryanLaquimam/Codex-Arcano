@@ -149,6 +149,18 @@ export function freeId(name: string, taken: (id: string) => boolean): string {
   return id
 }
 
+/** O mesmo que freeId, para muitos de uma vez: lembra onde parou em cada nome, em vez de contar tudo de novo */
+export function nomeador(usados: Set<string>): (name: string) => string {
+  const prox = new Map<string, number>()
+  return (name) => {
+    const base = slug(name)
+    let i = prox.get(base) ?? 1, id: string
+    do { id = i === 1 ? base : `${base}-${i}`; i++ } while (usados.has(id))
+    prox.set(base, i); usados.add(id)
+    return id
+  }
+}
+
 export const blank = (kind: Kind, id: string, name: string): Entity => ({
   id, kind, name, subtitle: '', tags: [], fields: [], facts: [], links: [], body: '', updated: Date.now(),
   ...(kind === 'sessao' ? { scenes: [], goals: [] } : {}), ...(kind === 'mapa' ? { pins: [] } : {})

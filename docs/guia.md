@@ -52,7 +52,7 @@ Já tem a campanha espalhada em textos e imagens? Na tela **Seus mundos**, cliqu
 1. Escolha a pasta. O aplicativo só lê e copia: os seus arquivos continuam onde estão.
 2. Confira a separação. Ela é feita pelo nome das pastas e dos arquivos. O que não deu para adivinhar aparece em **Sem pista**.
 3. Para mudar vários de uma vez, marque e escolha a seção em **marcados vão para**. Também dá para mudar o nome ou escolher **Não trazer**.
-4. Clique em **Trazer**. Antes disso, nada entra no mundo.
+4. Clique em **Trazer**. Antes disso, nada entra no mundo. O andamento aparece na tela, e **Parar** desfaz o que já tinha entrado. Se só faltarem os livros em PDF, as páginas ficam e os livros que faltam são avisados.
 
 | Arquivo | O que vira |
 | --- | --- |
@@ -63,6 +63,15 @@ Já tem a campanha espalhada em textos e imagens? Na tela **Seus mundos**, cliqu
 | Ligações do Obsidian (`[[assim]]`) | Ligações entre as páginas |
 
 O resto fica em **Ficam de fora**, com o motivo. Músicas em arquivo não entram, porque a trilha sonora usa links. Um `.doc` antigo precisa ser salvo como `.docx`.
+
+### Pasta muito grande
+
+- **Diga o que é uma pasta inteira.** Escolha a pasta em **Todas as pastas**, clique em **Marcar estes** e escolha a seção. Também dá para procurar por nome.
+- **As suas pastas continuam.** Em Personagens, Lugares, Facções, Itens, Mapas e Notas, cada página fica na pasta de onde veio. Se não quiser, desmarque **Manter as minhas pastas** antes de trazer. Notas do Obsidian com etiquetas continuam separadas por elas.
+- **São até 30 mil arquivos por vez.** Se tiver mais, traga uma pasta de dentro por vez, sempre para o mesmo mundo.
+- **A pasta vem do Google Drive?** Baixe pelo site do Drive e extraia o `.zip`: os Documentos Google vêm como Word. Pelo programa do Drive no computador, eles são só atalhos (`.gdoc`) e ficam de fora.
+- **Um arquivo com problema não atrapalha os outros.** Ele aparece no fim, na lista do que não entrou.
+- **Precisa de ajuda?** Abra **Precisa de ajuda com esta pasta?** e copie o resumo. Ele só tem números, tipos de arquivo e o erro, se houver, sem nenhum nome ou texto da sua campanha.
 
 Tudo entra como segredo seu. Se o mundo já tem algo com o mesmo nome, aquele arquivo começa em **Ficam de fora**. Se você trouxer assim mesmo, entra ao lado, sem trocar o que existe.
 

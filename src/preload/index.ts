@@ -3,7 +3,7 @@ import type { Acervo, Categoria, Ficha, Livro } from '../shared/compendio'
 import type { SrdId, SrdKind } from '../shared/importar'
 import type { Mostra } from '../shared/mostrar'
 import type { Paginas } from '../shared/livro'
-import type { Achado, Decisao } from '../shared/pasta'
+import type { Achado, Andamento, Decisao } from '../shared/pasta'
 import type { Entity, Kind, World } from '../shared/modelo'
 
 type Ligacao = { ligada: boolean; porta?: number; pareados: number; codigo?: string; vence?: number }
@@ -53,10 +53,13 @@ const api = {
   savePlain: (w: string, livros: boolean) => call<boolean>('mundos:comum', w, livros),
   bringWorld: () => call<World | null>('mundos:trazer'),
   /** A pasta escolhida fica guardada do outro lado; daqui só saem números da lista */
-  pickFolder: () => call<{ nome: string; achados: Achado[] } | null>('pasta:escolher'),
+  pickFolder: () => call<{ nome: string; achados: Achado[]; bytes: number } | null>('pasta:escolher'),
   folderImage: (i: number) => call<Uint8Array<ArrayBuffer>>('pasta:ver', i),
   folderBook: (i: number) => call<Uint8Array<ArrayBuffer>>('pasta:livro', i),
   bringFolder: (l: Decisao[], to: { id: string } | { novo: Omit<World, 'id' | 'created'> }) => call<{ world: World; count: number; faltou: string[] }>('pasta:trazer', l, to),
+  copySummary: (t: string) => call<void>('pasta:resumo', t),
+  stopFolder: () => call<void>('pasta:parar'),
+  onFolder: (cb: (a: Andamento) => void) => { const f = (_: unknown, a: Andamento) => cb(a); ipcRenderer.on('pasta:andamento', f); return () => { ipcRenderer.off('pasta:andamento', f) } },
   dropFolder: () => call<void>('pasta:largar'),
   showPlayers: (m: Mostra) => call<void>('jogadores:abrir', m),
   closePlayers: () => call<void>('jogadores:fechar'),

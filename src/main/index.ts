@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, net, protocol, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, net, protocol, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
 import { spawn } from 'child_process'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { promises as fs } from 'fs'
@@ -14,7 +14,7 @@ import { imageExt, vBook, vCats, vEntity, vMostra, vFicha, vFichas, vIds, vPages
 import { Conexao } from './conexao'
 import { guardarMapas, verMapas } from './mapas'
 import { pastaComum } from './comum'
-import { caminho, olharPasta, trazerPasta, type Pasta } from './pasta'
+import { caminho, olharPasta, PAROU, trazerPasta, type Acompanha, type Pasta } from './pasta'
 
 // Nenhuma porta aberta, a não ser a conexão com o Foundry, que a pessoa liga (conexao.ts). A tela só fala com o sistema por estes canais, dentro deste processo.
 protocol.registerSchemesAsPrivileged([{ scheme: 'mundo', privileges: { standard: true, secure: true } }])
@@ -35,6 +35,13 @@ let lib: Biblioteca
 let comp: Compendio
 const MAX_PDF = 400 * 1024 * 1024
 let pasta: Pasta | null = null
+let pararPasta = false
+/** A tela não precisa saber de cada arquivo: dez avisos por segundo bastam */
+function acompanha(): Acompanha {
+  pararPasta = false
+  let fase = '', quando = 0
+  return { parou: () => pararPasta, passo: (a) => { const t = Date.now(); if (a.fase === fase && t - quando < 100) return; fase = a.fase; quando = t; win?.webContents.send('pasta:andamento', a) } }
+}
 const aberta = (): Pasta => { if (!pasta) throw new Error('Escolha a pasta de novo'); return pasta }
 
 /** Só a nossa página, na janela principal, pode pedir alguma coisa */
@@ -222,15 +229,17 @@ function routes(): void {
   handle('pasta:escolher', async () => {
     const r = await dialog.showOpenDialog(win!, { title: 'Escolher a pasta da campanha', properties: ['openDirectory'] })
     if (r.canceled || !r.filePaths[0]) return null
-    pasta = await olharPasta(r.filePaths[0], lib.root, MAX_IMAGE, MAX_PDF)
-    return { nome: pasta.nome, achados: pasta.achados }
+    try { pasta = await olharPasta(r.filePaths[0], lib.root, MAX_IMAGE, MAX_PDF, acompanha()) } catch (e) { if (e instanceof Error && e.message === PAROU) return null; throw e }
+    return { nome: pasta.nome, achados: pasta.achados, bytes: pasta.bytes }
   })
   handle('pasta:ver', (i) => fs.readFile(caminho(aberta(), i, 'imagem')))
   handle('pasta:livro', (i) => fs.readFile(caminho(aberta(), i, 'livro')))
   handle('pasta:trazer', (l, d) => {
     const o = (d ?? {}) as { id?: unknown; novo?: unknown }
-    return trazerPasta(lib, aberta(), vDecisoes(l), o.id === undefined ? { novo: vWorldNew(o.novo) } : { id: vId(o.id) })
+    return trazerPasta(lib, aberta(), vDecisoes(l), o.id === undefined ? { novo: vWorldNew(o.novo) } : { id: vId(o.id) }, acompanha())
   })
+  handle('pasta:resumo', (t) => { if (typeof t !== 'string' || t.length > 20_000) throw new Error('Pedido recusado: resumo'); clipboard.writeText(t) })
+  handle('pasta:parar', () => { pararPasta = true })
   handle('pasta:largar', () => { pasta = null })
   handle('mundos:comum', async (w, livros) => {
     const id = vId(w)

@@ -35,7 +35,7 @@ Personagens, lugares, itens, histórias, sessões, mapas e músicas de todas as 
 - **Segredos em envelopes.** Tudo o que a mesa ainda não sabe, num envelope lacrado para cada personagem, lugar ou história. Contou para a mesa? O segredo sai do envelope, e dá para desfazer.
 - **Trilha em discos.** Um disco por clima. Clique, ele sai da capa girando e mostra as músicas, com o botão de tocar ao lado.
 - **Mapas prontos para jogar.** Marque paredes, portas, janelas e luzes no seu mapa, com ajuda de sugestões, e ele chega ao Foundry como cena pronta, na pasta certa. O Foundry busca direto do aplicativo aberto ou de um arquivo. Serve para qualquer sistema.
-- **Traz o que você já tem.** Aponte a pasta da campanha, com textos, Word, imagens, notas do Obsidian e PDFs. O aplicativo separa, você confere, e os originais ficam como estão.
+- **Traz o que você já tem.** Aponte a pasta da campanha, com textos, Word, imagens, notas do Obsidian e PDFs. O aplicativo separa, você confere, e os originais ficam como estão. Aguenta pastas enormes, com até 30 mil arquivos, e mantém as suas pastas.
 - **O mundo cabe num arquivo.** Para guardar, levar a outro computador ou mandar aos jogadores uma versão sem segredos.
 - **Salva sozinho.** Você clica em Salvar só ao criar algo novo. Depois disso, cada mudança é gravada na hora.
 - **Funciona sem internet e sem conta.** Tudo fica no seu computador. A internet só é usada quando você abre uma música ou procura uma atualização.

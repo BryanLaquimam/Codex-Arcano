@@ -1,13 +1,17 @@
 import YAML from 'yaml'
-import { blank, fold, type Entity, type Kind } from './modelo'
+import { blank, fold, temPasta, type Entity, type Kind } from './modelo'
+
+export const MAX_ARQUIVOS = 30_000
+/** Em que pé está: o total só existe depois que a lista de arquivos ficou pronta */
+export interface Andamento { fase: 'listar' | 'olhar' | 'ler' | 'copiar' | 'gravar'; n: number; total?: number }
 
 /** Uma pasta qualquer, de qualquer jeito: o que é cada arquivo e em que seção ele parece caber. Aqui nada lê nem grava. */
 export type Tipo = 'texto' | 'imagem' | 'livro' | 'fora'
 /** O que foi achado no disco */
 export interface Arquivo { rel: string; tipo: Tipo; /** Por que não entra, ou o que se perde */ nota?: string; /** Imagens que o texto mostra */ mostra?: string[] }
 /** O palpite que a pessoa confere. "de" é o texto de quem a imagem vira a foto. */
-export interface Achado { i: number; rel: string; tipo: Tipo; name: string; kind?: Kind; de?: number; nota?: string }
-export interface Decisao { i: number; name: string; kind?: Kind; de?: number }
+export interface Achado { i: number; rel: string; tipo: Tipo; name: string; kind?: Kind; de?: number; nota?: string; /** A pasta de onde veio, quando o nome dela diz algo além da seção */ pasta?: string }
+export interface Decisao { i: number; name: string; kind?: Kind; de?: number; pasta?: string }
 
 const PALAVRAS: [Kind, string][] = [
   ['mapa', 'mapa mapas map maps battlemap battlemaps'],
@@ -35,12 +39,23 @@ function secao(rel: string, tipo: Tipo, raiz: string): Kind | undefined {
   for (const d of [...dirs].reverse()) { const k = palpite(d); if (k) return k }
   return dele ?? palpite(raiz)
 }
+const COMUNS = new Set('retrato retratos portrait portraits token tokens imagem imagens image images img imgs foto fotos arte artes art arts anexo anexos attachments assets arquivo arquivos files texto textos docs documentos de da do das dos e the of and'.split(' '))
+/** A pasta mais próxima que diz algo novo: em "NPCs/Porto Alto/Fotos" é "Porto Alto", e em "NPCs" não há nenhuma. Dentro da própria seção, o tipo conta: "Itens/Armas" é "Armas". */
+function origem(rel: string): string | undefined {
+  const { dirs } = partes(rel)
+  for (let i = dirs.length - 1; i >= 0; i--) {
+    const uteis = fold(dirs[i]).split(/[^\p{L}\p{N}]+/u).filter((p) => p && !/^\d+$/.test(p) && !COMUNS.has(p)), k = palpite(dirs[i])
+    if (uteis.some((p) => !QUAL.has(p)) || (uteis.length && k && dirs.slice(0, i).some((d) => palpite(d) === k))) return nomeLimpo(dirs[i])
+  }
+  return undefined
+}
 /** raiz é o nome da pasta escolhida, que também pode dizer alguma coisa ("NPCs") */
 export function propor(l: Arquivo[], raiz: string): Achado[] {
   const out = l.map((a, i): Achado => {
     const base = { i, rel: a.rel, tipo: a.tipo, name: nomeLimpo(partes(a.rel).stem), ...(a.nota ? { nota: a.nota } : {}) }
     const kind = a.tipo === 'texto' || a.tipo === 'imagem' ? secao(a.rel, a.tipo, raiz) : undefined
-    return kind ? { ...base, kind } : base
+    const pasta = a.tipo === 'texto' || a.tipo === 'imagem' ? origem(a.rel) : undefined
+    return { ...base, ...(kind ? { kind } : {}), ...(pasta ? { pasta } : {}) }
   })
   const info = l.map((a) => { const p = partes(a.rel); return { dir: fold(p.dirs.join('/')), stem: fold(p.stem), file: fold(p.file) } })
   const fotos = new Map<string, number[]>(), porArquivo = new Map<string, number[]>()
@@ -109,7 +124,35 @@ function cabecalho(t: string): { tags: string[]; fields: Entity['fields']; body:
   }
 }
 
-export interface Lido { i: number; rel: string; name: string; kind: Kind; id: string; text: string; formato: 'md' | 'pronto'; image?: string }
+/** As seções que guardam a pasta de origem. A trilha fica de fora: lá a pasta é o clima, que a pasta do disco não diz. */
+export const emPastas = (k: Kind) => temPasta(k) && k !== 'musica'
+
+/* ---------- Resumo para pedir ajuda ---------- */
+const TIPOS = new Set('md markdown txt docx doc odt rtf pages pdf png jpg jpeg jfif webp gif avif bmp svg heic tif tiff psd mp3 ogg wav flac m4a opus aac wma mp4 mov mkv webm zip rar 7z gdoc gsheet gslides gdraw gform gmap xls xlsx csv ods ppt pptx odp json html htm xml url lnk codex db'.split(' '))
+/** Só números e tipos: quem recebe não descobre nenhum nome da campanha. Extensão desconhecida pode ser pedaço de um nome, então vira "outro". */
+export function resumo(l: Pick<Achado, 'rel' | 'tipo' | 'kind' | 'de' | 'nota'>[], x: { versao: string; bytes?: number; erro?: string; andamento?: Andamento; faltou?: number }): string {
+  const conta = (f: (a: (typeof l)[number]) => string | undefined) => { const m = new Map<string, number>(); for (const a of l) { const k = f(a); if (k) m.set(k, (m.get(k) ?? 0) + 1) } return [...m].sort((a, b) => b[1] - a[1]).map(([k, n]) => `  ${k}: ${n}`) }
+  const pastas = new Set(l.map((a) => partes(a.rel).dirs.join('/')))
+  const e = x.erro && semNomes(x.erro)
+  return [
+    `Codex Arcano ${x.versao}: resumo de uma pasta, sem nomes nem textos`,
+    ...(e ? [`Erro: ${e}`] : []),
+    ...(x.andamento ? [`Parou em: ${x.andamento.fase}, ${x.andamento.n}${x.andamento.total ? ` de ${x.andamento.total}` : ''}`] : []),
+    ...(l.length ? [
+      `Arquivos: ${l.length}${x.bytes === undefined ? '' : ` (${Math.round(x.bytes / 1e6)} MB)`}`,
+      `Pastas: ${pastas.size}, com até ${Math.max(...[...pastas].map((p) => (p ? p.split('/').length : 0)))} níveis`,
+      `Caminho mais longo: ${l.reduce((n, a) => Math.max(n, a.rel.length), 0)} letras`,
+      'Tipos:', ...conta((a) => { const t = a.rel.match(/\.([^./]+)$/)?.[1].toLowerCase(); return t && TIPOS.has(t) ? t : 'outro' }),
+      'Palpites:', ...conta((a) => (a.tipo === 'fora' ? 'fica de fora' : a.tipo === 'livro' ? 'livro' : a.de !== undefined ? 'foto de uma página' : a.kind ?? 'sem pista'))
+    ] : []),
+    ...(l.some((a) => a.nota) ? ['Avisos:', ...conta((a) => a.nota?.replace(/^as \d+ imagens/, 'imagens'))] : []),
+    ...(x.faltou ? [`Não entraram: ${x.faltou}`] : [])
+  ].join('\n')
+}
+/** Mensagens do sistema trazem o caminho do arquivo: fica só o código. Nas outras, sai o que está entre aspas. */
+const semNomes = (e: string) => e.match(/\bE[A-Z]{3,}\b/)?.[0] ?? (/[\\/]/.test(e) ? 'erro com o caminho de um arquivo' : e.replace(/["'“‘].*["'”’]/s, '(nome)'))
+
+export interface Lido { pasta?: string; i: number; rel: string; name: string; kind: Kind; id: string; text: string; formato: 'md' | 'pronto'; image?: string }
 export interface FotoLida { rel: string; name?: string }
 /** Textos já lidos → páginas prontas, com as ligações entre eles. Tudo entra como segredo do mestre. */
 export function montar(l: Lido[], fotos: Map<string, FotoLida>): Entity[] {
@@ -125,6 +168,7 @@ export function montar(l: Lido[], fotos: Map<string, FotoLida>): Entity[] {
   return l.map((x) => {
     const e = blank(x.kind, x.id, x.name)
     if (x.image) e.image = x.image
+    if (x.pasta && emPastas(x.kind)) e.pasta = x.pasta
     if (x.kind === 'sessao') { const n = x.name.match(/\d{1,4}/); if (n) e.number = Number(n[0]) }
     if (x.formato !== 'md') return { ...e, body: x.text }
     const h = cabecalho(x.text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'))
@@ -137,6 +181,8 @@ export function montar(l: Lido[], fotos: Map<string, FotoLida>): Entity[] {
       .replace(/!\[[^\]]*\]\(<?([^)>\n]+?)>?(?:\s+"[^"]*")?\)/g, (tudo, a: string) => (FOTO.test(a) && !/^[a-z]+:/i.test(a) ? foto(a) : tudo))
       .replace(/(?<!!)\[([^\]\n]+)\]\(<?([^)>\n]+\.md)(?:#[^)>]*)?>?\)/gi, (tudo, t: string, a: string) => { const o = /^[a-z]+:/i.test(a) ? undefined : anota(a); return o ? `[[${o.name}|${t}]]` : tudo })
     for (const m of body.matchAll(/\[\[([^\]|#]+)[^\]]*\]\]/g)) anota(m[1])
+    // Quem já separava por etiquetas continua com elas
+    if (h.tags.length) delete e.pasta
     return { ...e, tags: h.tags, fields: h.fields.map((f) => ({ ...f, value: f.value.replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]/g, (_, a: string, b?: string) => b ?? a) })), body: body.trim(), links: [...liga].filter((to) => { if (jaLigados.has(`${to} ${x.id}`)) return false; jaLigados.add(`${x.id} ${to}`); return true }).map((to) => ({ to, why: 'Citado nas anotações', who: [] })) }
   })
 }

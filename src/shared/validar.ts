@@ -5,7 +5,7 @@ import type { Mostra } from './mostrar'
 import { PAPEIS, type Ameaca, type Calendario, type Data, type Entrega, type Evento, type Misterio, type Papel, type TipoNota } from './tempo'
 import { ARES, CLIMAS, type Ar, type Tempo } from './clima'
 import { GRADES, LUZES, PAREDES, TERRENOS, type Cena } from './cena'
-import type { Decisao } from './pasta'
+import { MAX_ARQUIVOS, type Decisao } from './pasta'
 import { AMBIENTES, LISTAS, type Ambiente, type Improviso, type Lista } from './improviso'
 import { NOTAS, TRATOS } from './mesa'
 import { NA_GAVETA } from './montagem'
@@ -23,7 +23,7 @@ const text = (v: unknown, w: string, max = MAX_TEXT): string => (typeof v === 's
 const opt = <T>(v: unknown, f: (v: unknown) => T): T | undefined => (v === undefined || v === null ? undefined : f(v))
 const num = (v: unknown, w: string): number => (typeof v === 'number' && Number.isFinite(v) ? v : bad(w))
 const bool = (v: unknown) => v === true
-const list = <T>(v: unknown, w: string, f: (v: unknown) => T): T[] => (Array.isArray(v) && v.length <= 5000 ? v.map(f) : bad(w))
+const list = <T>(v: unknown, w: string, f: (v: unknown) => T, max = 5000): T[] => (Array.isArray(v) && v.length <= max ? v.map(f) : bad(w))
 
 export const vId = (v: unknown): string => { const s = text(v, 'identificador', 80); return /^[a-z0-9][a-z0-9-]*$/.test(s) ? s : bad('identificador') }
 export const vKind = (v: unknown) => (isKind(v) ? v : bad('seção'))
@@ -175,5 +175,5 @@ export function imageExt(b: Uint8Array): string | null {
   return null
 }
 /** O que a pessoa conferiu da pasta: só números da lista que o sistema mesmo fez */
-export const vDecisoes = (v: unknown): Decisao[] => list(v, 'lista', (x) => { const o = obj(x, 'arquivo'); return drop({ i: int(o.i, 'arquivo', 0, 5000), name: name(o.name).trim() || 'Sem nome', kind: opt(o.kind, vKind), de: opt(o.de, (d) => int(d, 'arquivo', 0, 5000)) }) })
+export const vDecisoes = (v: unknown): Decisao[] => list(v, 'lista', (x) => { const o = obj(x, 'arquivo'); return drop({ i: int(o.i, 'arquivo', 0, MAX_ARQUIVOS), name: name(o.name).trim() || 'Sem nome', kind: opt(o.kind, vKind), de: opt(o.de, (d) => int(d, 'arquivo', 0, MAX_ARQUIVOS)), pasta: opt(o.pasta, name) }) }, MAX_ARQUIVOS)
 export const ALL_KINDS = SECTIONS.map((s) => s.kind)

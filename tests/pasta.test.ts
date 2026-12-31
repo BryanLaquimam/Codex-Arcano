@@ -5,11 +5,11 @@ import { dirname, join } from 'path'
 import { Compendio } from '../src/main/acervo'
 import { Biblioteca } from '../src/main/biblioteca'
 import { pastaComum } from '../src/main/comum'
-import { caminho, olharPasta, trazerPasta, type Pasta } from '../src/main/pasta'
+import { caminho, olharPasta, PAROU, trazerPasta, type Pasta } from '../src/main/pasta'
 import { escreverZip } from '../src/main/zip'
 import { nomeDeArquivo } from '@shared/comum'
-import { blank } from '@shared/modelo'
-import { deTxt, deWord, propor, type Decisao } from '@shared/pasta'
+import { blank, nomeador, SECTIONS } from '@shared/modelo'
+import { deTxt, deWord, emPastas, propor, resumo, type Decisao } from '@shared/pasta'
 import { vDecisoes } from '@shared/validar'
 
 const dirs: string[] = []
@@ -33,7 +33,7 @@ async function bagunca() {
   const p = await olharPasta(raiz, lib.root, 60 * MB, 400 * MB)
   return { dir, raiz, lib, p, comp: new Compendio(lib) }
 }
-const tudo = (p: Pasta): Decisao[] => p.achados.filter((a) => a.tipo === 'texto' || a.tipo === 'imagem').map(({ i, name, kind, de }) => ({ i, name, kind, de }))
+const tudo = (p: Pasta): Decisao[] => p.achados.filter((a) => a.tipo === 'texto' || a.tipo === 'imagem').map(({ i, name, kind, de, pasta }) => ({ i, name, kind, de, pasta }))
 const retrato = (d: string): string[] => readdirSync(d, { recursive: true, withFileTypes: true }).filter((x) => x.isFile()).map((x) => { const f = join(x.parentPath, x.name); return `${f} ${statSync(f).mtimeMs} ${readFileSync(f).toString('base64')}` }).sort()
 const acha = (p: Pasta, rel: string) => p.achados.find((a) => a.rel === rel)!
 
@@ -142,4 +142,56 @@ it('nomes de arquivo valem no Windows; texto simples mantém as linhas', () => {
   expect(['Ana: a "bruxa"', 'CON', 'ana a bruxa', '...', 'x. '].map((n) => nomeDeArquivo(n, u))).toEqual(['Ana a bruxa', '_CON', 'ana a bruxa 2', 'Sem nome', 'x'])
   expect(deTxt('a\r\nb\r\n\r\nc')).toBe('a  \nb\n\nc')
   expect(deWord('<w:p><w:r><w:delText>apagado</w:delText><w:t>a&#233;</w:t></w:r></w:p><w:p w:a="1"/><w:p w:a="2"><w:r><w:t>b</w:t></w:r></w:p>')).toBe('aé\n\nb')
+})
+it('muitos com o mesmo nome entram depressa, cada um com o seu', async () => {
+  const usados = new Set(['image', 'image-3'])
+  const nome = nomeador(usados)
+  expect([nome('Image'), nome('image'), nome('Outra'), nome('IMAGE')]).toEqual(['image-2', 'image-4', 'outra', 'image-5'])
+  const t = performance.now(), muitos = nomeador(new Set())
+  const l = Array.from({ length: 30_000 }, () => muitos('image'))
+  expect(new Set(l).size).toBe(30_000); expect(performance.now() - t).toBeLessThan(2000)
+})
+it('parar no meio não deixa nada para trás, e o andamento aparece', async () => {
+  const { raiz, lib, p } = await bagunca()
+  await expect(olharPasta(raiz, lib.root, MB, MB, { parou: () => true })).rejects.toThrow(PAROU)
+  const w = await lib.createWorld(novo)
+  await lib.save(w.id, { ...blank('nota', 'minha', 'Minha'), body: 'MEU' })
+  const antes = retrato(lib.dir(w.id))
+  for (const alvo of ['ler', 'copiar', 'gravar']) {
+    let fase = '', n = 0
+    const o = { passo: (a: { fase: string; n: number }) => { fase = a.fase; n = a.n }, parou: () => fase === alvo && n >= 1 }
+    await expect(trazerPasta(lib, p, tudo(p), { id: w.id }, o)).rejects.toThrow(PAROU)
+    expect(fase).toBe(alvo); expect(retrato(lib.dir(w.id))).toEqual(antes)
+    await expect(trazerPasta(lib, p, tudo(p), { novo }, o)).rejects.toThrow(PAROU)
+    fase = ''; n = 0
+    expect(readdirSync(lib.root)).toEqual([w.id])
+  }
+})
+it('uma página que não dá para montar fica de fora sozinha', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codex-')); dirs.push(dir)
+  const raiz = join(dir, 'r'); mkdirSync(raiz)
+  writeFileSync(join(raiz, 'Bom.md'), 'Ver [[Ruim]].'); writeFileSync(join(raiz, 'Ruim.md'), 'x'); writeFileSync(join(raiz, 'Ruim.png'), PNG)
+  const lib = new Biblioteca(join(dir, 'mundos'))
+  const p = await olharPasta(raiz, lib.root, MB, MB)
+  const r = await trazerPasta(lib, p, tudo(p).map((d) => (d.name === 'Ruim' ? { ...d, name: 'x'.repeat(400) } : d)), { novo })
+  expect(r).toMatchObject({ count: 1, faltou: ['Ruim.md'] })
+  const { entities, problems } = await lib.open(r.world.id)
+  expect(problems).toEqual([]); expect(entities.map((e) => [e.name, e.links])).toEqual([['Bom', []]])
+  expect(readdirSync(join(lib.dir(r.world.id), 'imagens'))).toEqual([])
+})
+it('a pasta de origem vira pasta no mundo, sem repetir o nome da seção', () => {
+  const pasta = (rel: string) => propor([{ rel, tipo: 'texto' }], 'Campanha')[0].pasta
+  expect(['NPCs/Porto Alto/Fotos/Ana.md', 'NPCs/Ana.md', 'Sessão 3/Ana.md', 'Ana.md', 'Notas/antigas_2020/x.md', 'Itens/Armas/x.md', 'Cidades/Vale/Tavernas/x.md', 'NPCs/Retratos/x.md', 'NPCs/Mapas/x.md'].map(pasta)).toEqual(['Porto Alto', undefined, undefined, undefined, 'Antigas 2020', 'Armas', 'Tavernas', undefined, undefined])
+})
+it('a pasta de origem fica em toda seção que tem pastas, menos na trilha', () => {
+  expect(SECTIONS.map((s) => s.kind).filter(emPastas).sort()).toEqual(['faccao', 'item', 'lugar', 'mapa', 'nota', 'personagem'])
+})
+it('o resumo para pedir ajuda não conta nenhum nome', () => {
+  const l = propor([{ rel: 'Reino de Zyx/Rei Kael.md', tipo: 'texto' }, { rel: 'Zyx/Dr.Kael', tipo: 'fora', nota: 'tipo de arquivo que não sei usar' }, { rel: 'a.gdoc', tipo: 'fora', nota: 'x' }], 'Zyx')
+  for (const erro of ["ENOENT: no such file or directory, open 'C:\\Zyx\\Kael.md'", 'Falhou em C:\\Zyx\\Kael', 'Não consegui montar a página "Kael de Zyx".']) {
+    const t = resumo(l, { versao: '1.0.0', bytes: 5e6, erro, andamento: { fase: 'ler', n: 3, total: 9 } })
+    expect(t).not.toMatch(/kael|zyx|reino/i)
+    expect(t).toContain('Arquivos: 3 (5 MB)'); expect(t).toContain('  outro: 1'); expect(t).toContain('ler, 3 de 9')
+  }
+  expect(resumo(l, { versao: '1', erro: 'EPERM: x' })).toContain('Erro: EPERM')
 })

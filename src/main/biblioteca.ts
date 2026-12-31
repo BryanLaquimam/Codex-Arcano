@@ -94,8 +94,11 @@ export class Biblioteca {
       const dir = join(this.dir(world), kind)
       if (!existsSync(dir)) continue
       const files = (await fs.readdir(dir)).filter((n) => n.endsWith('.md'))
-      const read = await Promise.all(files.map(async (n) => {
-        try { return { n, e: fromFile(await fs.readFile(join(dir, n), 'utf8')) } } catch { return { n, e: null } }
+      // Aos poucos: abrir milhares de arquivos ao mesmo tempo esbarra no limite do sistema
+      const read: { n: string; e: Entity | null }[] = new Array(files.length)
+      let k = 0
+      await Promise.all(Array.from({ length: 64 }, async () => {
+        while (k < files.length) { const i = k++, n = files[i]; try { read[i] = { n, e: fromFile(await fs.readFile(join(dir, n), 'utf8')) } } catch { read[i] = { n, e: null } } }
       }))
       for (const { n, e } of read) {
         const id = n.slice(0, -3)
@@ -137,11 +140,15 @@ export class Biblioteca {
     await fs.writeFile(this.image(world, n), data, { flag: 'wx' })
     return n
   }
-  /** Cópia de uma imagem de fora, com a extensão que o conteúdo diz. Nunca por cima de outra. */
-  async bringImage(world: string, from: string, name: string, ext: string): Promise<string> {
-    const n = await this.freeImage(world, name, ext)
-    await fs.copyFile(from, this.image(world, n), constants.COPYFILE_EXCL)
-    return n
+  /** Nomes de imagem já usados, sem a extensão. Também garante que a pasta existe. */
+  async imageIds(world: string): Promise<Set<string>> {
+    const d = join(this.dir(world), 'imagens')
+    await fs.mkdir(d, { recursive: true })
+    return new Set((await fs.readdir(d)).map((n) => n.toLowerCase().replace(/\.[^.]+$/, '')))
+  }
+  /** Cópia de uma imagem de fora, com o nome que quem chama já escolheu. Nunca por cima de outra. */
+  async bringImage(world: string, from: string, file: string): Promise<void> {
+    await fs.copyFile(from, this.image(world, file), constants.COPYFILE_EXCL)
   }
   async copyImage(world: string, from: string, name: string): Promise<string> {
     const n = await this.freeImage(world, name, extname(from).slice(1).toLowerCase())
