@@ -110,10 +110,10 @@ export function Secret({ children, what = 'Segredo' }: { children: ReactNode; wh
   return on ? <div className="secret on">{children}<button className="btn small" onClick={() => setOn(false)}><Icone n="segredo" />Cobrir</button></div> : <button className="secret" onClick={() => setOn(true)}><Icone n="segredo" />{what}: clique para ver</button>
 }
 /** Com `solta`, só recebe imagem arrastada: o clique fica para o que está dentro */
-export function ImageDrop({ name, onImage, children, className, solta }: { name: string; onImage: (file: string) => void; children: ReactNode; className?: string; solta?: boolean }) {
+export function ImageDrop({ name, onImage, children, className, solta, guardar }: { name: string; onImage: (file: string) => void; guardar?: (name: string, file: File) => Promise<string | undefined>; children: ReactNode; className?: string; solta?: boolean }) {
   const s = useStore()
   const [over, setOver] = useState(false)
-  const take = async (f?: File | null) => { if (f) { const n = await s.addImage(name, f); if (n) onImage(n) } }
+  const take = async (f?: File | null) => { if (f) { const n = await (guardar ?? s.addImage)(name, f); if (n) onImage(n) } }
   const Tag = solta ? 'div' : 'label'
   return (
     <Tag className={`drop ${over ? 'over ' : ''}${className ?? ''}`} tabIndex={solta ? undefined : 0} title={solta ? undefined : 'Clique, arraste ou cole uma imagem'}

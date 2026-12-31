@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { isKind, sectionOf, type Entity, type Kind, type World } from '@shared/modelo'
+import { isKind, sectionOf, temPasta, type Entity, type Kind, type World } from '@shared/modelo'
 import { acharFichas } from '@shared/compendio'
 import { CompStore, useComp } from './acervo'
 import { Compendio, PaginaFicha } from './telas/Compendio'
@@ -17,14 +17,15 @@ import { Anotar } from './pecas/Anotar'
 import { TelaDosJogadores } from './mostrar'
 import { Livro } from './telas/Livro'
 import { flushNow, formAberto, img, mayLeave, plain, saveWorldNow, saveWorldSoon, useStore, WorldStore } from './estado'
-import { Area, Face, ImageDrop, Modal, search, useTrancadas } from './pecas/pecas'
+import { Area, Face, Modal, search, useTrancadas } from './pecas/pecas'
 import { Icone } from './pecas/Icone'
 import type { Nome } from './icones'
 import { Janela, Salvo } from './pecas/Janela'
 import { BotaoDoMenu, useMenu } from './pecas/Menu'
 import { useVoltarPeloMouse } from './pecas/voltar'
 import { useVivo, Vivo } from './pecas/Vivo'
-import { Mundos, remember, ThemePick } from './telas/Mundos'
+import { Mundos, remember } from './telas/Mundos'
+import { EditarMundo, NomeDoMundo } from './pecas/Mundo'
 import { colorVars } from './temas/cor'
 import { Card, Lista } from './telas/Lista'
 import { Pastas, PastasOuLista } from './telas/Pastas'
@@ -120,7 +121,7 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
       <Vivo on={alive} />
       <main className="main">
         <div className="folhas" key={r.view + (r.kind ?? '') + (r.id ?? '')}>
-          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && (r.kind === 'mapa' ? <Pastas kind="mapa" pasta={r.pasta} /> : r.kind === 'item' ? <Itens pasta={r.pasta} dono={r.dono} /> : r.kind === 'nota' || r.kind === 'musica' || r.kind === 'personagem' ? <PastasOuLista key={r.kind} kind={r.kind} pasta={r.pasta} /> : <Lista kind={r.kind} />)}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio onde={r.pasta} />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas onde={r.pasta} />}{r.view === 'entregas' && <Entregas />}{r.view === 'cena' && r.id && <Cena key={r.id} id={r.id} />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
+          {r.view === 'inicio' && <Inicio />}{r.view === 'lista' && r.kind && (r.kind === 'mapa' ? <Pastas kind="mapa" pasta={r.pasta} /> : r.kind === 'item' ? <Itens pasta={r.pasta} dono={r.dono} /> : temPasta(r.kind) ? <PastasOuLista key={r.kind} kind={r.kind} pasta={r.pasta} /> : <Lista kind={r.kind} />)}{r.view === 'lore' && <Lore />}{r.view === 'compendio' && <Compendio onde={r.pasta} />}{r.view === 'relacoes' && <Quadro />}{r.view === 'calendario' && <Calendar />}{r.view === 'pistas' && <Pistas onde={r.pasta} />}{r.view === 'entregas' && <Entregas />}{r.view === 'cena' && r.id && <Cena key={r.id} id={r.id} />}{r.view === 'geradores' && <Geradores />}{r.view === 'ficha' && r.id && <PaginaFicha id={r.id} />}{r.view === 'livro' && r.id && <Livro id={r.id} page={r.page} />}
           {r.view === 'item' && (e ? <Item e={e} /> : <p className="mute">Isso não existe mais.</p>)}{r.view === 'mesa' && e && <Mesa e={e} />}
         </div>
       </main>
@@ -132,7 +133,7 @@ function Shell({ onLeave, onReload }: { onLeave: () => Promise<void>; onReload: 
       {tv && <TelaDosJogadores onClose={() => setTv(false)} />}
       {find && <Busca onClose={() => setFind(false)} />}
       {liga && <JanelaConexao onClose={() => setLiga(false)} />}
-      {look && <Modal title="Aparência do mundo" wide onClose={() => setLook(false)}><div className="chips"><button className="btn" onClick={() => { setLook(false); setPack(true) }}><Icone n="feito" />Levar o mundo</button><button className="btn" onClick={() => { setLook(false); mayLeave.current(() => { void s.flush().then(() => setFolder(true)).catch((e) => s.say(plain(e), true)) }) }}><Icone n="pasta" />Trazer uma pasta</button></div><ThemePick value={themeOf(world.theme)} onChange={(theme) => s.setWorld({ ...world, theme })} /><div className="duo"><label>Nome do mundo<input className="input" defaultValue={world.name} onBlur={(x) => x.target.value.trim() && s.setWorld({ ...world, name: x.target.value.trim() })} /></label><label>Sistema de regras<input className="input" defaultValue={world.system} onBlur={(x) => s.setWorld({ ...world, system: x.target.value })} /></label></div><div className="duo"><label>Cor do mundo<input className="input cor" type="color" value={world.color} onChange={(x) => s.setWorld({ ...world, color: x.target.value })} /></label><div><span className="rotulo">Capa</span><ImageDrop name="capa" className="btn" onImage={(c) => s.setWorld({ ...world, cover: c })}>Trocar capa</ImageDrop></div></div><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label><TamanhoDaLetra /></Modal>}
+      {look && <EditarMundo title="Aparência do mundo" topo={<div className="chips"><button className="btn" onClick={() => { setLook(false); setPack(true) }}><Icone n="feito" />Levar o mundo</button><button className="btn" onClick={() => { setLook(false); mayLeave.current(() => { void s.flush().then(() => setFolder(true)).catch((e) => s.say(plain(e), true)) }) }}><Icone n="pasta" />Trazer uma pasta</button></div>} world={world} onChange={s.setWorld} guardar={s.addImage} onClose={() => setLook(false)}><label className="check"><input type="checkbox" checked={alive} onChange={(x) => setAlive(x.target.checked)} /> Fundo animado neste computador</label><TamanhoDaLetra /></EditarMundo>}
     </div>
     </Janela>
   )
@@ -157,7 +158,7 @@ function Inicio() {
   const newSession = () => { const n = (sess[0]?.number ?? 0) + 1; s.start('sessao', `Sessão ${n}`, { number: n }) }
   return (
     <section className="inicio">
-      <div className="capa"><h1>{w.name}</h1><Area label="O mundo em uma frase" hint="O mundo em uma frase" value={w.tagline} onChange={(tagline) => s.setWorld({ ...w, tagline: tagline.slice(0, 500) })} /><div className="chips">{next ? <button className="btn primary big" onClick={() => s.open(next.id)}><Icone n="sessao" />Preparar {next.name}</button> : <button className="btn primary big" onClick={newSession}><Icone n="sessao" />Preparar a próxima sessão</button>}<button className="btn big" onClick={() => s.go({ view: 'lore' })}><Icone n="lore" />Ver o mapa da lore</button></div></div>
+      <div className="capa"><NomeDoMundo /><Area label="O mundo em uma frase" hint="O mundo em uma frase" value={w.tagline} onChange={(tagline) => s.setWorld({ ...w, tagline: tagline.slice(0, 500) })} /><div className="chips">{next ? <button className="btn primary big" onClick={() => s.open(next.id)}><Icone n="sessao" />Preparar {next.name}</button> : <button className="btn primary big" onClick={newSession}><Icone n="sessao" />Preparar a próxima sessão</button>}<button className="btn big" onClick={() => s.go({ view: 'lore' })}><Icone n="lore" />Ver o mapa da lore</button></div></div>
       {s.pjs.length > 0 && <><h2>Quem joga</h2><div className="grade pjs">{s.pjs.map((e) => <Card key={e.id} e={e} />)}</div></>}
       {recent.length > 0 ? <><h2>Do mundo</h2><div className="grade">{recent.map((e) => <Card key={e.id} e={e} />)}</div></> : <div className="zero"><h2>Por onde começar?</h2><p>Crie alguém ou algum lugar. O resto se liga a partir daí.</p><div className="chips"><button className="btn primary" onClick={() => s.start('personagem', 'Novo personagem')}><Icone n="personagem" />Novo personagem</button><button className="btn" onClick={() => s.start('lugar', 'Novo lugar')}><Icone n="lugar" />Novo lugar</button></div></div>}
     </section>

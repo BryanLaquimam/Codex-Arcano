@@ -106,6 +106,8 @@ export interface World {
   drawer?: Scene[]
   /** Pastas de notas com cadeado, pelo nome sem acento nem maiúscula */
   locks?: string[]
+  /** Capas que a pessoa escolheu. Sem uma aqui, a pasta usa as imagens do que tem dentro. */
+  capas?: CapaEscolhida[]
   /** Ambiente e frases da pessoa para improvisar gente e itens */
   improviso?: Improviso
 }
@@ -187,11 +189,12 @@ export function fromFile(text: string): Entity {
 }
 
 /** As seções que se organizam em pastas. Na trilha, a pasta é o clima e aparece como disco. */
-export type ComPasta = 'mapa' | 'musica' | 'nota' | 'personagem' | 'item'
-export const temPasta = (k: Kind): k is ComPasta => k === 'mapa' || k === 'musica' || k === 'nota' || k === 'personagem' || k === 'item'
+const COM_PASTA = ['mapa', 'musica', 'nota', 'personagem', 'item', 'lugar', 'faccao'] as const
+export type ComPasta = (typeof COM_PASTA)[number]
+export const temPasta = (k: unknown): k is ComPasta => COM_PASTA.some((x) => x === k)
 export const eSessao = (etiqueta: string) => /^sessao\b/.test(fold(etiqueta.trim()))
-/** A escolhida pela pessoa ou, sem escolha, a primeira etiqueta. Na trilha, nos personagens e nos itens, "Sessão 01" diz quando aparece e não o que é: não conta. */
-export const pastaDoItem = (e: Entity) => (e.pasta ?? (e.kind === 'musica' || e.kind === 'personagem' || e.kind === 'item' ? e.tags.find((t) => !eSessao(t)) : e.tags[0]) ?? '').trim()
+/** A escolhida pela pessoa ou, sem escolha, a primeira etiqueta. Só nos mapas e nas notas "Sessão 01" vira pasta: nas outras seções ela diz quando aparece e não o que é. */
+export const pastaDoItem = (e: Entity) => (e.pasta ?? (e.kind === 'mapa' || e.kind === 'nota' ? e.tags[0] : e.tags.find((t) => !eSessao(t))) ?? '').trim()
 export interface Pasta { key: string; nome: string; itens: Entity[] }
 /** Os itens de uma seção separados em pastas, em ordem. Acento e maiúscula não criam pasta nova, e os sem pasta (key vazia) ficam no fim. Personagem de jogador não entra em álbum: fica sempre à vista. */
 export function pastasDe(ents: Entity[], kind: ComPasta): Pasta[] {
@@ -215,6 +218,22 @@ export function porCadeado(locks: string[] | undefined, key: string, on: boolean
 }
 /** Ao mudar o nome da pasta, o cadeado vai junto. Se ela se junta a outra, basta uma das duas ter. */
 export const levarCadeado = (w: Pick<World, 'locks'>, de: string, para: string) => (de !== para && temCadeado(w, de) ? porCadeado(porCadeado(w.locks, de, false), para, true) : w.locks)
+
+/** de: a seção; pasta: o nome sem acento nem maiúscula */
+export interface CapaEscolhida { de: ComPasta; pasta: string; image: string }
+export const capaDe = (w: Pick<World, 'capas'>, de: ComPasta, pasta: string) => w.capas?.find((c) => c.de === de && c.pasta === pasta)?.image
+export function porCapa(capas: CapaEscolhida[] | undefined, de: ComPasta, pasta: string, image?: string): CapaEscolhida[] | undefined {
+  const l = (capas ?? []).filter((c) => c.de !== de || c.pasta !== pasta)
+  if (image && pasta) l.push({ de, pasta, image })
+  return l.length ? l : undefined
+}
+/** Ao mudar o nome da pasta, a capa vai junto. Se ela se junta a outra que já tem capa, vale a da outra. */
+export function levarCapa(w: Pick<World, 'capas'>, de: ComPasta, antes: string, depois: string): CapaEscolhida[] | undefined {
+  const image = capaDe(w, de, antes)
+  if (!image || antes === depois) return w.capas
+  const l = porCapa(w.capas, de, antes)
+  return capaDe(w, de, depois) ? l : porCapa(l, de, depois, image)
+}
 
 /** Troca de quem sabe: liga ou desliga um PJ; com todos ligados vira "mesa toda" */
 export function toggleWho(w: Who, pj: string, all: string[]): Who {

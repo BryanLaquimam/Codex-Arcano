@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSy
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { Biblioteca } from '../src/main/biblioteca'
+import { vWorld } from '@shared/validar'
 import { blank, freeId, fromFile, playedMs, relsOf, slug, toFile, toggleWho, type Entity } from '@shared/modelo'
 
 const root = mkdtempSync(join(tmpdir(), 'mundos-'))
@@ -42,6 +43,18 @@ describe('biblioteca', () => {
     await lib.save(y.id, blank('lugar', 'vila', 'Vila Y'))
     expect((await lib.open(x.id)).entities.map((e) => e.name)).toEqual(['Vila X'])
     expect((await lib.worlds()).worlds.length).toBe(2)
+  })
+  it('muda o nome e tira a capa sem mudar a pasta nem o conteúdo', async () => {
+    const lib = new Biblioteca(join(root, 'nome'))
+    const m = await lib.createWorld({ ...w, color: '#ffffff', cover: 'capa.png' })
+    await lib.save(m.id, blank('lugar', 'vila', 'Vila'))
+    await lib.saveWorld(vWorld({ ...m, name: '  Vale Aceso ', cover: undefined }))
+    const { worlds } = await lib.worlds()
+    expect(worlds).toHaveLength(1)
+    expect(worlds[0]).toMatchObject({ id: m.id, name: 'Vale Aceso' })
+    expect(worlds[0].cover).toBeUndefined()
+    expect((await lib.open(m.id)).entities.map((e) => e.name)).toEqual(['Vila'])
+    expect(() => vWorld({ ...m, name: '  ' })).toThrow('nome')
   })
   it('guarda a versão anterior, muda de seção e não perde gravações seguidas', async () => {
     const lib = new Biblioteca(join(root, 'b'))

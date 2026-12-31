@@ -1,0 +1,11 @@
+/* Capas escolhidas pela pessoa e a janela Trocar capa */
+.pasta.escolhida .face:nth-child(1){left:7%;width:86%;top:14%;height:80%}
+.d-capa>.face{position:absolute;inset:0;z-index:0;object-position:center 20%}.d-peca.comfoto .d-capa::before{display:none}.d-peca.comfoto .d-capa::after{background:linear-gradient(0deg,#000c,#0008 45%,#0000)}.d-peca.comfoto :is(b,small){text-shadow:0 1px 5px #000}
+.tc{display:grid;grid-template-columns:230px minmax(0,1fr);gap:8px 26px;align-items:start}
+.tc-ve{display:grid;gap:10px;justify-items:center;padding:6px 8px}.tc-ve>div{width:100%}.tc-ve .album{max-width:178px;margin:auto}.tc-ve>small{color:var(--mu);text-align:center}
+.tc-op{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;max-height:min(340px,42vh);overflow:auto;padding:4px;margin-bottom:12px}
+.tc-op button{display:grid;gap:5px;align-content:start;text-align:center;font-size:14px;line-height:1.2;border-radius:var(--rad);overflow-wrap:anywhere}
+.tc-op :is(.face,.auto){display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;border:1px solid var(--line);border-radius:var(--rad)}.tc-op .auto{background:var(--pan2);color:var(--hi);font-size:30px}
+.tc-op [aria-checked=true]{color:var(--hi);font-weight:700}.tc-op [aria-checked=true] :is(.face,.auto){outline:3px solid var(--hi);outline-offset:1px}
+.tc-sol{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--rad)}.tc-sol.over{border-color:var(--hi);background:var(--pan2)}.modal .tc-sol label{margin:0}
+@media(max-width:620px){.tc{grid-template-columns:minmax(0,1fr)}.tc-ve{max-width:210px;justify-self:center}.tc-op{max-height:none}}

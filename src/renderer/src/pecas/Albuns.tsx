@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Entity, Pasta } from '@shared/modelo'
 import type { Sugestao } from '@shared/albuns'
 import { useStore } from '../estado'
@@ -10,7 +10,7 @@ import { calmo } from './voar'
 import './albuns.css'
 
 /** Um álbum fechado. No clique a capa vira, e só então a tela troca e os retratos saem de dentro. */
-export function CapaDeAlbum({ p, fechando, onOpen }: { p: Pasta; fechando: boolean; onOpen: (r: DOMRect) => void }) {
+export function CapaDeAlbum({ p, capa, fechando, onOpen }: { p: Pasta; capa?: ReactNode; fechando: boolean; onOpen: (r: DOMRect) => void }) {
   const fotos = useMemo(() => [...p.itens].sort(ordem).slice(0, 4), [p])
   const [abre, setAbre] = useState(false)
   const hora = useRef(0)
@@ -25,7 +25,7 @@ export function CapaDeAlbum({ p, fechando, onOpen }: { p: Pasta; fechando: boole
         hora.current = window.setTimeout(() => { setAbre(false); onOpen(r) }, 190)
       }}>
       <span className="a-dentro" aria-hidden>{fotos.map((e) => <Face key={e.id} e={e} />)}</span>
-      <span className="a-capa"><span className="a-janela" aria-hidden><Face e={fotos[0]} /></span><b>{p.nome}</b><small>{quantos('personagem', p.itens.length)}</small></span>
+      <span className="a-capa"><span className="a-janela" aria-hidden>{capa || <Face e={fotos[0]} />}</span><b>{p.nome}</b><small>{quantos('personagem', p.itens.length)}</small></span>
     </button>
   )
 }

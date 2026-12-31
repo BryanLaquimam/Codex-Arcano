@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blank, comCadeado, eSessao, fromFile, levarCadeado, pastasDe, porCadeado, temCadeado, toFile, type ComPasta, type Entity } from '@shared/modelo'
+import { blank, capaDe, comCadeado, eSessao, fromFile, levarCadeado, levarCapa, pastasDe, porCadeado, porCapa, temCadeado, toFile, type ComPasta, type Entity } from '@shared/modelo'
 import { paraJogadores } from '@shared/jogadores'
 import { vEntity, vWorld } from '@shared/validar'
 
@@ -35,6 +35,40 @@ describe('discos da trilha', () => {
   it('reconhece a etiqueta de sessão escrita de vários jeitos', () => {
     for (const t of ['Sessão 01', 'sessao 2', ' Sessão', 'SESSÃO 10']) expect(eSessao(t)).toBe(true)
     for (const t of ['Calmo', 'Possessão', 'Sessões antigas', '']) expect(eSessao(t)).toBe(false)
+  })
+})
+
+describe('pastas de lugares e facções', () => {
+  it('a primeira etiqueta vira pasta, sessão não, e a escolhida vale mais', () => {
+    for (const k of ['lugar', 'faccao'] as const) expect(nomes([
+      item(k, 'a', { tags: ['Sessão 01', 'Costa'] }), item(k, 'b', { tags: ['Costa'], pasta: 'Vila' }), item(k, 'c', { tags: ['Sessão 02'] })
+    ], k)).toEqual([['Costa', ['a']], ['Vila', ['b']], ['Sem pasta', ['c']]])
+  })
+})
+
+describe('capas escolhidas', () => {
+  const a = { de: 'personagem', pasta: 'grupo', image: 'a.png' } as const, b = { de: 'mapa', pasta: 'grupo', image: 'b.png' } as const
+  it('cada seção tem a sua, trocar não repete e tirar volta ao automático', () => {
+    const capas = porCapa(porCapa(undefined, 'personagem', 'grupo', 'a.png'), 'mapa', 'grupo', 'b.png')
+    expect(capas).toEqual([a, b])
+    expect(capaDe({ capas }, 'personagem', 'grupo')).toBe('a.png')
+    expect(capaDe({ capas }, 'nota', 'grupo')).toBeUndefined()
+    expect(porCapa(capas, 'mapa', 'grupo', 'c.png')).toEqual([a, { ...b, image: 'c.png' }])
+    expect(porCapa([a], 'personagem', 'grupo')).toBeUndefined()
+    expect(porCapa(undefined, 'mapa', '', 'a.png')).toBeUndefined()
+  })
+  it('vai junto quando a pasta muda de nome; ao juntar, vale a da outra se ela tiver', () => {
+    expect(levarCapa({ capas: [a, b] }, 'personagem', 'grupo', 'herois')).toEqual([b, { ...a, pasta: 'herois' }])
+    expect(levarCapa({ capas: [a, { ...a, pasta: 'herois', image: 'h.png' }] }, 'personagem', 'grupo', 'herois')).toEqual([{ ...a, pasta: 'herois', image: 'h.png' }])
+    expect(levarCapa({ capas: [a] }, 'personagem', 'grupo', 'grupo')).toEqual([a])
+    expect(levarCapa({ capas: [b] }, 'personagem', 'grupo', 'herois')).toEqual([b])
+    expect(levarCapa({}, 'mapa', 'a', 'b')).toBeUndefined()
+  })
+  it('passa pela trava, recusa o que não é capa e não vai para os jogadores', () => {
+    const w = { id: 'm', name: 'M', tagline: '', system: '', theme: 'livro', color: '#ffffff', created: 1, capas: [a] }
+    expect(vWorld(w)).toEqual(w)
+    for (const x of [{ ...a, image: '../a.png' }, { ...a, de: 'historia' }, { ...a, pasta: 3 }]) expect(() => vWorld({ ...w, capas: [x] })).toThrow()
+    expect(paraJogadores(w, [], new Set()).world).not.toHaveProperty('capas')
   })
 })
 

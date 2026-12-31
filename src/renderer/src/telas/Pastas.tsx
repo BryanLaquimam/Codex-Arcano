@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { POUCOS, sessoesDe, sugerirAlbuns } from '@shared/albuns'
-import { eSessao, fold, pastaDoItem, pastasDe, porCadeado, sectionOf, temCadeado, type ComPasta, type Entity } from '@shared/modelo'
+import { capaDe, eSessao, fold, pastaDoItem, pastasDe, porCadeado, sectionOf, temCadeado, type ComPasta, type Entity, type Pasta } from '@shared/modelo'
 import { donoDe } from '@shared/itens'
 import { useStore } from '../estado'
 import { CapaDeAlbum, ConferirAlbuns, Turma } from '../pecas/Albuns'
@@ -8,15 +8,17 @@ import { CapaDeDisco, CapaDePasta, Disco, ordem } from '../pecas/Capas'
 import { Icone } from '../pecas/Icone'
 import { acharItens, comQuem, GradeDeItens } from '../pecas/Itens'
 import { LevarMapas } from '../pecas/LevarMapas'
+import { Foto } from '../pecas/Foto'
+import { TrocarCapa } from '../pecas/TrocarCapa'
 import { FALAS, Organizar, quantos, RenomearPasta } from '../pecas/Organizar'
 import { search, useTrancadas } from '../pecas/pecas'
 import { girar, voar } from '../pecas/voar'
 import { brief, Card, Galeria, Linha, Lista, marcas } from './Lista'
 
 const NINGUEM: Entity[] = []
-const VER = { nota: ['pasta', 'Ver em pastas'], musica: ['disco', 'Ver em discos'], personagem: ['personagem', 'Ver em álbuns'] } as const
-/** Notas, trilha e personagens: pastas ou lista simples, como a pessoa deixou da última vez. Sem nenhuma pasta, é a lista de sempre. */
-export function PastasOuLista({ kind, pasta }: { kind: 'nota' | 'musica' | 'personagem'; pasta?: string }) {
+const VER = { nota: ['pasta', 'Ver em pastas'], musica: ['disco', 'Ver em discos'], personagem: ['personagem', 'Ver em álbuns'], lugar: ['pasta', 'Ver em pastas'], faccao: ['pasta', 'Ver em pastas'] } as const
+/** Notas, trilha, personagens, lugares e facções: pastas ou lista simples, como a pessoa deixou da última vez. Sem nenhuma pasta, é a lista de sempre. */
+export function PastasOuLista({ kind, pasta }: { kind: keyof typeof VER; pasta?: string }) {
   const s = useStore()
   const chave = 'ver-em-lista-' + kind
   const [lista, setLista] = useState(() => localStorage.getItem(chave) === '1')
@@ -25,7 +27,9 @@ export function PastasOuLista({ kind, pasta }: { kind: 'nota' | 'musica' | 'pers
     // Muita gente e nenhum álbum: a tela abre assim mesmo, para oferecer a sugestão
     return l.some(pastaDoItem) || (kind === 'personagem' && l.length >= POUCOS && sugerirAlbuns(s.ents).length > 0)
   }, [s.ents, kind])
-  if (!tem) return <Lista kind={kind} />
+  const [organiza, setOrganiza] = useState(false)
+  const primeira = (kind === 'lugar' || kind === 'faccao') && s.ents.some((e) => e.kind === kind)
+  if (!tem) return <><Lista kind={kind} troca={primeira && <button className="btn" onClick={() => setOrganiza(true)}><Icone n="pasta" />Organizar</button>} />{organiza && <Organizar kind={kind} onClose={() => setOrganiza(false)} />}</>
   const troca = <button className="btn" onClick={() => { localStorage.setItem(chave, lista ? '0' : '1'); setLista(!lista) }}><Icone n={lista ? VER[kind][0] : 'lista'} />{lista ? VER[kind][1] : 'Ver em lista'}</button>
   return lista ? <Lista kind={kind} troca={troca} /> : <Pastas kind={kind} pasta={pasta} troca={troca} />
 }
@@ -36,7 +40,7 @@ export function Pastas({ kind, pasta, troca, antes: acima, acoes }: { kind: ComP
   const f = FALAS[kind], sec = sectionOf(kind)
   const [q, setQ] = useState('')
   const [tag, setTag] = useState('')
-  const [janela, setJanela] = useState<'levar' | 'mover' | 'nome' | 'albuns'>()
+  const [janela, setJanela] = useState<'levar' | 'mover' | 'nome' | 'albuns' | 'capa'>()
   const tela = useRef<HTMLElement>(null)
   const grade = useRef<HTMLDivElement>(null)
   const toca = useRef<HTMLDivElement>(null)
@@ -57,6 +61,12 @@ export function Pastas({ kind, pasta, troca, antes: acima, acoes }: { kind: ComP
   useEffect(() => { if (!feito) return; const t = window.setTimeout(() => setFeito(undefined), 12000); return () => window.clearTimeout(t) }, [feito])
   // Sem nenhuma pasta criada, os itens ficam direto na tela
   const soltos = pastas.length === 1 && !pastas[0].key
+  const nada = () => {}
+  const capa = (key: string) => { const n = capaDe(s.world, kind, key); return n && <Foto key={n} world={s.world.id} name={n} /> }
+  const fechada = (p: Pasta, c: ReactNode, vai?: true) => {
+    const x = { p, capa: c, fechando: !!vai && fechando === p.key, onOpen: vai ? (r: DOMRect) => abrir(p.key, r) : nada }
+    return kind === 'musica' ? <CapaDeDisco key={p.key} {...x} /> : gente ? <CapaDeAlbum key={p.key} {...x} /> : <CapaDePasta key={p.key} kind={kind} trancada={!!vai && trancada(p.key)} {...x} />
+  }
   const cadeado = (key: string) => kind === 'nota' && temCadeado(s.world, key)
   const trancada = (key: string) => cadeado(key) && s.livre !== key
   // Chegou numa pasta trancada pelo Voltar: mostra as pastas, e ela continua fechada
@@ -119,7 +129,7 @@ export function Pastas({ kind, pasta, troca, antes: acima, acoes }: { kind: ComP
   return (
     <section className={'lista empastas p-' + kind} ref={tela}>
       <header className="topo">
-        {dentro ? <div className="ondeestou"><button ref={voltar} className="btn small" onClick={() => void fechar()}><Icone n="voltar" />{sec.label}</button><h1>{atual.nome}</h1><small className="mute">{quantos(kind, atual.itens.length)}</small>{atual.key && <button className="btn small" onClick={() => setJanela('nome')}><Icone n="nota" />Renomear</button>}{kind === 'nota' && atual.key && <button className="btn small" onClick={() => trancar(atual.key, !cadeado(atual.key))}><Icone n="segredo" />{cadeado(atual.key) ? 'Tirar cadeado' : 'Colocar cadeado'}</button>}</div> : <h1>{sec.label}</h1>}
+        {dentro ? <div className="ondeestou"><button ref={voltar} className="btn small" onClick={() => void fechar()}><Icone n="voltar" />{sec.label}</button><h1>{atual.nome}</h1><small className="mute">{quantos(kind, atual.itens.length)}</small>{atual.key && <button className="btn small" onClick={() => setJanela('nome')}><Icone n="nota" />Renomear</button>}{atual.key && <button className="btn small" onClick={() => setJanela('capa')}><Icone n="mapa" />Trocar capa</button>}{kind === 'nota' && atual.key && <button className="btn small" onClick={() => trancar(atual.key, !cadeado(atual.key))}><Icone n="segredo" />{cadeado(atual.key) ? 'Tirar cadeado' : 'Colocar cadeado'}</button>}</div> : <h1>{sec.label}</h1>}
         {total + pjs.length > 0 && <input className="input" type="search" placeholder={f.procurar} aria-label="Procurar" value={q} onChange={(e) => setQ(e.target.value)} />}
         {!dentro && troca}
         {total > 0 && <button className="btn" onClick={() => setJanela('mover')}><Icone n="pasta" />Organizar</button>}
@@ -137,17 +147,18 @@ export function Pastas({ kind, pasta, troca, antes: acima, acoes }: { kind: ComP
       </>}
       {!procura && tags.length > 0 && <div className="filtros"><button aria-pressed={!filtro} onClick={() => setTag('')}>Tudo</button>{tags.map((t) => <button key={t} aria-pressed={filtro === t} onClick={() => setTag(t)}>{t}</button>)}</div>}
       {!total && !(procura && pjs.length) ? !pjs.length && <div className="zero"><p>Nada em {sec.label} ainda.</p></div>
-        : !procura && !atual ? (kind === 'musica' ? <div className="discos">{capas.map((p) => <CapaDeDisco key={p.key} p={p} fechando={fechando === p.key} onOpen={(r) => abrir(p.key, r)} />)}</div> : gente ? <div className="albuns">{capas.map((p) => <CapaDeAlbum key={p.key} p={p} fechando={fechando === p.key} onOpen={(r) => abrir(p.key, r)} />)}</div> : <div className="pastas">{pastas.map((p) => <CapaDePasta key={p.key} kind={kind} p={p} trancada={trancada(p.key)} fechando={fechando === p.key} onOpen={(r) => abrir(p.key, r)} />)}</div>)
+        : !procura && !atual ? <div className={kind === 'musica' ? 'discos' : gente ? 'albuns' : 'pastas'}>{(kind === 'musica' || gente ? capas : pastas).map((p) => fechada(p, capa(p.key), true))}</div>
         : !mostra.length ? !aviso && <p className="mute">Nada encontrado. Tente outra palavra.</p>
         : kind === 'mapa' ? <div className="palco k-mapa"><div className="grade" ref={grade}>{mostra.map((e) => <Card key={e.id} e={e} onde={procura && !soltos ? pastaDoItem(e) || f.sem : undefined} />)}</div></div>
         : kind === 'item' ? <GradeDeItens key={procura + '/' + filtro} l={mostra} grade={grade} onde={(e) => comQuem(donoDe(e.com, s.get))} />
-        : gente ? <Galeria kind={kind} l={mostra} grade={grade} onde={procura ? (e) => (e.pj ? 'De um jogador' : pastaDoItem(e) || f.sem) : undefined} />
-        : kind === 'musica' && atual && !procura ? <div className="tocando"><div className="toca" ref={toca} aria-hidden><Disco p={atual} /></div>{linhas()}</div>
+        : gente || kind === 'lugar' || kind === 'faccao' ? <Galeria kind={kind} l={mostra} grade={grade} onde={procura ? (e) => (e.pj ? 'De um jogador' : pastaDoItem(e) || f.sem) : undefined} />
+        : kind === 'musica' && atual && !procura ? <div className="tocando"><div className="toca" ref={toca} aria-hidden><Disco p={atual} capa={capa(atual.key)} /></div>{linhas()}</div>
         : linhas()}
       {janela === 'albuns' && <ConferirAlbuns grupos={sugere} soltos={pastas.find((p) => !p.key)?.itens.length ?? 0} onClose={() => setJanela(undefined)} onDone={guardar} />}
       {feito && <div className="desfaz" role="status"><span>{quantos(kind, feito.length)} em álbuns</span><button className="btn small" onClick={desfazer}><Icone n="refazer" />Desfazer</button><button className="x" aria-label="Fechar aviso" onClick={() => setFeito(undefined)}><Icone n="fechar" /></button></div>}
       {janela === 'levar' && <LevarMapas onClose={() => setJanela(undefined)} />}
       {janela === 'mover' && <Organizar kind={kind} de={dentro ? atual.key : undefined} onClose={() => setJanela(undefined)} />}
+      {janela === 'capa' && atual && <TrocarCapa kind={kind} p={atual} amostra={(c) => fechada(atual, c)} onClose={() => setJanela(undefined)} />}
       {janela === 'nome' && atual && <RenomearPasta kind={kind} p={atual} onClose={() => setJanela(undefined)} onDone={(key) => { setJanela(undefined); if (key !== atual.key) ir(key) }} />}
     </section>
   )

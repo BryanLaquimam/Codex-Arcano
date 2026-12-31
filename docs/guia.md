@@ -21,10 +21,12 @@
 - [Preparar um mapa para o Foundry](#preparar-um-mapa-para-o-foundry)
 - [Mapa da lore](#mapa-da-lore)
 - [Personagens](#personagens)
+- [Lugares e facções](#lugares-e-facções)
 - [Mapas](#mapas)
+- [Trocar a capa de uma pasta](#trocar-a-capa-de-uma-pasta)
 - [Notas](#notas)
 - [Trilha sonora](#trilha-sonora)
-- [Mudar a aparência](#mudar-a-aparência)
+- [Mudar o nome, a capa e a aparência](#mudar-o-nome-a-capa-e-a-aparência)
 - [Backup e outro computador](#backup-e-outro-computador)
 - [Atualizar](#atualizar)
 - [Se algo der errado](#se-algo-der-errado)
@@ -95,7 +97,7 @@ Colocou na seção errada? No fim da página, troque em **Seção**. As ligaçõ
 - **Ligações:** aparecem nas duas páginas. Escreva o motivo, porque ele aparece no mapa da lore.
 - **Anotações:** texto livre, com negrito, títulos e listas. Nomes que já existem no mundo viram links sozinhos.
 
-**Procurar:** `Ctrl + K` procura no mundo inteiro, também dentro dos textos. **Voltar:** o botão lateral do mouse, como no navegador, ou `Alt + ←`. Com uma janela aberta, o botão do mouse fecha ela, como Esc. **Mais espaço:** `Ctrl + B` [esconde o menu](#mudar-a-aparência).
+**Procurar:** `Ctrl + K` procura no mundo inteiro, também dentro dos textos. **Voltar:** o botão lateral do mouse, como no navegador, ou `Alt + ←`. Com uma janela aberta, o botão do mouse fecha ela, como Esc. **Mais espaço:** `Ctrl + B` [esconde o menu](#mudar-o-nome-a-capa-e-a-aparência).
 
 ## Quem sabe o quê
 
@@ -387,6 +389,7 @@ Os personagens marcados com **De um jogador** ficam em cima, sempre à vista. Os
 - **Mudar vários:** clique em **Organizar**, marque os personagens e escolha o álbum. Ali também se cria um novo.
 - **Mudar um:** abra o personagem e escreva em **Álbum**. Apague o nome para deixar sem álbum.
 - **Renomear:** entre no álbum e clique em **Renomear**.
+- **Trocar a capa:** entre no álbum e clique em [Trocar capa](#trocar-a-capa-de-uma-pasta).
 
 **Sugestão:** quando há gente sem álbum, o aplicativo procura as ligações dela com lugares e facções. Clique em **Conferir sugestão**, desmarque o que não quiser e confirme. Nada muda antes disso, e logo depois dá para **Desfazer**.
 
@@ -396,6 +399,12 @@ Os personagens marcados com **De um jogador** ficam em cima, sempre à vista. Os
 - **Agora não** guarda o aviso, que só volta se aparecer mais gente para arrumar.
 
 **Ver em lista** mostra todos numa lista só. O aplicativo lembra essa escolha neste computador. Com poucos personagens e nenhum álbum, a tela já é a lista.
+
+## Lugares e facções
+
+Quando algum lugar ou facção tem etiqueta ou pasta, a tela mostra **pastas**, que funcionam como as dos [mapas](#mapas): entrar, voltar, **Organizar**, **Renomear** e a busca em todas. Etiquetas de sessão, como "Sessão 01", não criam pasta. Antes disso, a tela é a lista simples, e o botão **Organizar** cria a primeira pasta.
+
+**Ver em lista** mostra todos de uma vez. O aplicativo lembra essa escolha neste computador.
 
 ## Itens
 
@@ -433,6 +442,18 @@ Em **Deixar secreto**, o marcador fica só para você. O botão **Esconder segre
 
 Para jogar em cima do mapa, veja [Preparar um mapa para o Foundry](#preparar-um-mapa-para-o-foundry).
 
+## Trocar a capa de uma pasta
+
+Vale para pastas, álbuns e discos. Entre num deles e clique em **Trocar capa**, ao lado de **Renomear**:
+
+- **Uma imagem de dentro:** clique numa das que já estão ali.
+- **Escolher do computador:** qualquer imagem sua. Também dá para arrastar.
+- **Automática:** usa as imagens do que tem dentro. É assim que toda pasta começa.
+
+A capa só muda ao clicar em **Salvar** e vai junto quando a pasta muda de nome. Se duas pastas se juntam, vale a capa da que já existia, se ela tiver uma. Numa pasta de notas com cadeado, a capa só aparece depois de destrancar. O que está em **Sem pasta**, **Sem álbum** e **Sem clima** fica sempre no automático.
+
+As capas escolhidas não vão na versão sem segredos.
+
 ## Notas
 
 <img src="fotos/notas.webp" width="760" alt="Notas em pastas, com uma pasta de segredos trancada">
@@ -461,9 +482,17 @@ As músicas ficam em **discos**, um para cada clima. Clique numa capa para ver a
 
 Enquanto nenhuma música tem clima, a tela é uma lista simples.
 
-## Mudar a aparência
+## Mudar o nome, a capa e a aparência
 
-Clique em **Aparência**, no menu, para trocar tema, cor, capa, nome e sistema do mundo. Nada do conteúdo muda. A barra de cima da janela acompanha o tema.
+Há três caminhos:
+
+- **No Início:** clique no nome grande e escreva por cima. `Enter` termina e `Esc` desfaz.
+- **Em Seus mundos:** clique em **Editar**, embaixo do mundo. Dá para mudar capa, nome, sistema de regras, frase, cor e tema sem entrar nele.
+- **Dentro do mundo:** clique em **Aparência**, no menu, para mudar as mesmas coisas.
+
+Tudo é guardado enquanto você muda, e **Desfazer mudanças** volta ao que era quando a janela abriu. **Tirar capa** deixa o mundo sem imagem, mas o arquivo dela continua na pasta do mundo. A pasta também continua com o nome antigo, para nada se perder.
+
+Nada do conteúdo muda. A barra de cima da janela acompanha o tema.
 
 A tela **Seus mundos** segue o tema do último mundo aberto. Para deixar um fixo, clique em **Aparência** nela e escolha. Essa escolha vale só neste computador e não muda nenhum mundo.
 

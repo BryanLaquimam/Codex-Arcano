@@ -9,7 +9,7 @@ import type { Decisao } from './pasta'
 import { AMBIENTES, LISTAS, type Ambiente, type Improviso, type Lista } from './improviso'
 import { NOTAS, TRATOS } from './mesa'
 import { NA_GAVETA } from './montagem'
-import { isKind, LACOS, SECTIONS, type Laco, type Entity, type Scene, type Uso, type World } from './modelo'
+import { isKind, LACOS, SECTIONS, temPasta, type CapaEscolhida, type Laco, type Entity, type Scene, type Uso, type World } from './modelo'
 
 /**
  * Confere tudo o que a tela manda para o sistema. A tela é tratada como não confiável:
@@ -84,12 +84,13 @@ export function vWorldNew(v: unknown): Omit<World, 'id' | 'created'> {
   if (!name(o.name).trim()) bad('o mundo precisa de um nome')
   return drop({ name: name(o.name).trim(), tagline: text(o.tagline, 'descrição', 500), system: name(o.system), theme: vId(o.theme), color: /^#[0-9a-f]{6}$/i.test(String(o.color)) ? String(o.color) : bad('cor'), cover: opt(o.cover, vImage) })
 }
+const capaEscolhida = (v: unknown): CapaEscolhida => { const o = obj(v, 'capa'); return { de: temPasta(o.de) ? o.de : bad('capa'), pasta: name(o.pasta), image: vImage(o.image) } }
 export function vWorld(v: unknown): World {
   const o = obj(v, 'mundo')
   return drop({
     ...vWorldNew(o), id: vId(o.id), created: num(o.created, 'data'),
     calendar: opt(o.calendar, vCalendar), events: opt(o.events, (l) => list(l, 'acontecimentos', evento)), threats: opt(o.threats, (l) => list(l, 'ameaças', ameaca)),
-    mysteries: opt(o.mysteries, (l) => list(l, 'mistérios', misterio)), handouts: opt(o.handouts, (l) => list(l, 'cartas', entrega)), locks: opt(o.locks, (l) => list(l, 'cadeados', name)), drawer: opt(o.drawer, (l) => list(l, 'gaveta', cenaDaSessao)),
+    mysteries: opt(o.mysteries, (l) => list(l, 'mistérios', misterio)), handouts: opt(o.handouts, (l) => list(l, 'cartas', entrega)), locks: opt(o.locks, (l) => list(l, 'cadeados', name)), capas: opt(o.capas, (l) => list(l, 'capas', capaEscolhida)), drawer: opt(o.drawer, (l) => list(l, 'gaveta', cenaDaSessao)),
     improviso: opt(o.improviso, vImproviso),
     board: opt(o.board, (b) => Object.fromEntries(list(Object.entries(obj(b, 'quadro')), 'quadro', (e) => { const [k, p] = e as [string, unknown]; return [vId(k), Array.isArray(p) && p.length === 2 ? [num(p[0], 'quadro'), num(p[1], 'quadro')] : bad('quadro')] as [string, [number, number]] })))
   })

@@ -1,34 +1,30 @@
 import { colorVars } from '../temas/cor'
 import { useState, type CSSProperties } from 'react'
 import type { World } from '@shared/modelo'
-import { img, plain } from '../estado'
+import { img, plain, saveWorldNow, saveWorldSoon } from '../estado'
 import { Atualizar } from '../pecas/Atualizar'
 import { Confirm, Modal } from '../pecas/pecas'
 import { TamanhoDaLetra } from '../pecas/Letra'
 import { Icone } from '../pecas/Icone'
 import { TrazerPasta } from '../pecas/Pasta'
+import { EditarMundo, ThemePick } from '../pecas/Mundo'
 import { Janela } from '../pecas/Janela'
 import { useVivo, Vivo } from '../pecas/Vivo'
 import { themeOf, THEMES } from '../temas'
 import logo from '../logo.svg?no-inline'
 
-export function ThemePick({ value, onChange }: { value: string; onChange: (t: string) => void }) {
-  return (
-    <div className="themes" role="radiogroup" aria-label="Tema">
-      {THEMES.map((t) => (
-        <button key={t.id} role="radio" aria-checked={value === t.id} onClick={() => onChange(t.id)}>
-          <span className="amostra" data-theme={t.id}><i /><b>Aa</b><em /><em /></span><strong>{t.name}</strong><small>{t.about}</small>
-        </button>
-      ))}
-    </div>
-  )
-}
 const LAST = 'ultimo-mundo', LOBBY = 'tema-inicial'
 /** A tela inicial não é de nenhum mundo: ela segue o último aberto, ou o tema escolhido para este computador */
 export const remember = (w: World) => localStorage.setItem(LAST, w.id)
-export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reload: () => Promise<void>; onOpen: (w: World) => void; say: (m: string, bad?: boolean) => void }) {
+export function Mundos({ worlds: guardados, reload, onOpen, say }: { worlds: World[]; reload: () => Promise<void>; onOpen: (w: World) => void; say: (m: string, bad?: boolean) => void }) {
   const [making, setMaking] = useState(false)
   const [gone, setGone] = useState<World | null>(null)
+  const [edit, setEdit] = useState<World | null>(null)
+  // A lista atrás da janela já mostra o mundo como ele está ficando
+  const worlds = edit ? guardados.map((x) => (x.id === edit.id ? edit : x)) : guardados
+  const mudar = (x: World) => { setEdit(x); saveWorldSoon(x, (e) => say(`Não consegui salvar o mundo: ${plain(e)}`, true)) }
+  // Só fecha depois de gravar e reler: ninguém abre o mundo com os dados de antes
+  const pronto = async () => { await saveWorldNow(); await reload(); setEdit(null) }
   const [w, setW] = useState({ name: '', tagline: '', system: '', theme: THEMES[0].id, color: '#d9a441' })
   const [cover, setCover] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
@@ -67,7 +63,7 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
           {worlds.map((x) => (
             <article key={x.id} style={colorVars(x.color)}>
               <button className="porta" onClick={() => onOpen(x)}>{x.cover ? <img src={img(x.id, x.cover)} alt="" /> : <span className="semcapa">{x.name.slice(0, 1)}</span>}<span className="nome"><strong>{x.name}</strong><span>{x.tagline || x.system || 'Sem descrição ainda'}</span></span></button>
-              <div className="chips"><button className="btn small" onClick={() => void window.api.showFolder(x.id)}><Icone n="pasta" />Abrir pasta</button><button className="btn small perigo" onClick={() => setGone(x)}><Icone n="excluir" />Excluir</button></div>
+              <div className="chips"><button className="btn small" aria-label={`Editar ${x.name}`} onClick={() => setEdit(x)}><Icone n="nota" />Editar</button><button className="btn small" onClick={() => void window.api.showFolder(x.id)}><Icone n="pasta" />Abrir pasta</button><button className="btn small perigo" onClick={() => setGone(x)}><Icone n="excluir" />Excluir</button></div>
             </article>
           ))}
         </div>
@@ -90,10 +86,11 @@ export function Mundos({ worlds, reload, onOpen, say }: { worlds: World[]; reloa
           <ThemePick value={theme} onChange={fix} />
           <label className="check"><input type="checkbox" checked={!fixed} onChange={(e) => fix(e.target.checked ? '' : theme)} /> Seguir o tema do último mundo aberto</label>
           <label className="check"><input type="checkbox" checked={alive} onChange={(e) => setAlive(e.target.checked)} /> Fundo animado neste computador</label>
-          <p className="mute">Isto muda só esta tela. O tema de cada mundo fica na Aparência dele.</p>
+          <p className="mute">Isto muda só esta tela. O tema de cada mundo fica no Editar dele.</p>
           <TamanhoDaLetra />
         </Modal>
       )}
+      {edit && <EditarMundo title="Editar mundo" world={edit} onChange={mudar} onClose={() => void pronto()} guardar={async (name, f) => { try { return await window.api.addImage(edit.id, name, new Uint8Array(await f.arrayBuffer())) } catch (e) { say(plain(e), true); return undefined } }} />}
       {gone && <Confirm title={`Excluir ${gone.name}?`} text="O mundo inteiro vai para a Lixeira do computador. Dá para restaurar de lá." ok="Mandar para a Lixeira" onClose={() => setGone(null)} onYes={() => void window.api.trashWorld(gone.id).then(reload).catch((e) => say(plain(e), true))} />}
     </main>
     </div>
