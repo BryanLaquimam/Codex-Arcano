@@ -143,6 +143,8 @@ Fica em `<mundo>/compendio/`: `compendio.json` (categorias, livros e créditos),
 
 O calendário, os acontecimentos, as ameaças, os mistérios, as cartas e as posições do quadro de relações ficam em `mundo.json`. As contas de datas estão em `shared/tempo.ts` e usam um número corrido de dias, que vale também para anos negativos.
 
+**Imprimir uma carta** (`pecas/Imprimir.tsx`): o papel é desenhado fora da tela, em `.imprimir`, e o CSS de impressão esconde todo o resto. `papel:pdf` transforma isso em PDF e a prévia mostra esse PDF com o pdf.js, então ela é o resultado, e não uma imitação. **Salvar em PDF** grava o mesmo arquivo, que fica guardado no processo principal. A página tem margem zero e o respiro fica no `.imprimir`: numa margem de verdade, o Electron pinta a cor de fundo da janela, que é escura. Os tamanhos de papel ficam em `shared/folha.ts`.
+
 ## Envelopes de segredos
 
 `telas/Segredos.tsx` mostra os fatos com `who` diferente de `mesa`. Nada novo é gravado: os maços e envelopes saem de `shared/segredos.ts`, pelos tipos de página de `SECTIONS`.

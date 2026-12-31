@@ -229,6 +229,13 @@ Em **O que a mesa não sabe** ficam todos os fatos secretos do mundo, para você
 
 Escreva uma carta, um bilhete, um cartaz ou uma página de jornal. Dá para mostrar na tela dos jogadores ou imprimir.
 
+**Imprimir** abre primeiro uma prévia, com a folha igual à que vai sair e quantas folhas são.
+
+1. Escolha o papel (A4, Carta ou A5) e a posição, **Em pé** ou **Deitada**.
+2. Clique em **Imprimir** para abrir a janela de impressão do computador, ou em **Salvar em PDF** para guardar ou mandar a alguém.
+
+A janela do Windows avisa que o aplicativo não mostra prévia. É normal: a prévia é a do Codex Arcano. Se mudar o papel ou a posição naquela janela, o resultado pode ficar diferente dela.
+
 ## Tela dos jogadores
 
 É uma segunda janela para a TV, outro monitor ou a transmissão. Ela só mostra o que você mandar com o botão **Mostrar aos jogadores**, que aparece em imagens, mapas, cartas, no calendário e no resumo da sessão. Marcadores secretos do mapa não vão junto. Clique nela e aperte F11 para ocupar a tela toda, e Esc para sair.

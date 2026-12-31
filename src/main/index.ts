@@ -8,6 +8,7 @@ import { download, look, type Update } from './atualizar'
 import { Compendio } from './acervo'
 import { Biblioteca } from './biblioteca'
 import { guardarMundo, trazerMundo } from './pacote'
+import { vFolha } from '@shared/folha'
 import type { Mostra } from '@shared/mostrar'
 import { SRD, SRD_KINDS, type SrdId, type SrdKind } from '@shared/importar'
 import { imageExt, vBook, vCats, vEntity, vMostra, vFicha, vFichas, vIds, vPages, vId, vImage, vKind, vUrl, vWorld, vWorldNew, vDecisoes } from '@shared/validar'
@@ -206,6 +207,21 @@ function routes(): void {
     if (path) await fs.writeFile(path, t)
     return !!path
   })
+  // Cartas e cartazes: a tela já deixou só o papel visível na impressão. O PDF da prévia fica deste lado, para salvar o mesmo que a pessoa viu.
+  let papel: Uint8Array | undefined
+  handle('papel:pdf', async (f, deitada) => (papel = await win!.webContents.printToPDF({ pageSize: vFolha(f), landscape: deitada === true, printBackground: true })))
+  handle('papel:salvar', async (n) => {
+    if (!papel || typeof n !== 'string' || !/^[a-z0-9-]{1,90}\.pdf$/.test(n)) throw new Error('Arquivo inválido')
+    const path = await onde(n, 'PDF', 'pdf')
+    if (path) await fs.writeFile(path, papel)
+    return !!path
+  })
+  handle('papel:imprimir', (f, deitada) => new Promise<boolean>((ok, no) => {
+    win!.webContents.print({ silent: false, printBackground: true, pageSize: vFolha(f), landscape: deitada === true }, (foi, motivo) => {
+      if (foi || /cancel/i.test(motivo)) ok(foi)
+      else no(new Error('Não consegui imprimir. Veja se há uma impressora ligada, ou use Salvar em PDF.'))
+    })
+  }))
   handle('mapas:arquivo', async (w, l) => {
     const id = vId(w)
     const ids = new Set(vIds(l))

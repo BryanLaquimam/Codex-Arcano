@@ -4,6 +4,7 @@ import type { SrdId, SrdKind } from '../shared/importar'
 import type { Mostra } from '../shared/mostrar'
 import type { Paginas } from '../shared/livro'
 import type { Achado, Andamento, Decisao } from '../shared/pasta'
+import type { Folha } from '../shared/folha'
 import type { Entity, Kind, World } from '../shared/modelo'
 
 type Ligacao = { ligada: boolean; porta?: number; pareados: number; codigo?: string; vence?: number }
@@ -38,6 +39,12 @@ const api = {
   pdfData: (kind: string, name: string) => call<Uint8Array<ArrayBuffer>>('pdf:dado', kind, name),
   /** Devolvem false quando a pessoa desiste de escolher o lugar */
   saveText: (name: string, text: string) => call<boolean>('arquivo:texto', name, text),
+  /** O papel que está para imprimir, já em PDF, do jeito que sai na folha */
+  paperPdf: (f: Folha, deitada: boolean) => call<Uint8Array<ArrayBuffer>>('papel:pdf', f, deitada),
+  /** Guarda o último PDF montado */
+  savePaper: (name: string) => call<boolean>('papel:salvar', name),
+  /** Abre a janela de impressão do sistema */
+  printPaper: (f: Folha, deitada: boolean) => call<boolean>('papel:imprimir', f, deitada),
   /** Mapas escolhidos, com as imagens, num arquivo que o módulo do Foundry abre */
   saveMaps: (w: string, ids: string[]) => call<boolean>('mapas:arquivo', w, ids),
   /** Conexão com o Foundry deste computador. Desligada até a pessoa ligar. */

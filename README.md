@@ -115,7 +115,7 @@ Veja de uma vez de quem ainda há segredo, e abra só o envelope que interessa.
 | Calendário do mundo | Quadro de relações |
 | --- | --- |
 | <img src="docs/fotos/calendario.webp" alt="Calendário inventado, com a fase da lua e os acontecimentos do mês"> | <img src="docs/fotos/relacoes.webp" alt="Quadro com os personagens ligados por linhas"> |
-| **Pistas, com aviso quando só há uma** | **Cartas para mostrar ou imprimir** |
+| **Pistas, com aviso quando só há uma** | **Cartas para mostrar ou imprimir, com prévia** |
 | <img src="docs/fotos/pistas.webp" alt="Um mistério com as pistas e onde cada uma está"> | <img src="docs/fotos/carta.webp" alt="Uma carta em papel envelhecido com selo de cera"> |
 
 ## Quatro temas
