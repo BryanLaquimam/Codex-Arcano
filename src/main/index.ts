@@ -219,7 +219,8 @@ function routes(): void {
   handle('papel:imprimir', (f, deitada) => new Promise<boolean>((ok, no) => {
     win!.webContents.print({ silent: false, printBackground: true, pageSize: vFolha(f), landscape: deitada === true }, (foi, motivo) => {
       if (foi || /cancel/i.test(motivo)) ok(foi)
-      else no(new Error('Não consegui imprimir. Veja se há uma impressora ligada, ou use Salvar em PDF.'))
+      else if (/enumerate|printer settings/i.test(motivo)) no(new Error('O computador não mostrou nenhuma impressora. O serviço de impressão pode estar desligado. Enquanto isso, use Salvar em PDF.'))
+      else no(new Error('Não consegui imprimir. Veja se a impressora está ligada, ou use Salvar em PDF.'))
     })
   }))
   handle('mapas:arquivo', async (w, l) => {

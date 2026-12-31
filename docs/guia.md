@@ -236,6 +236,8 @@ Escreva uma carta, um bilhete, um cartaz ou uma página de jornal. Dá para most
 
 A janela do Windows avisa que o aplicativo não mostra prévia. É normal: a prévia é a do Codex Arcano. Se mudar o papel ou a posição naquela janela, o resultado pode ficar diferente dela.
 
+**O computador não mostrou nenhuma impressora?** No Windows, abra **Serviços** e veja se o **Spooler de Impressão** está ligado. **Salvar em PDF** funciona mesmo sem ele.
+
 ## Tela dos jogadores
 
 É uma segunda janela para a TV, outro monitor ou a transmissão. Ela só mostra o que você mandar com o botão **Mostrar aos jogadores**, que aparece em imagens, mapas, cartas, no calendário e no resumo da sessão. Marcadores secretos do mapa não vão junto. Clique nela e aperte F11 para ocupar a tela toda, e Esc para sair.
