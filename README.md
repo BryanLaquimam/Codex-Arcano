@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="build/logo.svg" width="130" alt="Logo: um dado de vinte lados com mundos em órbita">
-
-# Codex Arcano
-
-**O caderno do mestre de RPG, em forma de aplicativo.**
+<img src="docs/topo/codex-arcano.svg" width="100%" alt="Codex Arcano, o caderno do mestre de RPG, em forma de aplicativo. Um dado de vinte lados com mundos em órbita sai de um livro aberto.">
 
 Personagens, lugares, itens, histórias, sessões, mapas e músicas de todas as suas campanhas, num lugar só.
 
-[**Baixar para Windows ou Linux**](../../releases/latest) · [Guia de uso](docs/guia.md) · [Para quem programa](docs/tecnico.md)
+<img src="docs/topo/placa-sistema.svg" height="32" alt="Sistema: qualquer RPG de mesa"> <img src="docs/topo/placa-preco.svg" height="32" alt="Preço: de graça"> <img src="docs/topo/placa-internet.svg" height="32" alt="Internet: não precisa"> <a href="LICENSE"><img src="docs/topo/placa-codigo.svg" height="32" alt="Código: aberto, GPL 3"></a>
+
+<a href="../../releases/latest/download/Instalar-Codex-Arcano.exe"><img src="docs/topo/baixar-windows.svg" width="280" alt="Baixar para Windows"></a> <a href="../../releases/latest/download/Codex-Arcano.AppImage"><img src="docs/topo/baixar-linux.svg" width="280" alt="Baixar para Linux"></a>
+
+[Todas as versões](../../releases/latest) · [Guia de uso](docs/guia.md) · [Para quem programa](docs/tecnico.md)
 
 <img src="docs/fotos/inicio.webp" width="840" alt="Tela inicial de um mundo no tema de livro de fantasia">
 
