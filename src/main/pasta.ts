@@ -1,7 +1,7 @@
 import { promises as fs } from 'fs'
 import { basename, extname, join, relative, resolve, sep } from 'path'
-import { blank, fold, nomeador, type Entity, type World } from '@shared/modelo'
-import { deTxt, deWord, emPastas, imagensDoTexto, MAX_ARQUIVOS, montar, propor, type Achado, type Andamento, type Arquivo, type Decisao, type FotoLida, type Lido } from '@shared/pasta'
+import { blank, comFotos, fold, fotosDe, nomeador, type Entity, type World } from '@shared/modelo'
+import { deTxt, deWord, emPastas, imagensDoTexto, lugarDaFoto, MAX_ARQUIVOS, montar, nomeDaFoto, propor, type Achado, type Andamento, type Arquivo, type Decisao, type FotoLida, type Lido } from '@shared/pasta'
 import { imageExt, vEntity } from '@shared/validar'
 import type { Biblioteca } from './biblioteca'
 import { lerZip } from './zip'
@@ -126,7 +126,9 @@ export async function trazerPasta(lib: Biblioteca, p: Pasta, l: Decisao[], desti
     const fotos = new Map<string, FotoLida>()
     const soltas: Entity[] = []
     const deOnde = new Map(lidos.map((x) => [x.id, x.rel]))
-    const imagens = l.filter((x) => p.files[x.i].tipo === 'imagem')
+    // A foto principal de cada texto antes das outras dele, seja qual for a ordem dos arquivos no disco
+    const lugar = (d: Decisao) => (d.de === undefined || !p.files[d.de] ? -1 : lugarDaFoto(p.files[d.i].rel, p.files[d.de]))
+    const imagens = l.filter((x) => p.files[x.i].tipo === 'imagem').map((d) => ({ d, n: lugar(d) })).sort((a, b) => (a.n === b.n ? 0 : a.n - b.n)).map((x) => x.d)
     for (const [n, d] of imagens.entries()) {
       segue(o, { fase: 'copiar', n, total: imagens.length })
       const rel = p.files[d.i].rel
@@ -139,6 +141,7 @@ export async function trazerPasta(lib: Biblioteca, p: Pasta, l: Decisao[], desti
         feitos.push(lib.image(world.id, image))
         const dono = d.de === undefined ? undefined : porTexto.get(d.de)
         if (dono && !dono.image) { dono.image = image; fotos.set(fold(basename(path)), { rel, name: image }) }
+        else if (dono?.kind === 'item') { const nome = nomeDaFoto(rel); Object.assign(dono, comFotos([...fotosDe(dono), { image, ...(nome ? { nome } : {}) }], dono.image)); fotos.set(fold(basename(path)), { rel, name: image }) }
         else { const kind = d.kind ?? dono?.kind ?? 'nota'; soltas.push({ ...blank(kind, livre(d.name), d.name), image, ...(d.pasta && emPastas(kind) ? { pasta: d.pasta } : {}) }); deOnde.set(soltas.at(-1)!.id, rel) }
       } catch (e) { if (/^(ENOSPC|EROFS)$/.test((e as NodeJS.ErrnoException).code ?? '')) throw e; faltou.push(rel) }
     }
@@ -147,7 +150,7 @@ export async function trazerPasta(lib: Biblioteca, p: Pasta, l: Decisao[], desti
     for (const e of [...montar(lidos, fotos), ...soltas]) {
       try { ents.push(vEntity(e)) } catch {
         ruins.add(e.id); faltou.push(deOnde.get(e.id) ?? e.name)
-        if (e.image) await fs.rm(lib.image(world.id, e.image), { force: true })
+        for (const f of fotosDe(e)) await fs.rm(lib.image(world.id, f.image), { force: true })
       }
     }
     for (const [n, e] of ents.entries()) {

@@ -1,7 +1,7 @@
 import { NOTAS, TRATOS } from './mesa'
 import { clima, resumo } from './clima'
 import { donoDe } from './itens'
-import { LACOS, SECTIONS, type Entity, type Scene, type Who, type World } from './modelo'
+import { fotosDe, LACOS, SECTIONS, type Entity, type Scene, type Who, type World } from './modelo'
 import { porExtenso } from './tempo'
 import type { Categoria, Ficha } from './compendio'
 
@@ -17,10 +17,11 @@ export function nomeDeArquivo(name: string, usados: Set<string>): string {
 }
 const bloco = (l: (string | false | undefined)[]) => l.filter(Boolean).join('\n\n') + '\n'
 export interface Solto { path: string; text: string }
-/** nomes: o nome de arquivo de cada item, para as ligações [[assim]] baterem */
-export function emTextos(w: World, ents: Entity[], fichas: { cats: Categoria[]; fichas: Ficha[] }): { textos: Solto[]; nomes: Map<string, string> } {
+/** nomes: o nome de arquivo de cada item, para as ligações [[assim]] baterem. extras: as fotos que não são a atual, com o nome que o texto mostra. */
+export function emTextos(w: World, ents: Entity[], fichas: { cats: Categoria[]; fichas: Ficha[] }): { textos: Solto[]; nomes: Map<string, string>; extras: { de: string; image: string; nome: string }[] } {
   const usados = new Set<string>()
   const nomes = new Map(ents.map((e) => [e.id, nomeDeArquivo(e.name, usados)]))
+  const extras = ents.flatMap((e) => fotosDe(e).flatMap((f, i) => (f.image === e.image ? [] : [{ de: e.id, image: f.image, nome: nomeDeArquivo(`${nomes.get(e.id)!.slice(0, 50)} ${f.nome?.trim() ? `(${f.nome.trim().slice(0, 36)})` : `foto ${i + 1}`}`, usados) + '.' + f.image.split('.').pop() }])))
   const liga = (id?: string) => (id && nomes.has(id) ? `[[${nomes.get(id)}]]` : '')
   const sabe = (x: Who) => (x === 'mesa' ? 'a mesa sabe' : x.length ? 'sabe só: ' + (x.map((i) => ents.find((e) => e.id === i)?.name).filter(Boolean).join(', ') || 'alguém') : 'segredo')
   const lista = (h: string, l: string[]) => l.length > 0 && `## ${h}\n\n${l.map((x) => '- ' + x.trim().replace(/\n/g, '\n  ')).join('\n')}`
@@ -31,7 +32,8 @@ export function emTextos(w: World, ents: Entity[], fichas: { cats: Categoria[]; 
     text: bloco([
       e.tags.length > 0 && `---\ntags:\n${e.tags.map((t) => '  - ' + JSON.stringify(t)).join('\n')}\n---`,
       e.subtitle && `*${e.subtitle.trim()}*`,
-      e.image && `![[${nomes.get(e.id)}.${e.image.split('.').pop()}]]`,
+      [...(e.image ? [`${nomes.get(e.id)}.${e.image.split('.').pop()}`] : []), ...extras.filter((x) => x.de === e.id).map((x) => x.nome)].map((n) => `![[${n}]]`).join('\n'),
+      e.fotos && fotosDe(e).some((f) => f.image === e.image && f.nome?.trim()) && `Foto atual: ${fotosDe(e).find((f) => f.image === e.image)!.nome!.trim()}`,
       e.kind === 'item' && e.com && `Com quem está: ${liga(e.com) || donoDe(e.com, () => undefined).nome}`,
       e.pj && 'Personagem de um jogador.', e.url && e.url,
       ...e.fields.filter((f) => f.value.trim()).map((f) => `**${f.label}:** ${f.value.trim()}`),
@@ -59,5 +61,5 @@ export function emTextos(w: World, ents: Entity[], fichas: { cats: Categoria[]; 
   const cartas = new Set<string>()
   for (const h of w.handouts ?? []) solto(`Cartas/${nomeDeArquivo(h.title || 'Carta', cartas)}.md`, [h.title && `# ${h.title}`, h.text, h.sign && `*${h.sign}*`])
   for (const k of fichas.cats) solto(`Compêndio/${nomeDeArquivo(k.label, usados)}.md`, fichas.fichas.filter((f) => f.cat === k.id).map((f) => bloco([`## ${f.name}`, f.fields.filter((x) => x.value.trim()).map((x) => `**${x.label}:** ${x.value}`).join('  \n'), f.text.trim(), f.source && `*${f.source}*`]).trim()))
-  return { textos, nomes }
+  return { textos, nomes, extras }
 }

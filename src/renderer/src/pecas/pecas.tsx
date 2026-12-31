@@ -110,17 +110,18 @@ export function Secret({ children, what = 'Segredo' }: { children: ReactNode; wh
   return on ? <div className="secret on">{children}<button className="btn small" onClick={() => setOn(false)}><Icone n="segredo" />Cobrir</button></div> : <button className="secret" onClick={() => setOn(true)}><Icone n="segredo" />{what}: clique para ver</button>
 }
 /** Com `solta`, só recebe imagem arrastada: o clique fica para o que está dentro */
-export function ImageDrop({ name, onImage, children, className, solta, guardar }: { name: string; onImage: (file: string) => void; guardar?: (name: string, file: File) => Promise<string | undefined>; children: ReactNode; className?: string; solta?: boolean }) {
+export function ImageDrop({ name, onImage, children, className, solta, guardar, varias, dica }: { name: string; onImage: (file: string) => void; guardar?: (name: string, file: File) => Promise<string | undefined>; children: ReactNode; className?: string; solta?: boolean; /** Aceita vários arquivos de uma vez */ varias?: boolean; dica?: string }) {
   const s = useStore()
   const [over, setOver] = useState(false)
   const take = async (f?: File | null) => { if (f) { const n = await (guardar ?? s.addImage)(name, f); if (n) onImage(n) } }
+  const todos = async (l: Iterable<File>) => { for (const f of varias ? [...l] : [...l].slice(0, 1)) await take(f) }
   const Tag = solta ? 'div' : 'label'
   return (
-    <Tag className={`drop ${over ? 'over ' : ''}${className ?? ''}`} tabIndex={solta ? undefined : 0} title={solta ? undefined : 'Clique, arraste ou cole uma imagem'}
-      onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files[0]) }}
-      onPaste={(e) => void take([...e.clipboardData.files][0])}>
+    <Tag className={`drop ${over ? 'over ' : ''}${className ?? ''}`} tabIndex={solta ? undefined : 0} title={solta ? undefined : dica ?? 'Clique, arraste ou cole uma imagem'}
+      onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void todos(e.dataTransfer.files) }}
+      onPaste={(e) => void todos(e.clipboardData.files)}>
       {children}
-      {!solta && <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = '' }} />}
+      {!solta && <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple={varias} onChange={(e) => { void todos([...(e.target.files ?? [])]); e.target.value = '' }} />}
     </Tag>
   )
 }

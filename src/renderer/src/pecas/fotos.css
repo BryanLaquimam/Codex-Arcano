@@ -1,0 +1,13 @@
+/* Várias fotos no mesmo item. Todas as classes começam com ft-. Com uma foto só, nada disto aparece. */
+.ft-legenda{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:34px;margin:10px 0 8px}.ft-legenda .btn{flex:none}
+.ft-nome{flex:1 1 96px;width:0;min-width:0;padding:3px 6px;border:1px solid transparent;border-radius:var(--rad);background:none;color:var(--tx);font:inherit;font-size:17px;text-overflow:ellipsis}.ft-nome::placeholder{color:var(--mu);opacity:1;font-size:15px}.ft-nome:hover{border-color:var(--line)}.ft-nome:focus{border-color:var(--hi);outline:0}
+.ft-atual{display:inline-flex;align-items:center;gap:5px;flex:none;padding:0 6px;color:var(--mu);font-size:14px;white-space:nowrap}.ft-atual .icone{width:1.05em;height:1.05em}
+.ft-tira{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;max-height:318px;overflow:hidden auto;padding:3px;margin:0 -3px 2px}
+.ft-mini{position:relative;display:block;min-width:0;padding:0;border:0;background:none;color:var(--mu);font:inherit;font-size:13px;line-height:1.25;text-align:center;cursor:pointer}
+.ft-mini>span{position:relative;display:grid;place-items:center;aspect-ratio:4/5;overflow:hidden;border-radius:calc(var(--rad)*.7);border:1px solid var(--line)}.ft-mini .face{opacity:.72;font-size:20px;transition:opacity .15s}.ft-mini:hover .face,.ft-mini[aria-pressed=true] .face{opacity:1}
+.ft-mini[aria-pressed=true]{color:var(--tx)}.ft-mini[aria-pressed=true]>span{outline:2px solid var(--hi);outline-offset:1px;border-color:transparent}.ft-mini:focus-visible{outline:0}.ft-mini:focus-visible>span{outline:3px solid var(--hi);outline-offset:1px}
+.ft-mini small{display:block;margin-top:4px;min-height:1.25em;font-size:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft-marca{position:absolute;right:3px;bottom:3px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--btn);color:var(--btn-tx);box-shadow:0 1px 4px #0009}.ft-marca svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round}
+.ft-mais>span{border-style:dashed}.ft-mais>span .icone{width:20px;height:20px}.ft-mais:hover>span{border-color:var(--hi);color:var(--tx)}
+.retrato .ampliar{position:relative}.ft-sai{position:absolute;inset:0;pointer-events:none;animation:ft-sai .2s ease-out forwards}@keyframes ft-sai{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ft-sai{animation-duration:1ms}}

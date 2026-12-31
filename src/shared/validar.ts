@@ -127,6 +127,7 @@ export function vEntity(v: unknown): Entity {
     play: opt(o.play, (p) => { const x = obj(p, 'relógio'); return drop({ scene: opt(x.scene, vId), elapsedMs: num(x.elapsedMs, 'relógio'), since: opt(x.since, (n) => num(n, 'relógio')), target: num(x.target, 'relógio') }) }),
     pins: opt(o.pins, (s) => list(s, 'marcadores', (p) => { const x = obj(p, 'marcador'); return drop({ x: num(x.x, 'posição'), y: num(x.y, 'posição'), to: opt(x.to, vId), label: name(x.label), secret: opt(x.secret, bool) }) })),
     com: opt(o.com, dono), caminho: opt(o.caminho, (l) => list(l, 'caminho do item', (p) => { const x = obj(p, 'caminho do item'); return drop({ com: opt(x.com, dono), nome: opt(x.nome, name), quando: text(x.quando, 'caminho do item', 1000) }) })),
+    fotos: opt(o.fotos, (l) => list(l, 'fotos', (f) => { const x = obj(f, 'foto'); return drop({ image: vImage(x.image), nome: opt(x.nome, name) }) }, 500)),
     pasta: opt(o.pasta, name), cena: opt(o.cena, vCena),
     recap: opt(o.recap, (r) => text(r, 'resumo')), resumo: opt(o.resumo, (r) => text(r, 'resumo')), improv: opt(o.improv, vId),
     luz: opt(o.luz, (l) => porId(l, 'espaço na sessão', (n) => int(n, 'espaço na sessão', 0, 1000))),

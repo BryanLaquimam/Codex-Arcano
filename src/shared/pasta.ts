@@ -1,5 +1,5 @@
 import YAML from 'yaml'
-import { blank, fold, temPasta, type Entity, type Kind } from './modelo'
+import { blank, fold, temPasta, type Entity, type FotoDoItem, type Kind } from './modelo'
 
 export const MAX_ARQUIVOS = 30_000
 /** Em que pé está: o total só existe depois que a lista de arquivos ficou pronta */
@@ -73,8 +73,22 @@ export function propor(l: Arquivo[], raiz: string): Achado[] {
     if (a.tipo !== 'texto') return
     for (const m of a.mostra ?? []) { const c = (porArquivo.get(fold(m.split('/').pop()!)) ?? []).filter(livre); if (c.length) { usar(c.find((x) => info[x].dir === info[i].dir) ?? c[0], i); break } }
   })
+  // Um item pode ter várias fotos: as outras que o texto dele mostra também são dele
+  l.forEach((a, i) => {
+    if (a.tipo !== 'texto' || out[i].kind !== 'item') return
+    for (const m of a.mostra ?? []) { const c = (porArquivo.get(fold(m.split('/').pop()!)) ?? []).filter(livre); if (c.length) out[c.find((x) => info[x].dir === info[i].dir) ?? c[0]].de = i }
+  })
   return out
 }
+/** Em que lugar a foto vem na página do texto: a de mesmo nome antes, depois na ordem em que aparecem */
+export function lugarDaFoto(foto: string, texto: Pick<Arquivo, 'rel' | 'mostra'>): number {
+  const f = partes(foto)
+  if (fold(f.stem) === fold(partes(texto.rel).stem)) return -1
+  const n = (texto.mostra ?? []).findIndex((m) => fold(m.split('/').pop()!) === fold(f.file))
+  return n < 0 ? Infinity : n
+}
+/** "Lâmina (Aço).png" → "Aço" */
+export const nomeDaFoto = (rel: string): string | undefined => partes(rel).stem.match(/\(([^()]+)\)(?: \d+)?$/)?.[1].trim().slice(0, 40) || undefined
 
 /* ---------- Textos ---------- */
 const semAcento = (s: string) => { try { return decodeURIComponent(s) } catch { return s } }
@@ -152,7 +166,7 @@ export function resumo(l: Pick<Achado, 'rel' | 'tipo' | 'kind' | 'de' | 'nota'>[
 /** Mensagens do sistema trazem o caminho do arquivo: fica só o código. Nas outras, sai o que está entre aspas. */
 const semNomes = (e: string) => e.match(/\bE[A-Z]{3,}\b/)?.[0] ?? (/[\\/]/.test(e) ? 'erro com o caminho de um arquivo' : e.replace(/["'“‘].*["'”’]/s, '(nome)'))
 
-export interface Lido { pasta?: string; i: number; rel: string; name: string; kind: Kind; id: string; text: string; formato: 'md' | 'pronto'; image?: string }
+export interface Lido { pasta?: string; i: number; rel: string; name: string; kind: Kind; id: string; text: string; formato: 'md' | 'pronto'; image?: string; fotos?: FotoDoItem[] }
 export interface FotoLida { rel: string; name?: string }
 /** Textos já lidos → páginas prontas, com as ligações entre eles. Tudo entra como segredo do mestre. */
 export function montar(l: Lido[], fotos: Map<string, FotoLida>): Entity[] {
@@ -168,13 +182,14 @@ export function montar(l: Lido[], fotos: Map<string, FotoLida>): Entity[] {
   return l.map((x) => {
     const e = blank(x.kind, x.id, x.name)
     if (x.image) e.image = x.image
+    if (x.fotos) e.fotos = x.fotos
     if (x.pasta && emPastas(x.kind)) e.pasta = x.pasta
     if (x.kind === 'sessao') { const n = x.name.match(/\d{1,4}/); if (n) e.number = Number(n[0]) }
     if (x.formato !== 'md') return { ...e, body: x.text }
     const h = cabecalho(x.text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'))
     const liga = new Set<string>()
     const anota = (alvo: string) => { const o = achar(alvo, x); if (o && o.id !== x.id) liga.add(o.id); return o }
-    const foto = (alvo: string) => { const f = fotos.get(fold(semAcento(alvo).split('/').pop()!)); return f?.name && f.name === x.image ? '' : `(imagem: ${semAcento(alvo).split('/').pop()})` }
+    const foto = (alvo: string) => { const f = fotos.get(fold(semAcento(alvo).split('/').pop()!)); return f?.name && (f.name === x.image || x.fotos?.some((o) => o.image === f.name)) ? '' : `(imagem: ${semAcento(alvo).split('/').pop()})` }
     for (const f of h.fields) for (const m of f.value.matchAll(/\[\[([^\]|#]+)[^\]]*\]\]/g)) anota(m[1])
     const body = h.body
       .replace(/!\[\[([^\]|#]+)([^\]]*)\]\]/g, (_, a: string, resto: string) => (FOTO.test(a.trim()) ? foto(a.trim()) : `[[${a}${resto}]]`))

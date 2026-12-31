@@ -58,6 +58,7 @@ Já tem a campanha espalhada em textos e imagens? Na tela **Seus mundos**, cliqu
 | --- | --- |
 | `.md`, `.txt` e Word (`.docx`) | Uma página com o texto inteiro |
 | Imagem com o mesmo nome de um texto | A foto daquela página |
+| Outras imagens que o texto de um item mostra | Mais fotos daquele item |
 | Outra imagem | Uma página nova, com a foto e o nome do arquivo |
 | PDF | Um livro no Compêndio |
 | Ligações do Obsidian (`[[assim]]`) | Ligações entre as páginas |
@@ -468,12 +469,15 @@ Aqui ficam as coisas que você criou para o mundo. As fichas de regra do sistema
 A busca acha pelo nome do item e também pelo nome de quem está com ele.
 
 - **Passar para…**, na página do item, entrega a um personagem, a um lugar, ao grupo todo ou a ninguém. Dá para desfazer na hora.
+- **Mais de uma foto:** clique em **Outra foto**, embaixo da imagem. Serve para o que muda com o tempo, como uma arma que ganha outro metal. Dá para escolher ou arrastar várias de uma vez e escrever um nome curto em cada uma.
+- **Usar como atual** diz qual foto vale agora em listas, capas, modo mesa e tela dos jogadores. Clicar numa miniatura só mostra a foto grande, sem trocar. A atual tem um ✓.
+- **Tirar do item** aparece nas fotos que não são a atual. O arquivo continua na pasta `imagens`.
 - **Por onde passou** guarda cada troca com a data do seu calendário, ou a de hoje se ele não existir. O texto é seu para mudar. Em **Quem teve antes**, conte quem foi dono antes da história.
 - **O que carrega** aparece na página de cada personagem, e **Itens que estão aqui**, na de cada lugar.
 - **Itens que só estão nas anotações** mostra o que um jogador ganhou na mesa e ainda não tem página. Clique em **Criar página**.
 - **Excluiu o dono?** O item fica sem dono, e o nome antigo continua no caminho.
 
-Na versão sem segredos, só vai **Como é**. Com quem está só aparece quando é com um jogador.
+Na versão sem segredos, só vai **Como é**. Das fotos, só a atual aparece para os jogadores e vai para o Foundry: as próximas fases continuam em segredo. Com quem está só aparece quando é com um jogador.
 
 ## Mapas
 

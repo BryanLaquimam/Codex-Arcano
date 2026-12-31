@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { mudarTrato, NOTAS } from '@shared/mesa'
 import { Ganchos, Trato } from '../pecas/Trato'
 import { itensDe } from '@shared/mesa'
+import { Fotos } from '../pecas/Fotos'
 import { Caminho, Carrega, Posse, SoNaAnotacao } from '../pecas/Itens'
 import '../pecas/mesa.css'
 import { fmtMin, LACOS, pastaDoItem, pastasDe, relsOf, type Laco, sectionOf, SECTIONS, type Entity, type Kind, type Pin, type Scene, temPasta } from '@shared/modelo'
@@ -41,7 +42,7 @@ export function Item({ e }: { e: Entity }) {
   return (
     <article className={'item k-' + e.kind + (wide ? ' largo' : '') + (mesa ? ' montando' : '')}>
       {!wide && e.kind !== 'mapa' && (
-        <div className="retrato"><ImageDrop name={e.name} solta={!!e.image} onImage={(image) => set({ image })}>{e.image ? <Ampliar image={e.image} name={e.name}><Face e={e} full /></Ampliar> : <><Face e={e} full /><span className="troca">Colocar imagem</span></>}</ImageDrop>{e.image && <ImageDrop name={e.name} className="btn small" onImage={(image) => set({ image })}><Icone n="nota" />Trocar imagem</ImageDrop>}{e.image && <Mostrar small p={{ kind: 'imagem', image: e.image, title: e.name }} what={e.name} />}</div>
+        e.kind === 'item' || (e.fotos?.length ?? 0) > 1 ? <Fotos key={e.id} e={e} /> : <div className="retrato"><ImageDrop name={e.name} solta={!!e.image} onImage={(image) => set({ image })}>{e.image ? <Ampliar image={e.image} name={e.name}><Face e={e} full /></Ampliar> : <><Face e={e} full /><span className="troca">Colocar imagem</span></>}</ImageDrop>{e.image && <ImageDrop name={e.name} className="btn small" onImage={(image) => set({ image })}><Icone n="nota" />Trocar imagem</ImageDrop>}{e.image && <Mostrar small p={{ kind: 'imagem', image: e.image, title: e.name }} what={e.name} />}</div>
       )}
       <div className="dados">
         <header>

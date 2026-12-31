@@ -36,6 +36,8 @@ export interface Gancho { text: string; com?: string; done?: boolean }
 export interface Uso { tipo: 'pista' | 'ameaca' | 'segredo'; de: string; id?: string; text: string }
 /** Um passo do caminho de um item. nome: o dono cuja página foi excluída; sem com e sem nome, ficou sem dono. */
 export interface Passo { com?: string; nome?: string; quando: string }
+/** Uma foto do item. nome é curto e opcional, como "Aço" */
+export interface FotoDoItem { image: string; nome?: string }
 export interface Goal { text: string; detail?: string; pj?: string; done?: boolean; moved?: string }
 export interface Pin { x: number; y: number; to?: string; label: string; secret?: boolean }
 export interface Play { scene?: string; elapsedMs: number; since?: number; target: number }
@@ -78,6 +80,8 @@ export interface Entity {
   /** Item: com quem está (o id da página, ou "*" para o grupo) e por onde passou, do mais antigo ao mais novo */
   com?: string
   caminho?: Passo[]
+  /** Item com mais de uma foto: todas, na ordem em que entraram. image continua dizendo qual é a atual. As outras podem ser segredo. */
+  fotos?: FotoDoItem[]
   /** Mapa, nota, música, personagem ou item: em que pasta (ou clima, ou álbum) fica. Sem isso vale a primeira etiqueta; vazio é "Sem pasta" */
   pasta?: string
   /** Mapa preparado para o Foundry: grade, paredes e luzes */
@@ -196,9 +200,24 @@ export function fromFile(text: string): Entity {
     ...(d.kind === 'sessao' ? { goals: arr<Goal>(d.goals), scenes: arr<Scene>(d.scenes).map((s) => ({ ...s, notes: str(s.notes), cast: arr<string>(s.cast), music: arr<string>(s.music) })) } : {}),
     ...(d.kind === 'mapa' ? { pins: arr<Pin>(d.pins) } : {}),
     ...(d.caminho === undefined ? {} : { caminho: arr<Passo>(d.caminho).map((p) => ({ ...(p.com ? { com: str(p.com) } : {}), ...(p.nome ? { nome: str(p.nome) } : {}), quando: str(p.quando) })) }),
+    ...(d.fotos === undefined ? {} : { fotos: arr<FotoDoItem | null>(d.fotos).map((f) => ({ image: str(f?.image), ...(f?.nome ? { nome: str(f.nome) } : {}) })).filter((f, i, l) => f.image && l.findIndex((x) => x.image === f.image) === i) }),
     ...(d.pasta === undefined ? {} : { pasta: str(d.pasta) })
   }
 }
+
+/** Todas as fotos, com a atual sempre entre elas, mesmo se o arquivo foi mudado à mão */
+export function fotosDe(e: Pick<Entity, 'image' | 'fotos'>): FotoDoItem[] {
+  const l = e.fotos ?? []
+  return e.image && !l.some((f) => f.image === e.image) ? [{ image: e.image }, ...l] : l
+}
+/** O que guardar: uma foto só, sem nome, fica como sempre foi, apenas em image */
+export const comFotos = (l: FotoDoItem[], image: string | undefined): Pick<Entity, 'image' | 'fotos'> => ({ image, fotos: l.length > 1 || l[0]?.nome ? l : undefined })
+/** A primeira vira a atual; as seguintes só se juntam, porque podem ser fases que ninguém viu */
+export const juntarFoto = (e: Entity, image: string) => comFotos([...fotosDe(e), { image }], e.image ?? image)
+export const trocarFoto = (e: Entity, velha: string, image: string) => comFotos(fotosDe(e).map((f) => (f.image === velha ? { ...f, image } : f)), e.image === velha ? image : e.image)
+export const nomearFoto = (e: Entity, image: string, nome: string) => comFotos(fotosDe(e).map((f) => (f.image !== image ? f : { image, ...(nome.trim() ? { nome } : {}) })), e.image)
+/** A atual não sai: antes a pessoa escolhe outra, para nenhuma fase aparecer sozinha. O arquivo continua na pasta. */
+export const tirarFoto = (e: Entity, image: string) => comFotos(fotosDe(e).filter((f) => f.image !== image || image === e.image), e.image)
 
 /** As seções que se organizam em pastas. Na trilha, a pasta é o clima e aparece como disco. */
 const COM_PASTA = ['mapa', 'musica', 'nota', 'personagem', 'item', 'lugar', 'faccao'] as const
