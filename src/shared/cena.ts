@@ -2,21 +2,26 @@ import { idFoundry } from './foundry'
 import { fold, type Entity, type World } from './modelo'
 
 /** Um mapa preparado para a mesa virtual. Tudo em pixels da imagem original; quem converte para o Foundry é o módulo. */
-export type TipoParede = 'parede' | 'porta' | 'trancada' | 'secreta' | 'janela' | 'mureta' | 'mato'
+export type TipoParede = 'parede' | 'pedra' | 'porta' | 'trancada' | 'secreta' | 'janela' | 'mureta' | 'mato'
 export const PAREDES: Record<TipoParede, { nome: string; sobre: string }> = {
   parede: { nome: 'Parede', sobre: 'Barra passagem, visão, luz e som' },
+  pedra: { nome: 'Pedra, estante ou coluna', sobre: 'Barra a passagem e só atrapalha a visão' },
   porta: { nome: 'Porta', sobre: 'Abre e fecha na mesa' },
   trancada: { nome: 'Porta trancada', sobre: 'Só você abre' },
   secreta: { nome: 'Porta secreta', sobre: 'Os jogadores veem uma parede' },
-  janela: { nome: 'Janela', sobre: 'Dá para ver através, não dá para passar' },
+  janela: { nome: 'Janela', sobre: 'Dá para ver através, não dá para passar nem ouvir' },
   mureta: { nome: 'Mureta ou móvel', sobre: 'Barra só a passagem' },
   mato: { nome: 'Mato ou névoa', sobre: 'Dá para passar, e atrapalha a visão' }
 }
-export type TipoLuz = 'vela' | 'tocha' | 'lampiao' | 'fogueira' | 'lampada' | 'neon' | 'cristal' | 'magica' | 'janela'
+/** De que a porta é feita: decide o desenho, o som e o movimento. Sem isso, vale a porta que já está pintada no mapa. */
+export type Feita = 'madeira' | 'metal' | 'pedra' | 'correr'
+export const FEITAS: Record<Feita, string> = { madeira: 'Madeira', metal: 'Metal', pedra: 'Pedra', correr: 'De correr, automática' }
+export const PORTAS = new Set<TipoParede>(['porta', 'trancada', 'secreta'])
+export type TipoLuz = 'luar' | 'vela' | 'tocha' | 'lampiao' | 'fogueira' | 'lampada' | 'neon' | 'cristal' | 'magica' | 'janela'
 /** r é o alcance em quadrados, para valer em qualquer sistema */
 export const LUZES: Record<TipoLuz, { nome: string; r: number; cor: string }> = {
-  vela: { nome: 'Vela', r: 2, cor: '#ffb45e' }, tocha: { nome: 'Tocha', r: 6, cor: '#ff9c45' }, lampiao: { nome: 'Lampião', r: 6, cor: '#ffc46b' }, fogueira: { nome: 'Fogueira', r: 8, cor: '#ff8534' },
-  lampada: { nome: 'Lâmpada', r: 6, cor: '#fff1d6' }, neon: { nome: 'Neon', r: 5, cor: '#ff4fd8' }, cristal: { nome: 'Cristal', r: 5, cor: '#5fe0e6' }, magica: { nome: 'Luz mágica', r: 6, cor: '#9b8cff' }, janela: { nome: 'Luz do dia', r: 5, cor: '#dfeaff' }
+  vela: { nome: 'Vela', r: 4, cor: '#ffb45e' }, tocha: { nome: 'Tocha', r: 6, cor: '#ff9c45' }, lampiao: { nome: 'Lampião', r: 6, cor: '#ffc46b' }, fogueira: { nome: 'Fogueira', r: 8, cor: '#ff8534' },
+  lampada: { nome: 'Lâmpada', r: 6, cor: '#fff1d6' }, neon: { nome: 'Neon', r: 5, cor: '#ff4fd8' }, cristal: { nome: 'Cristal', r: 5, cor: '#5fe0e6' }, magica: { nome: 'Luz mágica', r: 6, cor: '#9b8cff' }, janela: { nome: 'Luz do dia', r: 5, cor: '#dfeaff' }, luar: { nome: 'Luar', r: 12, cor: '#9db8e8' }
 }
 export const TERRENOS = { estrada: 'Estrada e floresta', neve: 'Neve', caverna: 'Cavernas e ruínas', acampamento: 'Acampamentos e vilas', construcao: 'Construções', agua: 'Água e barcos', cidade: 'Ruas e cidade', nave: 'Naves e estações', viagem: 'Mapas de viagem' } as const
 export type Terreno = keyof typeof TERRENOS
@@ -25,7 +30,7 @@ export const GRADES: Record<TipoGrade, string> = { quadrada: 'Quadrada', hexlinh
 /** px: tamanho do quadrado; x e y: onde a primeira linha cai. Sem medida, vale a do sistema aberto no Foundry. */
 export interface Grade { tipo: TipoGrade; px: number; x: number; y: number; medida?: number; unidade?: string }
 /** palpite: veio da sugestão e a pessoa ainda não confirmou. Não vai para o Foundry. */
-export interface Parede { a: [number, number, number, number]; t: TipoParede; palpite?: boolean }
+export interface Parede { a: [number, number, number, number]; t: TipoParede; palpite?: boolean; /** Os três são só de porta */ feita?: Feita; dupla?: boolean; aberta?: boolean }
 export interface Luz { x: number; y: number; t: TipoLuz; r: number; cor?: string; palpite?: boolean }
 /** Retângulo que leva a outro mapa, ou que avisa quando alguém pisa */
 export interface Zona { x: number; y: number; w: number; h: number; to?: string; texto?: string; todos?: boolean; pausa?: boolean; /** Abre as portas que encostam nela */ abre?: boolean }
@@ -60,10 +65,12 @@ export function novaCena(e: Entity, ents: Entity[], w: number, h: number): Cena 
 }
 
 /* ---------- Paredes ---------- */
+/** Só porta tem material, folha dupla e jeito de começar. Secreta parece parede, então não ganha desenho; trancada não começa aberta. */
+export const extrasDaPorta = (p: Omit<Parede, 'a'>): Pick<Parede, 'feita' | 'dupla' | 'aberta'> => PORTAS.has(p.t) ? { ...(p.feita && p.t !== 'secreta' ? { feita: p.feita } : {}), ...(p.dupla && p.t !== 'secreta' ? { dupla: true } : {}), ...(p.aberta && p.t !== 'trancada' ? { aberta: true } : {}) } : {}
 const perto = (a: number, b: number, c: number, d: number, m: number) => Math.hypot(a - c, b - d) <= m
 /** Porta ou janela desenhada em cima de uma parede abre espaço nela, em vez de ficar dobrada */
 export function encaixar(l: Parede[], nova: Parede, folga: number): Parede[] {
-  if (nova.t === 'parede' || nova.t === 'mureta' || nova.t === 'mato') return [...l, nova]
+  if (!PORTAS.has(nova.t) && nova.t !== 'janela') return [...l, nova]
   const [x1, y1, x2, y2] = nova.a
   for (let i = 0; i < l.length; i++) {
     const p = l[i]
@@ -101,11 +108,11 @@ export const moverCanto = (l: Parede[], de: [number, number], para: [number, num
 export interface Nivel { id: string; nome: string; imagem: string; /** 0 é o térreo, negativo é para baixo */ andar: number; telhado?: string }
 export interface CenaFoundry {
   id: string; mapa: string; nome: string; pasta: string[]; proxima: boolean; w: number; h: number; grade: Grade; escuro: number; niveis: Nivel[]
-  paredes: { id: string; nivel: number; a: Parede['a']; t: TipoParede }[]
+  paredes: { id: string; nivel: number; a: Parede['a']; t: TipoParede; feita?: Feita; dupla?: boolean; aberta?: boolean }[]
   luzes: { id: string; nivel: number; x: number; y: number; r: number; t: TipoLuz; cor: string }[]
   zonas: { id: string; nivel: number; x: number; y: number; w: number; h: number; nome: string; nivelPara?: number; para?: { cena: string; zona: string }; texto?: string; todos?: boolean; pausa?: boolean; portas?: string[] }[]
 }
-export interface MapasFoundry { formato: 'codex-arcano-mapas'; versao: 1; mundo: { id: string; nome: string }; cenas: CenaFoundry[]; /** Todas as da próxima sessão, até as que não estão neste arquivo */ proximas: string[] }
+export interface MapasFoundry { formato: 'codex-arcano-mapas'; /** 2 quando usa algo que o módulo antigo não conhece */ versao: 1 | 2; mundo: { id: string; nome: string }; cenas: CenaFoundry[]; /** Todas as da próxima sessão, até as que não estão neste arquivo */ proximas: string[] }
 type Pronto = Entity & { cena: Cena; image: string }
 const pronto = (e: Entity): e is Pronto => e.kind === 'mapa' && !!e.cena && !!e.image
 /** Mapas que viram uma cena: os andares vão dentro do principal */
@@ -161,7 +168,6 @@ export function encosta([x1, y1, x2, y2]: Parede['a'], r: { x: number; y: number
   }
   return a <= b
 }
-const PORTAS = new Set<TipoParede>(['porta', 'trancada', 'secreta'])
 export function paraMapas(w: World, ents: Entity[], ids: Set<string>): { arquivo: MapasFoundry; imagens: string[] } {
   const chave = (x: string) => idFoundry(`${w.id}/cena/${x}`)
   const imagens = new Set<string>()
@@ -185,7 +191,7 @@ export function paraMapas(w: World, ents: Entity[], ids: Set<string>): { arquivo
       if (a.cena.telhado) imagens.add(a.cena.telhado)
       const fx = W / a.cena.w, fy = H / a.cena.h
       const X = (v: number) => Math.round(v * fx), Y = (v: number) => Math.round(v * fy)
-      a.cena.paredes.forEach((p, i) => { const c: Parede['a'] = [X(p.a[0]), Y(p.a[1]), X(p.a[2]), Y(p.a[3])]; if (!p.palpite && (c[0] !== c[2] || c[1] !== c[3])) out.paredes.push({ id: chave(`${a.id}/parede/${i}`), nivel, a: c, t: p.t }) })
+      a.cena.paredes.forEach((p, i) => { const c: Parede['a'] = [X(p.a[0]), Y(p.a[1]), X(p.a[2]), Y(p.a[3])]; if (!p.palpite && (c[0] !== c[2] || c[1] !== c[3])) out.paredes.push({ id: chave(`${a.id}/parede/${i}`), nivel, a: c, t: p.t, ...extrasDaPorta(p) }) })
       a.cena.luzes.forEach((l, i) => { if (!l.palpite) out.luzes.push({ id: chave(`${a.id}/luz/${i}`), nivel, x: X(l.x), y: Y(l.y), r: l.r, t: l.t, cor: l.cor ?? LUZES[l.t].cor }) })
       a.cena.zonas.forEach((z, i) => {
         const r = { x: X(z.x), y: Y(z.y), w: Math.max(1, X(z.w)), h: Math.max(1, Y(z.h)) }
@@ -206,5 +212,5 @@ export function paraMapas(w: World, ents: Entity[], ids: Set<string>): { arquivo
     })
     return out
   })
-  return { arquivo: { formato: 'codex-arcano-mapas', versao: 1, mundo: { id: w.id, nome: w.name }, cenas, proximas: lista.filter((e) => e.cena.proxima).map((e) => chave(e.id)) }, imagens: [...imagens] }
+  return { arquivo: { formato: 'codex-arcano-mapas', versao: cenas.some((c) => c.paredes.some((p) => p.t === 'pedra' || p.feita || p.dupla || p.aberta)) ? 2 : 1, mundo: { id: w.id, nome: w.name }, cenas, proximas: lista.filter((e) => e.cena.proxima).map((e) => chave(e.id)) }, imagens: [...imagens] }
 }

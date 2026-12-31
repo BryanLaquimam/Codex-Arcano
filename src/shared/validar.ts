@@ -4,7 +4,7 @@ import type { Linha, Paginas } from './livro'
 import type { Mostra } from './mostrar'
 import { PAPEIS, type Ameaca, type Calendario, type Data, type Entrega, type Evento, type Misterio, type Papel, type TipoNota } from './tempo'
 import { ARES, CLIMAS, type Ar, type Tempo } from './clima'
-import { GRADES, LUZES, PAREDES, TERRENOS, type Cena } from './cena'
+import { FEITAS, GRADES, LUZES, PAREDES, TERRENOS, type Cena } from './cena'
 import { MAX_ARQUIVOS, type Decisao } from './pasta'
 import { AMBIENTES, LISTAS, type Ambiente, type Improviso, type Lista } from './improviso'
 import { NOTAS, TRATOS } from './mesa'
@@ -104,7 +104,7 @@ function vCena(v: unknown): Cena {
   return drop<Cena>({
     w: lado(o.w), h: lado(o.h), escuro: Math.min(1, Math.max(0, medida(o.escuro))),
     grade: drop({ tipo: chave(GRADES, g.tipo, 'grade'), px: Math.max(5, medida(g.px)), x: medida(g.x), y: medida(g.y), medida: opt(g.medida, (n) => { const k = medida(n); return k > 0 ? k : bad('grade') }), unidade: opt(g.unidade, (t) => text(t, 'grade', 20)) }),
-    paredes: list(o.paredes, 'paredes', (p) => { const x = obj(p, 'parede'); const a = list(x.a, 'parede', medida); return drop({ a: a.length === 4 ? (a as [number, number, number, number]) : bad('parede'), t: chave(PAREDES, x.t, 'parede'), palpite: x.palpite === true || undefined }) }),
+    paredes: list(o.paredes, 'paredes', (p) => { const x = obj(p, 'parede'); const a = list(x.a, 'parede', medida); return drop({ a: a.length === 4 ? (a as [number, number, number, number]) : bad('parede'), t: chave(PAREDES, x.t, 'parede'), palpite: x.palpite === true || undefined, feita: opt(x.feita, (f) => chave(FEITAS, f, 'porta')), dupla: x.dupla === true || undefined, aberta: x.aberta === true || undefined }) }),
     luzes: list(o.luzes, 'luzes', (l) => { const x = obj(l, 'luz'); return drop({ x: medida(x.x), y: medida(x.y), t: chave(LUZES, x.t, 'luz'), r: Math.min(200, Math.max(0.5, medida(x.r))), cor: opt(x.cor, cor), palpite: x.palpite === true || undefined }) }),
     zonas: list(o.zonas, 'zonas', (z) => { const x = obj(z, 'zona'); return drop({ x: medida(x.x), y: medida(x.y), w: Math.max(1, medida(x.w)), h: Math.max(1, medida(x.h)), to: opt(x.to, vId), texto: opt(x.texto, (t) => text(t, 'zona', 500)), todos: x.todos === true || undefined, pausa: x.pausa === true || undefined, abre: x.abre === true || undefined }) }),
     regiao: opt(o.regiao, name), local: opt(o.local, name), terreno: opt(o.terreno, (t) => chave(TERRENOS, t, 'terreno')), hora: opt(o.hora, (t) => (t === 'dia' || t === 'noite' ? t : bad('hora'))), proxima: o.proxima === true || undefined,

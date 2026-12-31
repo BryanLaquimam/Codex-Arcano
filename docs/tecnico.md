@@ -39,6 +39,7 @@ src/
   shared/foundry.ts     monta o arquivo que o módulo do Foundry lê
   shared/cena.ts        o mapa preparado: grade, paredes, luzes, pastas e o que vai no arquivo
   shared/sugerir.ts     palpite de paredes e luzes a partir da pintura
+  shared/planta.ts      lê o arquivo de planta e o encaixa na imagem
   main/mapas.ts         grava o ZIP com as cenas e as imagens
   main/conexao.ts       a conexão opcional com o Foundry deste computador
   shared/jogadores.ts   a cópia do mundo sem segredos
@@ -234,6 +235,10 @@ Ficam no campo `cena` do mapa, em pixels da imagem original. O que veio da suges
 - **Porta que abre ao pisar:** é um script fixo numa região. Do arquivo entram só identificadores conferidos.
 - **Pastas:** cada uma leva em `flags.codex-arcano.caminho` o caminho sem acento nem maiúscula, e é por ele que o módulo a reencontra. A cena guarda a pasta em que nasceu: só muda de lugar se ainda estiver nela.
 - **Reimportar:** tudo que o módulo cria leva a marca `flags.codex-arcano`, e só isso é refeito.
+- **Portas:** `feita`, `dupla` e `aberta` só valem em porta, e `extrasDaPorta` tira o que não combina. O desenho e o som de cada material ficam em `FEITAS`, em `foundry/cenas.mjs`, e já vêm com o Foundry. Sem `feita`, a porta vai sem desenho, para não cobrir a que está pintada.
+- **Luzes:** `BRILHO`, no mesmo arquivo, diz quanto do alcance é luz forte e quanto a cor pesa. Tipo fora da lista usa metade e 0,4.
+- **Versão do arquivo:** `mapas.json` só sai como versão 2 quando usa o tipo `pedra` ou algum dos campos de porta. Assim, um módulo antigo continua abrindo os outros mapas e, nesses, pede para atualizar.
+- **Planta:** `lerPlanta` confere e limita tudo o que vem do arquivo, e guarda as medidas em quadrados. `abrirVao` corta a parede onde há porta ou janela. `lugarDa` dá o primeiro encaixe e `naImagem` passa para pixels. Enquanto está solta, a planta vive só na tela (`pecas/Planta.tsx`): nada é gravado até **Colocar no mapa**. Palavra nova entra em `PALAVRAS`. O formato está explicado no guia; se ele mudar, suba `versao`.
 - **Sugestão:** separa o fundo escuro ligado às bordas, segue o contorno e simplifica. Luz é um ponto bem mais claro e colorido que a volta. Num mapa claro, devolve vazio.
 
 ### Conexão com o Foundry

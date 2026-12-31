@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { avisosDe, encaixar, GRADES, ima, LUZES, moverCanto, nomeDaCena, novaCena, PAREDES, pastaDe, TERRENOS, type Cena as TCena, type Grade, type Luz, type Parede, type Terreno, type TipoGrade, type TipoLuz, type TipoParede, type Zona } from '@shared/cena'
+import { avisosDe, encaixar, extrasDaPorta, FEITAS, GRADES, ima, LUZES, moverCanto, nomeDaCena, novaCena, PAREDES, pastaDe, PORTAS, TERRENOS, type Cena as TCena, type Feita, type Grade, type Luz, type Parede, type Terreno, type TipoGrade, type TipoLuz, type TipoParede, type Zona } from '@shared/cena'
 import type { Entity } from '@shared/modelo'
+import { lerPlanta, lugarDa, naImagem as plantaNaImagem } from '@shared/planta'
 import { sugerir } from '@shared/sugerir'
 import { img, plain, useStore } from '../estado'
 import { Icone } from '../pecas/Icone'
 import { Sugere } from '../pecas/Sugere'
 import { ImageDrop, Pick } from '../pecas/pecas'
+import { PainelDaPlanta, PlantaSolta, type Chegando } from '../pecas/Planta'
 
 type Modo = 'mover' | 'parede' | 'caixa' | 'luz' | 'zona' | 'grade'
 type Alvo = { de: 'paredes' | 'luzes' | 'zonas'; i: number }
@@ -47,6 +49,7 @@ function Editor({ e, w, h }: { e: Entity; w: number; h: number }) {
   const [telha, setTelha] = useState(false)
   const [conta, setConta] = useState(5)
   const [busy, setBusy] = useState(false)
+  const [planta, setPlanta] = useState<Chegando>()
   // Vista: a imagem é desenhada no tamanho original e só a transformação muda
   const caixaRef = useRef<HTMLDivElement>(null)
   const [v, setV] = useState({ z: 0.2, x: 0, y: 0 })
@@ -63,7 +66,7 @@ function Editor({ e, w, h }: { e: Entity; w: number; h: number }) {
   const [ponta, setPonta] = useState<Ponto>()
   const [mouse, setMouse] = useState<Ponto>()
   const [quadro, setQuadro] = useState<[Ponto, Ponto]>()
-  const drag = useRef<{ tipo: 'vista' | 'canto' | 'luz' | 'zona' | 'quadro' | 'linha'; x: number; y: number; de?: Ponto; mexeu?: boolean; base?: TCena } | null>(null)
+  const drag = useRef<{ tipo: 'vista' | 'canto' | 'luz' | 'zona' | 'quadro' | 'linha' | 'planta' | 'puxa'; x: number; y: number; de?: Ponto; mexeu?: boolean; base?: TCena; q?: Chegando['q'] } | null>(null)
   const naImagem = (x: { clientX: number; clientY: number }): Ponto => { const r = caixaRef.current!.getBoundingClientRect(); return [Math.round((x.clientX - r.left - v.x) / v.z), Math.round((x.clientY - r.top - v.y) / v.z)] }
   const folga = 11 / v.z
   const firme = (p: Ponto, shift: boolean): Ponto => {
@@ -79,6 +82,7 @@ function Editor({ e, w, h }: { e: Entity; w: number; h: number }) {
     const base = { x: x.clientX, y: x.clientY }
     if (x.button === 1) { x.preventDefault(); drag.current = { tipo: 'vista', ...base }; return }
     const p = naImagem(x), alvo = (x.target as Element).closest<SVGElement>('[data-de]')
+    if (planta) { const pega = (x.target as Element).closest<SVGElement>('[data-planta]')?.dataset.planta; drag.current = pega ? { tipo: pega === 'canto' ? 'puxa' : 'planta', ...base, de: p, q: planta.q } : { tipo: 'vista', ...base }; return }
     if (modo === 'parede') { const q = firme(p, x.shiftKey); if (ponta && (ponta[0] !== q[0] || ponta[1] !== q[1])) put({ paredes: encaixar(c.paredes, { a: [...ponta, ...q], t: tipo }, folga) }); setPonta(q); return }
     if (modo === 'luz' && !alvo) { put({ luzes: [...c.luzes, { x: p[0], y: p[1], t: luz, r: LUZES[luz].r }] }); setSel({ de: 'luzes', i: c.luzes.length }); return }
     if (modo === 'caixa' || modo === 'zona' || modo === 'grade') { drag.current = { tipo: 'quadro', ...base }; const q = modo === 'caixa' ? firme(p, false) : p; setQuadro([q, q]); return }
@@ -102,6 +106,8 @@ function Editor({ e, w, h }: { e: Entity; w: number; h: number }) {
     if (d.tipo === 'vista') { const [dx, dy] = [x.clientX - d.x, x.clientY - d.y]; d.x = x.clientX; d.y = x.clientY; setV((o) => ({ ...o, x: o.x + dx, y: o.y + dy })); return }
     const p = naImagem(x)
     if (d.tipo === 'quadro') { setQuadro((q) => q && [q[0], modo === 'caixa' ? firme(p, false) : p]); return }
+    if (d.tipo === 'planta') { const q = { ...d.q!, x: d.q!.x + p[0] - d.de![0], y: d.q!.y + p[1] - d.de![1] }; setPlanta((o) => o && { ...o, q }); return }
+    if (d.tipo === 'puxa') { const k = Math.max(0.05, (d.q!.w + p[0] - d.de![0]) / d.q!.w, (d.q!.h + p[1] - d.de![1]) / d.q!.h), q = { ...d.q!, w: d.q!.w * k, h: d.q!.h * k }; setPlanta((o) => o && { ...o, q }); return }
     const b = d.base!, i = sel?.i ?? 0, [dx, dy] = [p[0] - d.de![0], p[1] - d.de![1]]
     if (d.tipo === 'luz') put({ luzes: b.luzes.map((l, k) => (k === i ? { ...l, x: l.x + dx, y: l.y + dy, palpite: undefined } : l)) }, primeira)
     else if (d.tipo === 'zona') put({ zonas: b.zonas.map((z, k) => (k === i ? { ...z, x: z.x + dx, y: z.y + dy } : z)) }, primeira)
@@ -127,7 +133,9 @@ function Editor({ e, w, h }: { e: Entity; w: number; h: number }) {
   const teclas = useRef<(k: KeyboardEvent) => void>(undefined)
   teclas.current = (k) => {
     if ((k.target as HTMLElement).closest?.('input,textarea,select,dialog')) return
-    if (k.key === 'Escape') { if (ponta) setPonta(undefined); else trocaModo('mover') }
+    if (k.key === 'Escape' && planta) setPlanta(undefined)
+    else if (planta) return
+    else if (k.key === 'Escape') { if (ponta) setPonta(undefined); else trocaModo('mover') }
     else if (k.key === 'Delete' || k.key === 'Backspace') { k.preventDefault(); apagar() }
     else if ((k.ctrlKey || k.metaKey) && k.key.toLowerCase() === 'z') { k.preventDefault(); if (k.shiftKey) desfazer(depois, antes); else desfazer(antes, depois) }
     else if ((k.ctrlKey || k.metaKey) && k.key.toLowerCase() === 'y') { k.preventDefault(); desfazer(depois, antes) }
@@ -147,6 +155,28 @@ function Editor({ e, w, h }: { e: Entity; w: number; h: number }) {
       else { put({ paredes: [...a.paredes.filter((p) => !p.palpite), ...r.paredes], luzes: [...a.luzes.filter((l) => !l.palpite), ...r.luzes] }); s.say(r.paredes.length ? 'Sugestões em laranja. Confira antes de ficar com elas.' : 'Só achei luzes. As paredes você desenha com Linha e Caixa.') }
     } catch (x) { s.say(plain(x), true) } finally { setBusy(false) }
   }
+  const trazer = async (f?: File) => {
+    if (!f) return
+    try {
+      if (f.size > 5e6) throw new Error('Este arquivo é grande demais para ser uma planta.')
+      const p = lerPlanta(await f.text())
+      trocaModo('mover'); setSel(undefined)
+      setPlanta({ nome: f.name.replace(/\.[^.]+$/, ''), p, q: lugarDa(p, w, h), trocar: true, grade: !agora.current.paredes.length })
+    } catch (x) { s.say(plain(x), true) }
+  }
+  const colocar = () => {
+    if (!planta) return
+    const { p, q, trocar } = planta, a = agora.current, n = plantaNaImagem(p, q), dentro = (x: number, y: number) => x >= -1 && y >= -1 && x <= w + 1 && y <= h + 1
+    // O que cai fora da imagem não serve para nada no Foundry
+    const novas = n.paredes.filter((l) => dentro(l.a[0], l.a[1]) || dentro(l.a[2], l.a[3])), luzes = n.luzes.filter((l) => dentro(l.x, l.y))
+    const paredes = [...(trocar ? [] : a.paredes), ...novas]
+    if (paredes.length > 5000) { s.say('Ficariam paredes demais neste mapa. O limite é 5.000.', true); return }
+    const px = q.w / p.quadrados[0], resto = (x: number) => { const r = ((x % px) + px) % px; return Math.min(r, px - r) < 1 ? 0 : Math.round(r * 10) / 10 }
+    put({ paredes, luzes: [...(trocar && luzes.length ? [] : a.luzes), ...luzes], ...(planta.grade ? { grade: { ...a.grade, tipo: a.grade.tipo === 'livre' ? 'quadrada' : a.grade.tipo, px: Math.max(5, Math.round(px * 100) / 100), x: resto(q.x), y: resto(q.y) } } : {}) })
+    setPlanta(undefined)
+    const fora = n.paredes.length - novas.length
+    s.say(`Planta colocada: ${novas.length} trechos.${fora ? ` ${fora} ficaram de fora por cair fora da imagem.` : ''} Desfazer volta como estava.`)
+  }
   const ficar = (sim: boolean) => { put(sim ? { paredes: c.paredes.map(({ palpite: _, ...p }) => p), luzes: c.luzes.map(({ palpite: _, ...l }) => l) } : { paredes: c.paredes.filter((p) => !p.palpite), luzes: c.luzes.filter((l) => !l.palpite) }); setSel(undefined) }
   const g = c.grade
   const grade = (n: Partial<Grade>) => put({ grade: { ...g, ...n } })
@@ -160,42 +190,45 @@ function Editor({ e, w, h }: { e: Entity; w: number; h: number }) {
   const mudaL = (n: Partial<Luz>) => put({ luzes: c.luzes.map((p, i) => (i === sel!.i ? { ...p, ...n, palpite: undefined } : p)) })
   const mudaZ = (n: Partial<Zona>) => put({ zonas: c.zonas.map((p, i) => (i === sel!.i ? { ...p, ...n } : p)) })
   const usados = (k: 'regiao' | 'local') => [...new Set(s.ents.flatMap((x) => (x.cena?.[k] ? [x.cena[k]] : k === 'local' && x.kind === 'lugar' ? [x.name] : [])))]
-  const raio = (l: Luz) => l.r * g.px
-  const topo = [...c.paredes.map((p, i) => ({ p, i }))]
+  // Centenas de linhas: só refaz quando elas mudam, e não a cada passo de quem arrasta outra coisa
+  const desenhoLuzes = useMemo(() => c.luzes.map((l, i) => <g key={'l' + i} data-de="luzes" data-i={i} className={'luz' + (lu === l ? ' on' : '') + (l.palpite ? ' palpite' : '')}><circle cx={l.x} cy={l.y} r={l.r * g.px} fill={l.cor ?? LUZES[l.t].cor} fillOpacity=".13" stroke={l.cor ?? LUZES[l.t].cor} strokeOpacity=".5" strokeWidth={1 / v.z} pointerEvents="none" /><circle className="miolo" cx={l.x} cy={l.y} r={9 / v.z} fill={l.cor ?? LUZES[l.t].cor} strokeWidth={traco * 0.8} /></g>), [c.luzes, lu, g.px, v.z, traco])
+  const desenhoParedes = useMemo(() => c.paredes.map((p, i) => <g key={'p' + i} data-de="paredes" data-i={i} className={`muro t-${p.t}${pa === p ? ' on' : ''}${p.palpite ? ' palpite' : ''}`}><line className="pega" x1={p.a[0]} y1={p.a[1]} x2={p.a[2]} y2={p.a[3]} strokeWidth={14 / v.z} /><line className="borda" x1={p.a[0]} y1={p.a[1]} x2={p.a[2]} y2={p.a[3]} strokeWidth={traco * 1.9} /><line className="cor" x1={p.a[0]} y1={p.a[1]} x2={p.a[2]} y2={p.a[3]} strokeWidth={traco} strokeDasharray={p.t === 'mato' || p.t === 'mureta' ? `${8 / v.z} ${5 / v.z}` : undefined} /></g>), [c.paredes, pa, v.z, traco])
   return (
     <>
       <header className="topo"><h1>{e.name}</h1><button className="btn" onClick={() => s.open(e.id)}><Icone n="mapa" />Página do mapa</button></header>
       <div className="tools">
-        <div className="filtros" role="toolbar" aria-label="Ferramentas">{MODOS.map(([m, n, d]) => <button key={m} aria-pressed={modo === m} title={d} onClick={() => trocaModo(m)}>{n}</button>)}</div>
+        <div className="filtros" role="toolbar" aria-label="Ferramentas">{MODOS.map(([m, n, d]) => <button key={m} aria-pressed={modo === m} title={d} disabled={!!planta} onClick={() => trocaModo(m)}>{n}</button>)}</div>
         {modo === 'parede' && <select className="input curto" aria-label="O que desenhar" value={tipo} onChange={(x) => { setTipo(x.target.value as TipoParede); setPonta(undefined) }}>{Object.entries(PAREDES).map(([k, p]) => <option key={k} value={k}>{p.nome}</option>)}</select>}
         {modo === 'luz' && <select className="input curto" aria-label="Tipo de luz" value={luz} onChange={(x) => setLuz(x.target.value as TipoLuz)}>{Object.entries(LUZES).map(([k, p]) => <option key={k} value={k}>{p.nome}</option>)}</select>}
         {modo === 'grade' && <label className="check">Vou marcar <input className="input mini" type="number" min={1} max={60} value={conta} onChange={(x) => setConta(Math.max(1, Number(x.target.value) || 1))} /> quadrados</label>}
-        <button className="btn small" disabled={!antes.current.length} onClick={() => desfazer(antes, depois)} title="Ctrl Z"><Icone n="voltar" />Desfazer</button>
+        <button className="btn small" disabled={!antes.current.length || !!planta} onClick={() => desfazer(antes, depois)} title="Ctrl Z"><Icone n="voltar" />Desfazer</button>
         <button className="btn small" onClick={inteiro}>Ver inteiro</button>
-        {palpites ? <><button className="btn small primary" onClick={() => ficar(true)}><Icone n="feito" />Ficar com {palpites} sugestões</button><button className="btn small" onClick={() => ficar(false)}>Tirar sugestões</button></> : <button className="btn small" disabled={busy} onClick={() => void sugere()}><Icone n="ideia" />{busy ? 'Olhando o mapa…' : 'Sugerir paredes e luzes'}</button>}
+        {palpites ? <><button className="btn small primary" onClick={() => ficar(true)}><Icone n="feito" />Ficar com {palpites} sugestões</button><button className="btn small" onClick={() => ficar(false)}>Tirar sugestões</button></> : <button className="btn small" disabled={busy || !!planta} onClick={() => void sugere()}><Icone n="ideia" />{busy ? 'Olhando o mapa…' : 'Sugerir paredes e luzes'}</button>}
+        <label className="btn small pl-trazer" title="Um arquivo .json com as medidas das paredes, portas, janelas e luzes. O guia mostra como fazer."><Icone n="mapa" />Trazer planta<input type="file" accept=".json,application/json" onChange={(x) => { void trazer(x.target.files?.[0]); x.target.value = '' }} /></label>
       </div>
-      <p className="mute">{modo === 'parede' ? `${PAREDES[tipo].sobre}. ` : ''}{MODOS.find(([m]) => m === modo)![2]}. Role para aproximar.</p>
+      <p className="mute">{planta ? 'Encaixe a planta na pintura e clique em Colocar no mapa. Esc cancela. Role para aproximar.' : <>{modo === 'parede' ? `${PAREDES[tipo].sobre}. ` : ''}{MODOS.find(([m]) => m === modo)![2]}. Role para aproximar.</>}</p>
       <div className="mesadecena">
         <div className="vista" data-modo={modo} ref={caixaRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; setQuadro(undefined) }} onContextMenu={(x) => x.preventDefault()} onDoubleClick={() => setPonta(undefined)}>
           <div className="plano" style={{ width: w, height: h, transform: `translate(${v.x}px,${v.y}px) scale(${v.z})` }}>
             <img src={img(s.world.id, e.image!)} alt={e.name} draggable={false} />
             {c.escuro > 0 && <div className="noite" style={{ opacity: c.escuro * 0.45 }} />}
             {c.telhado && telha && <img src={img(s.world.id, c.telhado)} alt="" draggable={false} />}
-            <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h}>
+            <svg className={planta?.trocar ? 'pl-saindo' : undefined} viewBox={`0 0 ${w} ${h}`} width={w} height={h}>
               <defs><pattern id="grade" width={g.px} height={g.px} x={g.x} y={g.y} patternUnits="userSpaceOnUse"><path d={`M${g.px} 0H0V${g.px}`} fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth={1 / v.z} /></pattern></defs>
               {linhas && g.tipo !== 'livre' && (g.tipo === 'quadrada' ? <rect width={w} height={h} fill="url(#grade)" pointerEvents="none" /> : <Hex g={g} w={w} h={h} t={1 / v.z} />)}
               {c.zonas.map((z, i) => <g key={'z' + i} data-de="zonas" data-i={i} className={'zona' + (zo === z ? ' on' : '')}><title>{z.to ? `Vai para ${s.get(z.to)?.name ?? '?'}` : z.texto || 'Área'}</title><rect x={z.x} y={z.y} width={z.w} height={z.h} strokeWidth={traco * 0.7} /><text x={z.x + 8 / v.z} y={z.y + 18 / v.z} fontSize={13 / v.z}>{z.to ? s.get(z.to)?.name ?? 'Mapa que saiu' : z.texto || (z.pausa ? 'Pausa' : z.abre ? 'Abre a porta' : 'Diga o que é')}</text></g>)}
-              {c.luzes.map((l, i) => <g key={'l' + i} data-de="luzes" data-i={i} className={'luz' + (lu === l ? ' on' : '') + (l.palpite ? ' palpite' : '')}><circle cx={l.x} cy={l.y} r={raio(l)} fill={l.cor ?? LUZES[l.t].cor} fillOpacity=".13" stroke={l.cor ?? LUZES[l.t].cor} strokeOpacity=".5" strokeWidth={1 / v.z} pointerEvents="none" /><circle className="miolo" cx={l.x} cy={l.y} r={9 / v.z} fill={l.cor ?? LUZES[l.t].cor} strokeWidth={traco * 0.8} /></g>)}
-              {topo.map(({ p, i }) => <g key={'p' + i} data-de="paredes" data-i={i} className={`muro t-${p.t}${pa === p ? ' on' : ''}${p.palpite ? ' palpite' : ''}`}><line className="pega" x1={p.a[0]} y1={p.a[1]} x2={p.a[2]} y2={p.a[3]} strokeWidth={14 / v.z} /><line className="borda" x1={p.a[0]} y1={p.a[1]} x2={p.a[2]} y2={p.a[3]} strokeWidth={traco * 1.9} /><line className="cor" x1={p.a[0]} y1={p.a[1]} x2={p.a[2]} y2={p.a[3]} strokeWidth={traco} strokeDasharray={p.t === 'mato' || p.t === 'mureta' ? `${8 / v.z} ${5 / v.z}` : undefined} /></g>)}
+              <g className="pl-velhas">{desenhoLuzes}{desenhoParedes}</g>
               {pa && [0, 1].map((k) => <circle key={k} className="canto" data-de="paredes" data-i={sel!.i} data-canto={k} cx={pa.a[k * 2]} cy={pa.a[k * 2 + 1]} r={7 / v.z} strokeWidth={2 / v.z} />)}
               {modo === 'parede' && ponta && mouse && <line className="previa" x1={ponta[0]} y1={ponta[1]} x2={mouse[0]} y2={mouse[1]} strokeWidth={traco} />}
               {modo === 'parede' && mouse && <circle className="previa" cx={mouse[0]} cy={mouse[1]} r={5 / v.z} strokeWidth={2 / v.z} />}
+              {planta && <PlantaSolta c={planta} traco={traco} z={v.z} ate={[((caixaRef.current?.clientWidth ?? 1e6) - 14 - v.x) / v.z, ((caixaRef.current?.clientHeight ?? 1e6) - 14 - v.y) / v.z]} />}
               {quadro && (() => { const q = caixa(...quadro); return <rect className="previa" x={q.x} y={q.y} width={q.w} height={q.h} strokeWidth={traco} /> })()}
             </svg>
           </div>
         </div>
         <aside className="ajustes">
-          {pa ? <Bloco titulo={PAREDES[pa.t].nome} apagar={apagar}><label>O que é<select className="input" value={pa.t} onChange={(x) => mudaP({ t: x.target.value as TipoParede })}>{Object.entries(PAREDES).map(([k, p]) => <option key={k} value={k}>{p.nome}</option>)}</select></label><p className="mute">{PAREDES[pa.t].sobre}.</p></Bloco>
+          {planta ? <PainelDaPlanta c={planta} jaTem={c.paredes.length > 0} muda={(n) => setPlanta((o) => o && { ...o, ...n })} colocar={colocar} cancelar={() => setPlanta(undefined)} Num={Num} />
+            : pa ? <Bloco titulo={PAREDES[pa.t].nome} apagar={apagar}><label>O que é<select className="input" value={pa.t} onChange={(x) => { const t = x.target.value as TipoParede; mudaP({ feita: undefined, dupla: undefined, aberta: undefined, ...extrasDaPorta({ ...pa, t }), t }) }}>{Object.entries(PAREDES).map(([k, p]) => <option key={k} value={k}>{p.nome}</option>)}</select></label><p className="mute">{PAREDES[pa.t].sobre}.</p>{PORTAS.has(pa.t) && pa.t !== 'secreta' && <><label>Desenho da porta<select className="input" value={pa.feita ?? ''} onChange={(x) => mudaP({ feita: (x.target.value || undefined) as Feita | undefined })}><option value="">Já está pintada no mapa</option>{Object.entries(FEITAS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label><label className="check"><input type="checkbox" checked={!!pa.dupla} onChange={(x) => mudaP({ dupla: x.target.checked || undefined })} /> Duas folhas</label></>}{(pa.t === 'porta' || pa.t === 'secreta') && <label className="check"><input type="checkbox" checked={!!pa.aberta} onChange={(x) => mudaP({ aberta: x.target.checked || undefined })} /> Começa aberta</label>}</Bloco>
             : lu ? <Bloco titulo={LUZES[lu.t].nome} apagar={apagar}><label>Tipo<select className="input" value={lu.t} onChange={(x) => { const t = x.target.value as TipoLuz; mudaL({ t, r: LUZES[t].r, cor: undefined }) }}>{Object.entries(LUZES).map(([k, p]) => <option key={k} value={k}>{p.nome}</option>)}</select></label><label>Alcance em quadrados{g.medida ? ` (${(lu.r * g.medida).toLocaleString('pt-BR')} ${g.unidade ?? ''})` : ''}<input className="input" type="number" min={0.5} max={200} step={0.5} value={lu.r} onChange={(x) => { const r = Number(x.target.value); if (r > 0) mudaL({ r }) }} /></label><label>Cor<input className="input cor" type="color" value={lu.cor ?? LUZES[lu.t].cor} onChange={(x) => mudaL({ cor: x.target.value })} /></label></Bloco>
               : zo ? <Bloco titulo="Área" apagar={apagar}>{zo.to ? <><p>Leva para <b>{s.get(zo.to)?.name ?? 'um mapa que saiu'}</b>.</p><button className="btn small" onClick={() => mudaZ({ to: undefined })}>Desligar</button><p className="mute">Se for outro andar deste lugar, vira escada. Se for outro mapa, marque também a volta lá.</p></> : <><Pick label="Escada ou saída para outro mapa" kinds={['mapa']} skip={[e.id]} onPick={(o) => mudaZ({ to: o.id, texto: undefined, todos: undefined, pausa: undefined, abre: undefined })} /><label>Ou um aviso quando alguém pisar<input className="input" maxLength={200} placeholder="Placa solta: a armadilha dispara" value={zo.texto ?? ''} onChange={(x) => mudaZ({ texto: x.target.value || undefined })} /></label><label className="check"><input type="checkbox" checked={!!zo.abre} onChange={(x) => mudaZ({ abre: x.target.checked || undefined })} /> Abrir as portas que encostam nela</label><label className="check"><input type="checkbox" checked={!!zo.pausa} onChange={(x) => mudaZ({ pausa: x.target.checked || undefined })} /> Pausar o jogo</label><label className="check"><input type="checkbox" checked={!!zo.todos} onChange={(x) => mudaZ({ todos: x.target.checked || undefined })} /> Os jogadores também veem o aviso</label></>}</Bloco> : null}
           <details open><summary>Grade</summary>

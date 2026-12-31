@@ -45,7 +45,7 @@ const texto = (x) => typeof x === 'string' && x.trim().length > 0 && x.length <=
 export function conferir(a) {
   const boa = (c) => c && idOk(c.id) && texto(c.nome) && num(c.w) && num(c.h) && c.w > 0 && c.h > 0 && num(c.escuro) && num(c.grade?.px) && num(c.grade.x) && num(c.grade.y) &&
     lista(c.pasta, texto) && c.pasta.length > 0 && c.pasta.length <= 3 && c.niveis?.length > 0 && lista(c.niveis, (n) => idOk(n.id) && texto(n.nome) && IMAGEM.test(n.imagem) && num(n.andar) && (n.telhado === undefined || IMAGEM.test(n.telhado))) &&
-    lista(c.paredes, (p) => idOk(p.id) && c.niveis[p.nivel] && p.a?.length === 4 && p.a.every(num) && Object.hasOwn(PAREDES, p.t)) && lista(c.luzes, (l) => idOk(l.id) && c.niveis[l.nivel] && num(l.x) && num(l.y) && num(l.r) && l.r > 0 && /^#[0-9a-f]{6}$/i.test(l.cor)) &&
+    lista(c.paredes, (p) => idOk(p.id) && c.niveis[p.nivel] && p.a?.length === 4 && p.a.every(num) && Object.hasOwn(PAREDES, p.t) && (p.feita === undefined || Object.hasOwn(FEITAS, p.feita))) && lista(c.luzes, (l) => idOk(l.id) && c.niveis[l.nivel] && num(l.x) && num(l.y) && num(l.r) && l.r > 0 && /^#[0-9a-f]{6}$/i.test(l.cor)) &&
     lista(c.zonas, (z) => idOk(z.id) && c.niveis[z.nivel] && texto(z.nome) && [z.x, z.y, z.w, z.h].every(num) && (z.nivelPara === undefined || c.niveis[z.nivelPara]) && (z.para === undefined || (idOk(z.para.cena) && idOk(z.para.zona))) && (z.portas === undefined || lista(z.portas, idOk)))
   if (a?.formato !== FORMATO || !texto(a.mundo?.nome) || !/^[a-z0-9-]{1,80}$/.test(a.mundo.id) || !lista(a.cenas, boa) || !lista(a.proximas, idOk)) throw new Error('formato')
   return a
@@ -54,11 +54,24 @@ export function conferir(a) {
 /* ---- Montagem ---- */
 const N = 20, L = 10
 const PAREDES = {
-  parede: {}, porta: { door: 1 }, trancada: { door: 1, ds: 2 }, secreta: { door: 2 },
-  janela: { move: N, sight: 0, light: 0, sound: 0 }, mureta: { move: N, sight: 0, light: 0, sound: 0 }, mato: { move: 0, sight: L, light: L, sound: 0 }
+  parede: {}, pedra: { move: N, sight: L, light: L, sound: 0 }, porta: { door: 1 }, trancada: { door: 1, ds: 2 }, secreta: { door: 2 },
+  janela: { move: N, sight: 0, light: 0, sound: N }, mureta: { move: N, sight: 0, light: 0, sound: 0 }, mato: { move: 0, sight: L, light: L, sound: 0 }
+}
+// Desenhos e sons que já vêm com o Foundry
+const desenho = (n) => `canvas/doors/small/${n}_1x1.webp`
+const FEITAS = {
+  madeira: { som: ['woodBasic', 'woodHeavy'], type: 'swing', texture: desenho('Door_Wood_Walnut_F') }, metal: { som: ['metal', 'metal'], type: 'swing', texture: desenho('Door_Metal_Gray_E1') },
+  pedra: { som: ['stoneBasic', 'stoneBasic'], type: 'swing', texture: desenho('Door_Stone_Volcanic_A') }, correr: { som: ['futuristicFast', 'futuristicFast'], type: 'slide', texture: desenho('Door_Metal_Gray_E1') }
+}
+export function porta({ t, feita, dupla, aberta }) {
+  if (t !== 'porta' && t !== 'trancada' && t !== 'secreta') return {}
+  const f = t !== 'secreta' && FEITAS[feita]
+  return { ...(aberta && t !== 'trancada' ? { ds: 1 } : {}), ...(f ? { doorSound: f.som[dupla ? 1 : 0], animation: { type: f.type, texture: f.texture, double: !!dupla, direction: 1, duration: 750, flip: false, strength: 1 } } : {}) }
 }
 const CHAMA = { type: 'torch', speed: 2, intensity: 2 }
-const LUZES = { vela: CHAMA, tocha: CHAMA, lampiao: { type: 'torch', speed: 1, intensity: 1 }, fogueira: { type: 'torch', speed: 3, intensity: 4 }, neon: { type: 'pulse', speed: 1, intensity: 1 }, cristal: { type: 'pulse', speed: 1, intensity: 2 }, magica: { type: 'pulse', speed: 2, intensity: 3 } }
+const LUZES = { vela: CHAMA, tocha: CHAMA, lampiao: { type: 'torch', speed: 1, intensity: 1 }, fogueira: { type: 'torch', speed: 3, intensity: 3 }, neon: { type: 'pulse', speed: 1, intensity: 1 }, cristal: { type: 'pulse', speed: 1, intensity: 2 }, magica: { type: 'pulse', speed: 2, intensity: 3 } }
+// Quanto do alcance é luz forte, e o peso da cor por cima da pintura
+const BRILHO = { vela: [0.4, 0.22], tocha: [0.5, 0.3], lampiao: [0.5, 0.25], fogueira: [0.5, 0.35], janela: [0.3, 0.2], luar: [0, 0.15] }
 // Os hexagonais "pares" são os que começam com um hexágono inteiro no canto, como a tela do aplicativo desenha
 const GRADES = { livre: 0, quadrada: 1, hexlinha: 3, hexcoluna: 5 }
 const marca = { flags: { [ID]: { mapa: true } } }
@@ -83,8 +96,8 @@ export function conteudo(c, { x, y, distancia, imagem }) {
   const nivel = (i) => ({ levels: [c.niveis[i].id] })
   return {
     levels: c.niveis.map((n, i) => ({ _id: n.id, name: n.nome, sort: n.andar * 1000, elevation: { bottom: chao[i], top: chao[i] + alto }, background: { src: imagem(n.imagem) }, ...marca })),
-    walls: c.paredes.map((p) => ({ _id: p.id, c: [p.a[0] + x, p.a[1] + y, p.a[2] + x, p.a[3] + y].map(Math.round), ...PAREDES[p.t], ...nivel(p.nivel), ...marca })),
-    lights: c.luzes.map((l) => ({ _id: l.id, x: Math.round(l.x + x), y: Math.round(l.y + y), elevation: chao[l.nivel], ...nivel(l.nivel), config: { dim: l.r * distancia, bright: (l.r * distancia) / 2, color: l.cor, alpha: 0.4, ...(LUZES[l.t] ? { animation: LUZES[l.t] } : {}) }, ...marca })),
+    walls: c.paredes.map((p) => ({ _id: p.id, c: [p.a[0] + x, p.a[1] + y, p.a[2] + x, p.a[3] + y].map(Math.round), ...PAREDES[p.t], ...porta(p), ...nivel(p.nivel), ...marca })),
+    lights: c.luzes.map((l) => ({ l, b: BRILHO[l.t] ?? [0.5, 0.4] })).map(({ l, b }) => ({ _id: l.id, x: Math.round(l.x + x), y: Math.round(l.y + y), elevation: chao[l.nivel], ...nivel(l.nivel), config: { dim: l.r * distancia, bright: Math.round(l.r * distancia * b[0] * 100) / 100, color: l.cor, alpha: b[1], ...(l.t === 'luar' ? { luminosity: 0.3 } : {}), ...(LUZES[l.t] ? { animation: LUZES[l.t] } : {}) }, ...marca })),
     tiles: c.niveis.flatMap((n, i) => (n.telhado ? [{ _id: n.id, name: `Telhado: ${n.nome}`.slice(0, 100), texture: { src: imagem(n.telhado), anchorX: 0.5, anchorY: 0.5 }, width: c.w, height: c.h, x: Math.round(x + c.w / 2), y: Math.round(y + c.h / 2), elevation: chao[i] + alto, locked: true, occlusion: { modes: [8], alpha: 0 }, ...nivel(i), ...marca }] : [])),
     regions: c.zonas.map((z) => {
       const para = z.nivelPara
@@ -104,7 +117,7 @@ export function conteudo(c, { x, y, distancia, imagem }) {
 /** O que contar antes de criar qualquer coisa. `para` impede; os outros só avisam. */
 export function avisos(a, { geracao, sistema, titulo }) {
   if (geracao < 14) return { para: `Esta função não é compatível com o seu jogo. Os mapas prontos precisam do Foundry 14, e o seu é o ${geracao}. Nada foi criado.`, lista: [] }
-  if (a.versao > 1) return { para: 'Este arquivo é de uma versão mais nova. Atualize o módulo Codex Arcano. Nada foi criado.', lista: [] }
+  if (a.versao > 2) return { para: 'Este arquivo é de uma versão mais nova. Atualize o módulo Codex Arcano. Nada foi criado.', lista: [] }
   const l = []
   if (sistema.type === 0 && a.cenas.some((c) => c.grade.tipo !== 'livre')) l.push(`O sistema ${titulo} não usa grade. Os mapas entram com paredes e luzes, mas sem quadrados.`)
   if (a.cenas.some((c) => c.grade.medida === undefined) && !(sistema.distance > 0)) l.push(`O sistema ${titulo} não diz quanto vale um quadrado. Cada um vai valer 1.`)

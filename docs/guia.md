@@ -330,7 +330,7 @@ Nada muda sozinho no Foundry. Se você mexer em algo aqui, busque ou importe de 
 Abra um mapa e clique em **Preparar para o Foundry**. Tudo o que você marcar é gravado na hora, e a imagem original não muda.
 
 1. **Acerte a grade.** Em **Medir grade**, diga quantos quadrados vai marcar e arraste de um canto ao outro deles. Ela pode ser quadrada, hexagonal ou nenhuma. Sem medida, vale a do sistema aberto no Foundry.
-2. **Peça sugestões.** **Sugerir paredes e luzes** funciona bem em caverna, mina e masmorra de fundo escuro. Em casa e em mapa claro, acha pouco ou nada. As sugestões ficam em laranja e só valem quando você clica em **Ficar com**.
+2. **Peça sugestões.** **Sugerir paredes e luzes** funciona bem em caverna, mina e masmorra de fundo escuro. Em casa e em mapa claro, acha pouco ou nada: aí, o melhor é [trazer a planta](#trazer-a-planta). As sugestões ficam em laranja e só valem quando você clica em **Ficar com**.
 3. **Desenhe o resto.** **Linha** segue de ponto em ponto. **Caixa** faz as quatro paredes de uma sala. Uma porta desenhada em cima da parede abre o espaço dela.
 4. **Ponha as luzes.** Vela, tocha, lampião, lâmpada, neon, cristal e outras. O alcance é em quadrados e a cor é sua.
 5. **Diga onde fica.** Região, local e tipo decidem a pasta no Foundry e viram filtros dentro das [pastas de mapas](#mapas).
@@ -338,17 +338,56 @@ Abra um mapa e clique em **Preparar para o Foundry**. Tudo o que você marcar é
 | Você marca | Na mesa |
 | --- | --- |
 | Parede | Barra passagem, visão, luz e som |
+| Pedra, estante ou coluna | Barra a passagem e só atrapalha a visão |
 | Porta, porta trancada, porta secreta | Abre, só você abre, ou parece parede |
-| Janela | Dá para ver, não dá para passar |
+| Janela | Dá para ver, não dá para passar nem ouvir |
 | Mureta ou móvel | Barra só a passagem |
 | Mato ou névoa | Dá para passar, e atrapalha a visão |
 | Área ligada a outro andar | Escada |
 | Área ligada a outro mapa | Passagem, se o outro mapa tiver a volta marcada |
 | Área com aviso | Um texto quando alguém pisa. Também pode pausar o jogo ou abrir a porta que encosta nela |
 
+**Portas:** clique numa porta para dizer se ela tem duas folhas e se começa aberta. Em **Desenho da porta**, escolha madeira, metal, pedra ou de correr, e ela aparece no Foundry com desenho, som e movimento. Se a porta já está pintada na imagem, deixe como está.
+
 **Andares:** cada andar é um mapa. No de cima, em **Outro andar de**, escolha o térreo. Os dois viram uma cena só. As imagens precisam ter o mesmo formato.
 
 **Telhado:** se você tem uma imagem do mesmo tamanho só com os telhados, ela cobre as casas até o personagem enxergar lá dentro.
+
+### Trazer a planta
+
+Se o mapa nasceu de uma planta com medidas, o aplicativo não precisa adivinhar nada. Clique em **Trazer planta** e escolha o arquivo. As paredes, portas, janelas e luzes aparecem soltas em cima da pintura: arraste para encaixar, puxe o ponto do canto para mudar o tamanho e clique em **Colocar no mapa**. **Desfazer** volta como estava.
+
+A planta é um arquivo de texto terminado em `.json`. Você pode escrever à mão ou pedir a quem desenha o mapa, pessoa ou programa, que entregue junto com a imagem. Um exemplo completo:
+
+```json
+{
+  "formato": "codex-arcano-planta",
+  "versao": 1,
+  "quadrados": [28, 16],
+  "paredes": [[2, 2, 26, 2], [2, 14, 26, 14], [2, 2, 2, 14], [26, 2, 26, 14], [14, 2, 14, 14]],
+  "portas": [[14, 7, 14, 8, "porta"], [6, 14, 8, 14, "dupla de ferro trancada"]],
+  "janelas": [[18, 2, 20, 2]],
+  "estantes": [[3, 3, 4, 6]],
+  "moveis": [[18, 6, 21, 8]],
+  "luzes": [[8, 8, "lampiao"], [19.5, 7, "vela", 3], [19, 1, "luar"]]
+}
+```
+
+As medidas são em quadrados, contados do canto de cima à esquerda. Valem frações, como `8.5`. Só `quadrados` e `paredes` são obrigatórios.
+
+| Campo | O que é |
+| --- | --- |
+| `quadrados` | Largura e altura da planta |
+| `paredes`, `portas`, `janelas` | Onde cada trecho começa e termina: `[x, y, x, y]`. Desenhe a parede inteira: a porta e a janela abrem o próprio espaço |
+| `estantes`, `moveis` | Caixas, de um canto ao outro. Estante, coluna e pedra atrapalham a visão; móvel só barra a passagem |
+| `luzes` | Posição, tipo e, se quiser, o alcance em quadrados e a cor: `[8, 8, "tocha", 6, "#ff9c45"]` |
+| `canto` e `mapa` | Só para a planta de um pedaço do mapa: onde ela começa e o tamanho do mapa inteiro, como `[21, 7]` e `[42, 28]` |
+
+- **Palavras para portas:** `porta`, `trancada`, `secreta`, `dupla`, `aberta`, `madeira`, `ferro`, `correr` e `pintada`. Dá para juntar. Sem dizer nada, é de madeira. `pintada` é a que já está desenhada na imagem.
+- **Palavras para paredes:** `parede`, `pedra`, `estante`, `coluna`, `mureta`, `moita`.
+- **Tipos de luz:** `vela`, `tocha`, `lampiao`, `fogueira`, `lampada`, `neon`, `cristal`, `magica`, `janela` (luz do dia) e `luar`.
+
+Uma palavra que o aplicativo não conhece não estraga nada: ele usa o tipo comum e avisa. Escadas e passagens continuam sendo marcadas com **Área**.
 
 ### Levar os mapas
 
@@ -369,6 +408,8 @@ Codex Arcano
 **As pastas são fixas.** A mesma região e o mesmo local caem sempre no mesmo lugar, mesmo escritos com outro acento ou maiúscula. Importar de novo não cria pasta repetida. Se você renomear uma pasta no Foundry, ela continua valendo. Quando um local ganha o segundo mapa, ele passa a ter pasta e o primeiro vai junto, a não ser que você já tenha guardado essa cena em outro lugar.
 
 Os marcados com **Próxima sessão** aparecem na barra de cenas do Foundry. Os outros ficam só nas pastas.
+
+**Atualize o módulo:** portas com desenho, duplas ou abertas e o tipo pedra precisam do módulo na mesma versão do aplicativo. Com um módulo antigo, o Foundry avisa e não cria nada.
 
 **Em que jogos funciona:** em qualquer sistema do Foundry 14, sem precisar de outros módulos. Se o sistema não usar quadrados, ou se algo não servir, o Foundry avisa antes de criar as cenas. Efeito de armadilha e monstros ficam com você, porque mudam de um sistema para outro.
 
